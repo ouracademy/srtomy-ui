@@ -10,10 +10,10 @@ import {
 import { NODE_ID } from "./e2e-env";
 import { expect, test } from "./fixtures";
 
-/** Level of the test pyramid and the spec it checks (the `test-pyramid` skill). */
+/** Level of the test pyramid and the issue of the spec it checks (the `testing` skill). */
 const story = {
   tag: "@story",
-  annotation: { type: "spec", description: "specs/017-ai-assistant-chat" },
+  annotation: { type: "issue", description: "#168" },
 };
 
 // The portal assistant against a simulated srtomy-agent: every POST /chat is

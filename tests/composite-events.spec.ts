@@ -1,10 +1,10 @@
 import { test, expect } from "./fixtures";
 import { firstCalendarSlot } from "./calendar";
 
-/** Level of the test pyramid and the spec it checks (the `test-pyramid` skill). */
+/** Level of the test pyramid and the issue of the spec it checks (the `testing` skill). */
 const story = {
   tag: "@story",
-  annotation: { type: "spec", description: "specs/012-composite-events" },
+  annotation: { type: "issue", description: "#166" },
 };
 
 // The other endpoints under an event answer lists (notices, sign-ups) or counts.

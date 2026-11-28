@@ -62,7 +62,7 @@ Lo que quedó fuera al ordenar las pruebas de los tres repos por niveles (skill 
 
 ## Trabajo futuro: asistente de IA (spec 017)
 
-Lo que se dejó fuera del asistente del portal y del agente unificado. Plan y decisiones en `specs/017-ai-assistant-chat/`.
+Lo que se dejó fuera del asistente del portal y del agente unificado. Plan y decisiones en ouracademy/srtomy-ui#168.
 
 - **Límite de gasto de modelo por iglesia**: hoy el costo de Claude lo asume el producto sin tope. Hace falta contar los tokens por iglesia (las trazas ya llevan la iglesia), un tope mensual configurable y qué hace el asistente al llegar a él (avisar y dejar de responder preguntas, sin cortar STOP, ALTA ni VINCULAR).
 - **Servidor MCP de srtomy-api**: expondría las operaciones a otros asistentes (por ejemplo Claude Desktop) con el token del usuario. Se descartó para el chat porque no reduce las herramientas que ve el modelo y agrega un proceso más; el AI SDK lo podría consumir más adelante sin cambiar el agente.

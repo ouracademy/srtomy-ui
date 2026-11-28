@@ -1,9 +1,9 @@
 import { test, expect } from "./fixtures";
 import { NODE_ID } from "./e2e-env";
 
-/** The spec these tests check; each test says its level in its title (the `test-pyramid` skill). */
+/** The issue of the spec these tests check; each test says its level in its title (the `testing` skill). */
 const spec = {
-  annotation: { type: "spec", description: "specs/005-invitations" },
+  annotation: { type: "issue", description: "#161" },
 };
 
 const json = (body: unknown, status = 200) => ({

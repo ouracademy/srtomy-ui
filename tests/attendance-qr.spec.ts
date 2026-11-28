@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./fixtures";
 import { NODE_ID } from "./e2e-env";
 
-/** Level of the test pyramid and the spec it checks (the `test-pyramid` skill). */
+/** Level of the test pyramid and the issue of the spec it checks (the `testing` skill). */
 const story = {
   tag: "@story",
-  annotation: { type: "spec", description: "specs/011-registration" },
+  annotation: { type: "issue", description: "#165" },
 };
 
 const json = (body: unknown, status = 200) => ({

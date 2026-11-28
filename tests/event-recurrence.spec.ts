@@ -1,13 +1,10 @@
 import { test, expect } from "./fixtures";
 import { firstCalendarSlot } from "./calendar";
 
-/** Level of the test pyramid and the spec it checks (the `test-pyramid` skill). */
+/** Level of the test pyramid and the issue of the spec it checks (the `testing` skill). */
 const story = {
   tag: "@story",
-  annotation: {
-    type: "spec",
-    description: "specs/010-recurring-events-calendar-sync",
-  },
+  annotation: { type: "issue", description: "#164" },
 };
 
 test.describe("Eventos recurrentes", story, () => {

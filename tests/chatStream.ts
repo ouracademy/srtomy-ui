@@ -1,7 +1,7 @@
 import type { Route } from "@playwright/test";
 import { AGENT_URL } from "./e2e-env";
 
-// Plays srtomy-agent's POST /chat (specs/017-ai-assistant-chat/contracts/chat.md):
+// Plays srtomy-agent's POST /chat (contract archived in ouracademy/srtomy-ui#168):
 // the UI message stream of the AI SDK, as server-sent events.
 
 export const CHAT_URL = `${AGENT_URL}/chat`;

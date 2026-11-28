@@ -4,8 +4,8 @@ import { AssistantRequestError, parseRetryAfter } from "./assistantError";
 import { getAccessToken } from "./client";
 
 // srtomy-agent is the portal's second backend: the AI assistant. Its contract
-// is specs/017-ai-assistant-chat/contracts/chat.md. Like client.ts for
-// srtomy-api, this is the only place that knows its URL and sends the token.
+// is archived in ouracademy/srtomy-ui#168. Like client.ts for srtomy-api, this
+// is the only place that knows its URL and sends the token.
 
 // Origin of srtomy-agent, or undefined when the assistant is off.
 export const agentUrl = env.NEXT_PUBLIC_AGENT_URL?.replace(/\/+$/, "");
