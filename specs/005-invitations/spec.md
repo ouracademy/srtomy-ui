@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#161
+
 # Feature Specification: Invitaciones (UI)
 
 **Feature Branch**: `ccr-76a49388-8zpdqw`

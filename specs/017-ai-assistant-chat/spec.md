@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#168
+
 # Feature Specification: Asistente de IA en el portal y agente unificado
 
 **Feature Branch**: `ai-assistant-chat`
