@@ -18,7 +18,7 @@ pnpm dev                        # http://localhost:3000
 
 ## The API client
 
-The HTTP client and its types are **generated** from the OpenAPI spec of srtomy-api, never written by hand: how it works, and when to run `pnpm api:sync`, is in [docs/architecture.md](docs/architecture.md) («Datos»).
+The HTTP client and its types are **generated** from the OpenAPI spec of srtomy-api, never written by hand: how it works, and when to run `pnpm api:sync`, is in [docs/architecture.md](docs/architecture.md) («Data: how it is read and written»).
 
 ## Scripts
 
