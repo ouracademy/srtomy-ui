@@ -1,87 +1,87 @@
-# Arquitectura
+# Architecture
 
 <!-- check-docs ignore: features/, utils/, lib/ (folders this doc forbids) -->
 
-Guía para quien va a tocar el código: dónde va cada cosa y por qué. Si algo de aquí deja de ser cierto, corrige el documento en el mismo PR. Las reglas de escritura están en [code-style.md](code-style.md).
+For whoever is going to touch the code: where each thing goes, and why. If something here stops being true, fix this doc in the same PR. How to write the code is in [code-style.md](code-style.md).
 
-> La capa de API es código generado desde la especificación OpenAPI de srtomy-api (`app/(api)/generated/`). `person.ts` y `date.ts` son lo único escrito a mano que transforma respuestas.
+> The API layer is code generated from the OpenAPI spec of srtomy-api (`app/(api)/generated/`). `person.ts` and `date.ts` are the only hand-written code that transforms responses.
 
-## Principio: cercanía
+## Principle: closeness
 
-El código vive **junto a lo que lo usa**. La ruta de la pantalla es el contexto.
+Code lives **next to what uses it**. The screen's route is the context.
 
-- Un componente o hook que solo usa una pantalla va **en la carpeta de esa pantalla**, junto a su `page.tsx`.
-- Un componente o hook que usan dos o más pantallas va en una carpeta global con nombre de tipo: `app/(components)/` o `app/(hooks)/`. Se mueve ahí cuando lo usa la **segunda** pantalla; antes se queda junto a la primera. No se crean `utils/`, `features/` ni `lib/`.
-- `app/(api)/` es la excepción: todo lo que habla con srtomy-api vive ahí, porque se genera de su especificación y las pantallas no deben conocerse entre sí. Si falta un endpoint, no se escribe a mano: se pide a srtomy-api y se resincroniza la especificación. La lógica de negocio no va en `(api)/`.
-- Una prueba unitaria va **al lado** del archivo que prueba (`date.ts` y `date.test.ts`).
+- A component or hook that only one screen uses goes **in that screen's folder**, next to its `page.tsx`.
+- A component or hook that two or more screens use goes in a global folder named by its kind: `app/(components)/` or `app/(hooks)/`. It moves there when the **second** screen uses it; until then it stays next to the first. No `utils/`, `features/` or `lib/`.
+- `app/(api)/` is the exception: everything that talks to srtomy-api lives there, because it is generated from the spec and screens must not know each other. A missing endpoint is not written by hand: ask srtomy-api for it and sync the spec again. Business logic does not go in `(api)/`.
+- A unit test goes **next to** the file it tests (`date.ts` and `date.test.ts`).
 
 ```
 app/
-  (api)/                       Todo lo que habla con srtomy-api
-    openapi/srtomy-api.json    Especificación OpenAPI versionada (fuente de la API)
-    generated/                 NO versionado ni editable: tipos, funciones y hooks SWR (orval)
-    client.ts                  Mutator de axios: token e interceptores (a mano)
-    AuthTokenBridge.tsx        Entrega el token de Auth0 al cliente
-    date.ts                    Convierte fechas ISO de las respuestas en Date
-    person.ts                  Esquema zod de la persona (fecha de nacimiento en Date)
-  (components)/                Compartidos por 2+ pantallas: Loading, ErrorMessage,
+  (api)/                       Everything that talks to srtomy-api
+    openapi/srtomy-api.json    The versioned OpenAPI spec (the source of the API)
+    generated/                 NOT versioned or edited: types, functions and SWR hooks (orval)
+    client.ts                  The axios mutator: token and interceptors (by hand)
+    AuthTokenBridge.tsx        Hands Auth0's token to the client
+    date.ts                    Turns the ISO dates of responses into Date
+    person.ts                  The zod schema of a person (birth date as Date)
+  (components)/                Shared by 2+ screens: Loading, ErrorMessage,
                                NotFoundMessage, ResourceError, SaveButton, ...
-  (hooks)/                     Hooks de interfaz compartidos: useDebounce, usePagination, ...
-  landing/                     Landing pública (/): secciones, contenido (`content.ts`) y tema propio (`theme.ts`); `LandingPage` es su frontera de cliente; `LegalLayout` y `LandingFooter` enmarcan también términos, privacidad y el libro de reclamaciones (cuyo texto vive en `content.ts` de cada página)
-  e/[slug]/                    Página del enlace de un evento o curso (ver e inscribirse)
-  g/[slug]/                    Página pública de un nodo (iglesia, sede, grupo o ministerio)
-  invitacion/[token]/          Página pública de una invitación (aceptarla); returnTo.ts decide a dónde volver tras el login
-  portal/                      Área autenticada
-    me/                        «Mi espacio» (/portal/me): mis eventos y cursos, mis grupos, compartidos e invitaciones
-    layout.tsx                 PortalProviders (SWR, fechas en español, RequireAuth)
-    MenuDrawer.tsx             Marco: barra superior, menú lateral y contenido
-    OrganizationPicker.tsx     Cambiar de iglesia, sede o grupo (lo usa MenuDrawer)
-    organizationTree.ts        Árbol de nodos del usuario (GET /me/organizations): ruta, iglesia, nodo inicial
-    CreateChurchForm.tsx       Alta de iglesia con su primera sede, sus cargos con nivel y su propio cargo (página /portal)
-    UserMenu.tsx               Perfil y cerrar sesión (lo usa MenuDrawer)
-    [nodeId]/                  Un nodo: iglesia, sede, grupo o ministerio (anidables)
+  (hooks)/                     Shared UI hooks: useDebounce, usePagination, ...
+  landing/                     Public landing (/): sections, content (`content.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
+  e/[slug]/                    The page of an event's or course's link (see it and sign up)
+  g/[slug]/                    The public page of a node (church, location, group or ministry)
+  invitacion/[token]/          The public page of an invitation (accept it); returnTo.ts decides where to go back after login
+  portal/                      The signed-in area
+    me/                        "Mi espacio" (/portal/me): my events and courses, my groups, shared with me and invitations
+    layout.tsx                 PortalProviders (SWR, dates in Spanish, RequireAuth)
+    MenuDrawer.tsx             The frame: top bar, side menu and content
+    OrganizationPicker.tsx     Switch church, location or group (MenuDrawer uses it)
+    organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
+    CreateChurchForm.tsx       Create a church with its first location, its positions with their level and the user's own position (page /portal)
+    UserMenu.tsx               Profile and sign out (MenuDrawer uses it)
+    [nodeId]/                  A node: church, location, group or ministry (nestable)
       person/ location/ event/ positions/ whatsapp/
-                               Una carpeta por sección, con sus componentes, formularios y tablas
+                               One folder per section, with its components, forms and tables
 
-  error.tsx global-error.tsx not-found.tsx    Límites de error de Next
+  error.tsx global-error.tsx not-found.tsx    Next's error boundaries
 ```
 
-Los paréntesis en `(api)`, `(components)` y `(hooks)` son _route groups_ de Next: agrupan archivos sin crear una ruta.
+The parentheses of `(api)`, `(components)` and `(hooks)` are Next _route groups_: they group files without making a route.
 
-### Dónde pongo...
+### Where do I put...
 
-| Quiero agregar...                                    | Va en...                                                                                       |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Un endpoint nuevo de srtomy-api                      | Agrégalo en la API, luego `pnpm api:sync` regenera el hook y el tipo en `app/(api)/generated/` |
-| Una pantalla                                         | `app/portal/[nodeId]/<sección>/page.tsx`                                                       |
-| Un componente de una sola pantalla                   | Al lado de su `page.tsx`                                                                       |
-| Un componente que ya usan dos o más pantallas        | `app/(components)/`                                                                            |
-| Un hook de interfaz que usan dos o más               | `app/(hooks)/`                                                                                 |
-| Lógica pura (cálculos, transformaciones)             | Un `.ts` junto a quien la usa, con su `.test.ts`                                               |
-| Convertir un formulario en el cuerpo de una petición | Junto al formulario que conoce sus campos                                                      |
-| Una variable de entorno                              | `app/env.ts` (esquema y lectura explícita) y `.env.example`                                    |
+| I want to add...                      | It goes in...                                                                                       |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| A new srtomy-api endpoint             | Add it in the API, then `pnpm api:sync` regenerates the hook and the type in `app/(api)/generated/` |
+| A screen                              | `app/portal/[nodeId]/<section>/page.tsx`                                                            |
+| A component of one screen             | Next to its `page.tsx`                                                                              |
+| A component two or more screens use   | `app/(components)/`                                                                                 |
+| A UI hook two or more use             | `app/(hooks)/`                                                                                      |
+| Pure logic (calculations, transforms) | A `.ts` next to whoever uses it, with its `.test.ts`                                                |
+| Turning a form into a request body    | Next to the form, which knows its fields                                                            |
+| An environment variable               | `app/env.ts` (schema and explicit read) and `.env.example`                                          |
 
-## Datos: cómo se lee y cómo se escribe
+## Data: how it is read and written
 
-La regla: **los componentes no construyen URLs ni usan axios**. Piden datos y modifican con lo que genera `app/(api)/generated/` a partir de la especificación.
+The rule: **components do not build URLs or use axios**. They read and write with what `app/(api)/generated/` generates from the spec.
 
-### Generación
+### Generation
 
-`app/(api)/openapi/srtomy-api.json` es la fuente. Cada tag de OpenAPI produce un archivo en `app/(api)/generated/` (`people`, `events`, `organizations`, `complaints`), con sus tipos, sus funciones y sus hooks SWR.
+`app/(api)/openapi/srtomy-api.json` is the source. Each OpenAPI tag makes a file in `app/(api)/generated/` (`people`, `events`, `organizations`, `complaints`), with its types, functions and SWR hooks.
 
-- `pnpm api:sync` descarga la especificación de la API en local (o `API_DOCS_URL`) y la guarda en el repo. Se ejecuta cuando cambia la API y el cambio viaja en el PR.
-- `pnpm api:generate` regenera `generated/`. Corre solo al hacer `pnpm install`, `dev`, `build`, `typecheck`, `test` y `lint`; no hace falta ejecutarlo a mano.
-- Nunca se edita `generated/`: está fuera del repo (`.gitignore`) y se reconstruye en cada corrida.
+- `pnpm api:sync` downloads the API's spec locally (or from `API_DOCS_URL`, with `API_DOCS_TOKEN` if needed) and saves it in the repo. Run it when the API changes; the change travels in the PR.
+- `pnpm api:generate` regenerates `generated/`. `pnpm install`, `dev`, `build`, `typecheck`, `test` and `lint` run it; there is no need to run it by hand.
+- `generated/` is never edited: it is outside the repo (`.gitignore`) and rebuilt on every run.
 
-### Lecturas con SWR
+### Reads with SWR
 
-SWR identifica cada lectura con una _clave_. En el código generado, la clave es la URL del endpoint (con sus parámetros), así que dos pantallas que piden lo mismo comparten caché y una sola petición. Para pausar una lectura hasta tener un dato, el hook acepta `null` como clave, igual que SWR.
+SWR identifies each read by a _key_. In the generated code the key is the endpoint's URL (with its parameters), so two screens that ask for the same thing share the cache and one request. To hold a read until a value is known, the hook takes `null` as the key, as SWR does.
 
-Los hooks devuelven lo de SWR (`data`, `error`, `isLoading`, `mutate`). Una pantalla que lee datos maneja los tres estados: `Loading` mientras carga y `ResourceError` cuando no hay datos (muestra «No encontrado» con un 404 y «Reintentar» con cualquier otro error). El tipo de la respuesta sale de la especificación.
+The hooks return what SWR does (`data`, `error`, `isLoading`, `mutate`), and the response type comes from the spec.
 
-### Escrituras
+### Writes
 
-Son funciones asíncronas generadas sobre el mismo cliente; no son hooks. La pantalla las llama, avisa al usuario y revalida la lectura que mostró el dato:
+They are generated async functions on the same client, not hooks. The screen calls them, tells the user, and revalidates the read that showed the data:
 
 ```ts
 await updatePerson(id, toPersonPayload(formValues, nodeId));
@@ -89,104 +89,21 @@ mutatePerson();
 alert.showMessage("Guardado exitosamente");
 ```
 
-La conversión formulario → cuerpo (por ejemplo `toPersonPayload`) vive junto al formulario, que es quien conoce sus campos.
+Turning a form into a body (for example `toPersonPayload`) lives next to the form, which knows its fields.
 
-Cuando la pantalla solo necesita lanzar la escritura y saber si sigue en curso, usa el hook de mutación que `orval` genera para cada operación (`usePutPositionsById(id)`: `trigger` y `isMutating`). El `id` de la ruta se fija al crear el hook, así que una fila de una lista que escribe sobre su propio `id` es un componente con su hook. Los flujos con varios pasos o varias escrituras siguen llamando a las funciones generadas.
+When the screen only needs to fire the write and know whether it is still in flight, it uses the mutation hook `orval` generates for each operation (`usePutPositionsById(id)`: `trigger` and `isMutating`). The route's `id` is set when the hook is created, so a row of a list that writes to its own `id` is a component with its own hook. Flows with several steps or several writes still call the generated functions.
 
-### Cliente HTTP
+### The HTTP client
 
-`app/(api)/client.ts` crea **un solo** cliente axios y es el mutator que usa el código generado:
+`app/(api)/client.ts` creates **one** axios client, the mutator the generated code uses:
 
-- `baseURL` = `NEXT_PUBLIC_API_URL` (solo el origen). Las rutas de la especificación ya incluyen `/v1`.
-- Un interceptor de petición agrega `Authorization: Bearer <token>`. Si no hay token (visitante anónimo, como en el libro de reclamaciones) la petición sale sin él y la API decide.
-- Un interceptor de respuesta convierte las fechas ISO con hora en `Date` (`date.ts`). Las fechas sin hora (`yyyy-MM-dd`) quedan como texto; el esquema de la persona las interpreta.
+- `baseURL` = `NEXT_PUBLIC_API_URL` (only the origin). The spec's paths already include `/v1`.
+- A request interceptor adds `Authorization: Bearer <token>`. Without a token (an anonymous visitor, as in the complaints book) the request goes without it and the API decides.
+- A response interceptor turns ISO dates with a time into `Date` (`date.ts`). Dates without a time (`yyyy-MM-dd`) stay text; the person schema reads them.
 
-## Asistente de IA (segundo backend)
+## Loading, empty and error
 
-El panel del asistente (`app/portal/assistant/`, botón flotante montado en `PortalProviders`) habla con **srtomy-agent**, un servicio aparte con su propio `POST /chat` (contrato en `specs/017-ai-assistant-chat/contracts/chat.md`). Es un segundo backend, así que su transporte vive en `app/(api)/assistant.ts` y no en los componentes: allí está la URL (`NEXT_PUBLIC_AGENT_URL`; sin ella el botón no aparece) y el `authorization` con el token de Auth0 del usuario, obtenido con `getAccessToken` de `client.ts` (el mismo proveedor que usa srtomy-api). Los componentes no leen tokens ni arman URLs.
-
-- `useAssistant` envuelve `useChat` del AI SDK; cada mensaje lleva el contexto de la pantalla (`screenContext.ts`: nodo, evento o persona de la ruta, y zona horaria). El agente no lo usa para permisos: los decide srtomy-api con el token.
-- La conversación vive en la pestaña (estado de `useChat`), por usuario; no se guarda en el servidor ni en `localStorage`.
-- Errores del agente: 401 pide iniciar sesión (ventana emergente de Auth0, sin perder lo escrito), 429 deshabilita enviar hasta `Retry-After`, el resto ofrece reintentar.
-- Acciones que cambian datos: el agente pide aprobación y la UI muestra `ApprovalCard` (la frase `approval.requestReason` armada por el servidor y los datos de `input`; las eliminaciones van en rojo y con «No se puede deshacer»). `useAssistant` usa `sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses`; escribir un mensaje con una acción pendiente la responde antes con «no». Al terminar una herramienta que escribe, `mutate` global revalida SWR y `notifyDataChanged` (`app/(hooks)/dataChanged.ts`) recarga lo que no usa SWR, como el calendario de eventos.
-- Las respuestas son texto plano (sin librería de markdown). Las pruebas simulan el stream de mensajes de UI; ninguna llama a la red.
-
-## Autenticación
-
-1. `app/Providers.tsx` monta `Auth0Provider` y `AuthTokenBridge`, que entrega a `client.ts` la función para obtener el token.
-2. `app/portal/layout.tsx` envuelve el portal en `PortalProviders`, que incluye `RequireAuth`: si no hay sesión redirige a Auth0 y **no renderiza** las páginas ni sus peticiones hasta tenerla.
-3. El guard del frontend mejora la experiencia, no es seguridad: **la API es quien autoriza**.
-
-Las iglesias del usuario **no** vienen en el token: `GET /me/organizations` devuelve los nodos a los que tiene acceso (iglesias, sedes, grupos y ministerios, con su `parentId`) y `organizationTree.ts` arma el árbol y la ruta de la barra superior. Al iniciar sesión se entra siempre a Mi espacio. Un usuario sin iglesias ve el alta de iglesia en `/portal`.
-
-### Permisos
-
-Los accesos funcionan como IAM de GCP, pero **nacen del cargo**: cada cargo de la iglesia (Pastor, Diácono, Catequista...) da una lista de permisos, y quien lo tiene —a través de la persona vinculada a su usuario— obtiene esos permisos en el nodo donde tiene el cargo y en todo lo que cuelga de él. Un cargo sin permisos es solo un nombre. El API guarda los permisos de un cargo como la unión de sus **roles** (grupos de permisos, vinculados) y sus permisos sueltos; **la UI solo muestra y edita permisos**, agrupados por módulo, y deja los roles para cuando haga falta. **Propietario** es la excepción: no se agrega a un cargo, se agrega aparte. `usePermissions(nodeId)` (`app/(hooks)/`) pide `GET /me/permissions` y responde `can("members.write")`, etc. La UI solo **oculta** lo que el usuario no puede hacer (menú, botones de guardar, crear o borrar); la API rechaza con 403 cualquier petición sin permiso, incluida la escalada de privilegios (dar un cargo con más permisos de los que uno tiene). Los mensajes de error de la API (`detail`) se muestran tal cual con `apiErrorMessage`.
-
-**Eliminar personas.** Es un soft delete: nada se borra, las membresías y cargos se cierran y quedan como historial (`DELETE /people/{id}?organizationId=`, permiso `members.delete`). Desde un grupo, sede o ministerio solo se quita a la persona de ese nodo y de lo que contiene; desde la iglesia se la elimina de la iglesia entera. Si tiene una cuenta, la API responde 409 con `code: PERSON_HAS_ACCOUNT` y `DeletePersonDialog` pide confirmar antes de desvincularla (la cuenta del usuario no se borra). Al registrar a alguien (`/person/create`), `PersonMatches` busca personas parecidas por nombre o correo (`GET /people/matches`) y avisa «¿Es alguna de estas personas?»: puede abrir a la que ya existe o reactivar a una eliminada (`POST /people/{id}/restore`) en lugar de duplicarla; nunca bloquea guardar, porque dos personas pueden llamarse igual.
-
-Una sola pantalla, **Cargos y accesos** (`positions/`), con pestañas:
-
-- **Cargos**: la tabla de cargos con cuántos permisos dan y cuántas personas los tienen. Cada fila se abre y muestra sus permisos por módulo (`PermissionPicker`, en `app/(components)/`, el mismo del alta de iglesia) y las personas que lo tienen, con su correo o «sin cuenta». Avisa antes de cambiar los permisos o borrar un cargo que da acceso a personas con cuenta. Un cargo nuevo puede nacer de un nombre sugerido (trae sus permisos habituales, una copia) o copiando los permisos de otro cargo.
-- **Personas con acceso** (`access/AccessManager.tsx`, `AccessList`): solo lectura y con filtro, con el origen de cada acceso (cargo y nodo, liderazgo de grupo o Propietario). Hace falta `iam.read`.
-- **Propietarios** (`OwnersPanel`): solo en la iglesia; se agregan y quitan por correo.
-
-El formulario de persona muestra, al elegir un cargo, cuántos permisos da.
-
-**Invitaciones.** Quien tiene `invitations.send` invita por correo desde la pestaña **Invitaciones** de «Cargos y accesos» (`InvitationsPanel`). El enlace del correo abre `/invitacion/{token}` (pública): quien lo abre inicia sesión con ese correo (Auth0 vuelve a la misma página gracias a `appState.returnTo`, que `returnToFrom` limita a rutas del sitio) y acepta; el API compara su correo **verificado** con el invitado. Quien ya tiene la sesión y un correo con invitaciones las ve en `/portal` (`PendingInvitations`).
-
-**Correos en cola.** El API no envía el correo dentro de la petición: lo guarda en una cola (outbox) junto con la invitación o el compartido y una tarea de Cloud Tasks lo envía a los pocos segundos, reintentando si el proveedor falla. Por eso la respuesta normal trae `emailStatus: PENDING` («En cola»), no un error; solo `FAILED` es un problema («No salió»). La tabla de invitaciones muestra su estado (Enviado, En cola, No salió), se refresca sola mientras haya alguno en cola y ofrece «Reenviar», que vuelve a invitar al mismo correo.
-
-**Visibilidad.** Cada nodo decide quién ve su lista de personas (`memberVisibility`: cualquiera con el enlace, toda la iglesia, solo los miembros, solo líderes) y tiene un horario; su información básica y sus líderes están siempre en el **Directorio** de la iglesia. Los formularios lo editan con `VisibilityFields` (sección «Horario y visibilidad»). La UI no calcula quién ve qué: el API ya entrega la lista vacía y `membersVisible=false` cuando corresponde. `/g/{slug}` es la página pública (sin sesión); el API solo nombra a adultos conocidos y nunca da edad, teléfono ni correo.
-
-**Mi espacio.** `/portal/me` está abierta a cualquier usuario con sesión y muestra solo lo propio: `GET /me/events` (donde se inscribió o asistió), `GET /me/nodes` (donde su persona vinculada es miembro o líder), `GET /me/shared-events` y `GET /me/invitations`. Todos aterrizan ahí desde `/portal` tras iniciar sesión y de ahí abren su nodo; el menú de un miembro (solo `org.read` y `events.read`) no trae «Cargos y accesos», «Personas» ni el Dashboard. Cada sección carga y falla por su cuenta.
-
-**Compartir.** Un evento o curso se comparte desde su detalle (`ShareEventButton` → `ShareEventDialog`): con personas por correo (Lector o Editor), con la iglesia o con cualquiera que tenga el enlace, y el enlace solo deja ver. El diálogo trabaja sobre un borrador y guarda con el botón **Guardar**. `/e/{slug}` es la página del enlace: el API decide si el visitante la puede abrir (404 si no) y si puede inscribirse (`canRegister`).
-
-**Editar.** El detalle de un evento (`attendance/page.tsx`) tiene un encabezado con el botón «Editar» (permiso `events.write`) que abre un diálogo con el `EventForm` (`EditableEventForm`) y guarda con `PUT /events/{id}`. La pantalla tiene dos pestañas, Detalle (`DetailTab`: programa, inscripción, avisos y ponentes) y Asistencia (`AttendanceTab`: total, QR, tickets, visitantes y lista). No se puede cambiar el nodo ni pasar de evento a curso (el API lo rechaza y el formulario muestra el tipo como valor). Si el evento es de una serie, `EditEventDialog` pregunta a cuáles aplicar el cambio (este, este y los siguientes, todos); si cambió la fecha, la hora, el nombre, el lugar, los ponentes o la repetición, el mismo diálogo avisa antes de guardar qué va a pasar (correo a los inscritos, ocurrencias que se conservan). La UI solo envía la repetición si el usuario la cambió y alcanza a más de este evento (`eventChange.ts`); el API la compara con la guardada. Reglas completas: `specs/013-edit-events`.
-
-**Inscripción y asistencia.** La inscripción (cupos y precio, o una lista de tickets si hay más de un tipo) es un proceso aparte del compartir; cada acción pide su permiso (`registrations.read`, `.configure`, `.close`, `.remove`): `RegistrationPanel` en el detalle del evento y `/e/{slug}/cancelar/{código}` para cancelar sin cuenta. La asistencia no depende de ella: lista de personas con estado, contador de invitados y dos QR (`AttendanceQrDialog` muestra el del evento, que abre `/a/[token]`; `TicketScanner` lee el del ticket). Los QR se dibujan con `QrImage` y el escáner usa `BarcodeDetector` (`useQrScanner`). El nivel de acceso a un evento lo calcula el API (árbol de la iglesia, compartido con tu correo verificado o acceso general) y `GET/PUT/DELETE /events/{id}` lo respetan.
-
-**WhatsApp.** La pantalla `whatsapp/` tiene dos tarjetas. **WhatsApp de la iglesia** (`ChurchWhatsAppCard`, solo con `org.update`): el pastor elige cómo conectar el número (seguir usando la app de WhatsApp Business o solo para el asistente), la API crea el enlace de Kapso (`POST /organizations/{id}/whatsapp/setup-link`) y la página lo abre; al terminar, un webhook de Kapso marca la conexión y la tarjeta la muestra al refrescar. Una sede ve el número de su iglesia y no puede cambiarlo. **Mi WhatsApp** (`MyWhatsAppCard`, cualquier persona con sesión que tenga una persona en la iglesia): pide un código (`POST .../whatsapp/link-code`), lo muestra como el mensaje `VINCULAR ABCD-EFGH` con el número al que enviarlo y un enlace `wa.me` que abre WhatsApp con el mensaje escrito; la persona lo envía desde su teléfono y el asistente pasa a actuar con los permisos de su cuenta. El código vale diez minutos y se usa una vez; la API bloquea los intentos equivocados. El número vinculado solo se ve oculto salvo los últimos cuatro dígitos. Cuando el número está conectado, la misma tarjeta tiene «Enviar plantillas a Meta»: la API (`POST .../whatsapp/templates`) envía a revisión el texto de los mensajes que la iglesia inicia (el recordatorio de un evento), porque WhatsApp solo deja escribir primero con mensajes aprobados por Meta; repetirlo no hace daño. Los teléfonos de los formularios (personas, sedes, inscripción pública, visitantes) usan `PhoneField`, con selector de país (Perú por defecto, también Colombia): el número queda completo con su código (`+51999888777`), sin lo cual WhatsApp no lo entrega. Reglas completas: `specs/014`, `015` y `016` en srtomy-api.
-
-**Cómo se nombran los permisos.** `app/(components)/permissionLabels.ts` traduce el catálogo del API al español con `permissionLabel(permiso)`. Un permiso vale para el nodo donde se otorga **y para todo lo que cuelga de él**, así que el texto es neutro: dice «la iglesia, sede, grupo o ministerio».
-
-Al sumar un permiso al catálogo del API, agrégalo a `permissionLabels`; si falta, la pantalla muestra el valor técnico en vez de romperse.
-
-## Personas por nodo
-
-Solo existe una persona por iglesia; lo que cambia es dónde está y cómo está en cada lugar. «Personas» sustituye a «Miembros»: el formulario del grupo ya no gestiona a su gente. (Reglas del API: `specs/012-node-states-growth` en srtomy-api.)
-
-- **Agregar persona** (`/portal/[nodeId]/person/create`): se escribe el nombre y, si ya está en la iglesia, aparece «¿Es alguna de estas personas?» con **Agregar aquí** (elige su estado en ese lugar) en vez de duplicarla. Si no existe, se crea con su estado. Quien se agrega a un grupo queda también en su iglesia, con el mismo estado si no la conocía.
-- **Lista de personas**: cada fila trae su estado en el nodo; el filtro Todos / Visitantes / Asistentes / Miembros viaja en la URL (`?estado=`).
-- **Persona → «Pertenece a»**: la iglesia, sedes, grupos y ministerios de la persona, cada uno con su estado y sus cargos; se cambia o se quita ahí y se puede agregar a otro lugar de la misma iglesia.
-- **Liderar son cargos**: no hay marca de líder ni `LEADER`. Al crear una iglesia se sugiere un solo cargo, «Líder de grupo o ministerio», y un grupo puede tener los que quiera (tesorera, etc.). El directorio y la página pública muestran el «Equipo» (quien tiene un cargo en el nodo) y «Mis grupos» lista donde la persona está anotada o tiene un cargo.
-- **Menú del nodo**: «Resumen» (antes Dashboard), los datos del nodo, una pestaña «Sedes» o «Grupos», «Personas», «Eventos y cursos», «Cargos y accesos» y «Directorio».
-- **Resumen** (`dashboard/`): tarjetas por estado y crecimiento mes a mes de `GET /organizations/{id}/growth`. Lo ven quienes tienen `members.read` en el nodo.
-
-## Reglas que se comprueban
-
-`pnpm check:arch` (en `check:fast`, en CI y en el hook de cierre de Claude Code) usa [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) para revisar los `import` contra las reglas de este documento. Están en `.dependency-cruiser.cjs`:
-
-| Regla                                              | Qué impide                                                                                                       |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `no-circular`                                      | Ciclos de imports (A importa B y B importa A).                                                                   |
-| `axios-only-in-api-layer`                          | Usar `axios` fuera de `app/(api)/`: los componentes no usan el cliente HTTP.                                     |
-| `api-layer-is-ui-free`                             | Que `app/(api)/` importe componentes, hooks de interfaz o pantallas.                                             |
-| `shared-does-not-import-screens`                   | Que `(components)/` o `(hooks)/` dependan de una pantalla concreta.                                              |
-| `portal-sections-do-not-import-each-other`         | Que una sección de `portal/[nodeId]/` (person, event, positions...) importe otra; lo común va a `(components)/`. |
-| `route-trees-do-not-import-each-other`             | Que un árbol de rutas (`portal`, `landing`, `e`, `g`...) importe otro.                                           |
-| `only-legal-pages-use-the-landing-frame`           | Excepción acotada a la anterior: las páginas legales solo usan `LegalLayout` y `LandingFooter` de `landing/`.    |
-| `no-features-or-utils-folders`                     | Carpetas `features/` o `utils/`.                                                                                 |
-| `production-code-does-not-import-tests`            | Que el código de la app importe pruebas o sus utilidades (`*.test.ts(x)`, `*.test-utils.ts(x)`, `tests/`).       |
-| `production-code-does-not-import-dev-dependencies` | Que el código de la app use un paquete de `devDependencies`, que no existe en el build de producción.            |
-| `not-to-unresolvable`                              | Imports que no apuntan a ningún archivo ni paquete.                                                              |
-
-Las violaciones que ya existían al agregar las reglas están en `.dependency-cruiser-known-violations.json` y no fallan; las nuevas sí. Ver el ítem 35 de [tech-debt-and-future-work.md](tech-debt-and-future-work.md). Si cambias una regla de este documento, cambia también `.dependency-cruiser.cjs` en el mismo PR.
-
-## Carga, vacío y error
-
-Toda pantalla que lee datos trata los tres estados:
+Every screen that reads data handles the three states:
 
 ```tsx
 const { data, error, isLoading } = useEvent(id);
@@ -195,38 +112,87 @@ if (isLoading) return <Loading />;
 if (!data) return <ResourceError error={error} />;
 ```
 
-- `ResourceError` muestra «No encontrado» si la API respondió 404 y, para cualquier otro fallo, un mensaje con botón **Reintentar** (revalida todas las claves de SWR).
-- Además, `PortalProviders` configura `onError` global: cada petición fallida muestra el aviso «No se pudo cargar la información».
-- Los errores de renderizado los atrapan `app/error.tsx`, `app/portal/error.tsx` y `app/global-error.tsx`; las rutas inexistentes, `app/not-found.tsx`.
+- `ResourceError` shows «No encontrado» if the API answered 404 and, for any other failure, a message with a **Reintentar** button (it revalidates every SWR key).
+- `PortalProviders` also sets a global `onError`: every failed request shows «No se pudo cargar la información».
+- Render errors are caught by `app/error.tsx`, `app/portal/error.tsx` and `app/global-error.tsx`; routes that do not exist, by `app/not-found.tsx`.
 
-## Formularios
+## The AI assistant (a second backend)
 
-`react-hook-form` con `zod` como resolver, a través de `react-hook-form-mui`. El esquema de zod es la fuente de verdad del tipo de los valores (`z.infer`) y de los mensajes de validación, que están en español.
+The assistant panel (`app/portal/assistant/`, a floating button mounted in `PortalProviders`) talks to **srtomy-agent**, a separate service with its own `POST /chat` (contract in `specs/017-ai-assistant-chat/contracts/chat.md`). It is a second backend, so its transport lives in `app/(api)/assistant.ts` and not in the components: there are the URL (`NEXT_PUBLIC_AGENT_URL`; without it the button does not show) and the `authorization` with the user's Auth0 token, from `getAccessToken` of `client.ts` (the same provider srtomy-api uses). Components neither read tokens nor build URLs.
 
-Las fechas de un evento: `EventForm` guarda el día (`date`, `endDate`) y las horas (`startTime`, `endTime`) por separado, porque los selectores de hora traen el día en que se abrieron. `eventRange` (`app/(components)/eventRange.ts`) los junta en el inicio y el fin reales; todo lo que envía un evento a la API (crear, editar, sub-eventos) pasa por ahí. Un evento puede dormir varios días (`endDate` en otro día) y contener sub-eventos: el formulario acepta `container` y la pantalla del evento tiene la sección «Programa»: un calendario (`ProgramCalendar`) donde se crean sesiones arrastrando sobre las horas libres y se mueven arrastrándolas, con una lista opcional (`ProgramList`).
+- `useAssistant` wraps the AI SDK's `useChat`; each message carries the screen's context (`screenContext.ts`: the route's node, event or person, and the time zone). The agent does not use it for permissions: srtomy-api decides them with the token.
+- The conversation lives in the tab (the state of `useChat`), per user; it is not saved on the server or in `localStorage`.
+- Errors of the agent: 401 asks to sign in (an Auth0 popup, without losing what was typed), 429 disables sending until `Retry-After`, the rest offer to retry.
+- Actions that change data: the agent asks for approval and the UI shows `ApprovalCard` (the sentence `approval.requestReason` the server builds, and the data of `input`; deletions in red with «No se puede deshacer»). `useAssistant` uses `sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses`; typing a message while an action is pending answers it «no» first. When a tool that writes finishes, a global `mutate` revalidates SWR and `notifyDataChanged` (`app/(hooks)/dataChanged.ts`) reloads what does not use SWR, such as the events calendar.
+- Answers are plain text (no markdown library). The tests fake the UI message stream; none calls the network.
 
-El botón de envío muestra el estado de carga con `formState.isSubmitting`, que `FormContainer` mantiene mientras espera a `onSuccess`. Por eso el `onSuccess` debe hacer `await` de la llamada a la API.
+## Authentication
 
-## Pruebas
+1. `app/Providers.tsx` mounts `Auth0Provider` and `AuthTokenBridge`, which hands `client.ts` the function that gets the token.
+2. `app/portal/layout.tsx` wraps the portal in `PortalProviders`, which includes `RequireAuth`: without a session it redirects to Auth0 and **renders** neither the pages nor their requests until there is one.
+3. The frontend guard improves the experience; it is not security: **the API authorizes**.
 
-El estándar de pruebas (niveles, nombres, dobles, herramientas y cómo escribirlas) está en el skill `test-pyramid` (`.claude/skills/test-pyramid/SKILL.md`).
+The user's churches are **not** in the token: `GET /me/organizations` returns the nodes they can reach (churches, locations, groups and ministries, with their `parentId`) and `organizationTree.ts` builds the tree and the path of the top bar. After signing in, everyone lands on Mi espacio. A user with no church sees the create-a-church form at `/portal`.
 
-## Deuda conocida
+### Permissions
 
-Cosas que el código hoy **no** hace; no son errores nuevos, conviene saberlas:
+Access works like GCP's IAM, but **comes from positions**: each position of the church (Pastor, Diácono, Catequista...) grants a list of permissions, and whoever holds it (through the person linked to their user) gets them on the node where they hold it and everything below. A position without permissions is just a name. The API keeps a position's permissions as the union of its **roles** (linked groups of permissions) and its loose permissions; **the UI only shows and edits permissions**, grouped by module, and leaves roles for when they are needed. **Owner** is the exception: it is not added to a position, it is added apart. `usePermissions(nodeId)` (`app/(hooks)/`) asks `GET /me/permissions` and answers `can("members.write")`, etc. The UI only **hides** what the user cannot do (menu, save, create or delete buttons); the API refuses with 403 any request without the permission, privilege escalation included (giving a position with more permissions than one has). The API's error messages (`detail`) are shown as they are, with `apiErrorMessage`.
 
-- Guardar la edición de un grupo no hace nada: el formulario existe, pero su _handler_ está vacío (con un comentario). El formulario de un evento ya creado es de solo lectura. La API aún no está conectada para esa acción.
-- El pago con Culqi (`ProfileForm`) abre el checkout pero no envía el token a la API.
-- Google Tag Manager se carga sin pedir consentimiento (`app/layout.tsx`).
-- Solo hay una Content-Security-Policy mínima (`frame-ancestors 'none'`) y `X-Frame-Options`; falta una CSP completa de scripts y estilos.
-- No hay reporte de errores en producción (Sentry u otro); los límites de error solo hacen `console.error`.
+**Deleting people.** It is a soft delete: nothing is erased, memberships and positions are closed and kept as history (`DELETE /people/{id}?organizationId=`, permission `members.delete`). From a group, location or ministry, the person is only taken off that node and what it contains; from the church, they leave the whole church. If they have an account, the API answers 409 with `code: PERSON_HAS_ACCOUNT` and `DeletePersonDialog` asks to confirm before unlinking it (the user's account is not deleted). When registering someone (`/person/create`), `PersonMatches` looks for similar people by name or email (`GET /people/matches`) and warns «¿Es alguna de estas personas?»: you can open the existing one or restore a deleted one (`POST /people/{id}/restore`) instead of duplicating it; it never blocks saving, because two people can share a name.
 
-## Evolución propuesta
+One screen, **Cargos y accesos** (`positions/`), with tabs:
 
-Lo que haría falta si el proyecto crece, en orden de utilidad:
+- **Cargos**: the table of positions, with how many permissions each grants and how many people hold it. Each row opens to its permissions by module (`PermissionPicker`, in `app/(components)/`, the same one as when creating a church) and the people who hold it, with their email or «sin cuenta». It warns before changing the permissions of, or deleting, a position that gives access to people with an account. A new position can start from a suggested name (it brings its usual permissions, as a copy) or copy the permissions of another.
+- **Personas con acceso** (`access/AccessManager.tsx`, `AccessList`): read-only, with a filter, and the origin of each access (position and node, group leadership or Owner). It needs `iam.read`.
+- **Propietarios** (`OwnersPanel`): only in the church; added and removed by email.
 
-1. **Colocar más cerca.** Varios componentes de `(components)/` los usa una sola pantalla (por ejemplo `EventForm` y `RecurrenceFields` solo los usa el módulo de eventos). Moverlos junto a esa pantalla refuerza la regla de cercanía; `(components)/` quedaría solo con lo realmente compartido.
-2. **`useSWRMutation` para las escrituras.** Da estado de «guardando» y errores por operación sin `useState` manual, y puede invalidar claves tras escribir. Las funciones generadas se pueden envolver sin cambiar a sus llamadores.
-3. **Claves de SWR con una fábrica por recurso** (`peopleKeys.detail(id)`), si empieza a haber invalidaciones cruzadas (al guardar una persona, refrescar la lista). Hoy cada clave se repite en un solo hook, así que no hace falta.
-4. **Componentes de servidor donde se pueda.** Casi todo el portal es `"use client"` porque depende del token de Auth0 en el navegador. Las páginas públicas (landing, legales, libro de reclamaciones) y el marco del portal sí podrían ser de servidor.
-5. **Tipos de `params`.** Hoy cada `page.tsx` declara sus parámetros de ruta (`{ nodeId: number }`) aunque en ejecución son texto. Un tipo compartido con conversión explícita evitaría la confusión.
+The person form shows, when a position is chosen, how many permissions it grants.
+
+**Invitations.** Whoever has `invitations.send` invites by email from the **Invitaciones** tab of «Cargos y accesos» (`InvitationsPanel`). The email's link opens `/invitacion/{token}` (public): whoever opens it signs in with that email (Auth0 comes back to the same page thanks to `appState.returnTo`, which `returnToFrom` limits to the site's routes) and accepts; the API compares their **verified** email with the invited one. Someone already signed in, with an email that has invitations, sees them in `/portal` (`PendingInvitations`).
+
+**Queued emails.** The API does not send the email inside the request: it queues it (outbox) with the invitation or the share, and a Cloud Tasks task sends it a few seconds later, retrying if the provider fails. So the normal answer carries `emailStatus: PENDING` («En cola»), not an error; only `FAILED` is a problem («No salió»). The invitations table shows their status (Enviado, En cola, No salió), refreshes itself while one is queued, and offers «Reenviar», which invites the same email again.
+
+**Visibility.** Each node decides who sees its list of people (`memberVisibility`: anyone with the link, the whole church, only members, only leaders) and has a schedule; its basic information and its leaders are always in the church's **Directorio**. The forms edit it with `VisibilityFields` (section «Horario y visibilidad»). The UI does not work out who sees what: the API already sends the empty list and `membersVisible=false` when it applies. `/g/{slug}` is the public page (no session); the API only names known adults and never gives age, phone or email.
+
+**Mi espacio.** `/portal/me` is open to anyone signed in and shows only their own: `GET /me/events` (where they signed up or attended), `GET /me/nodes` (where their linked person is a member or leader), `GET /me/shared-events` and `GET /me/invitations`. Everyone lands there from `/portal` after signing in and opens their node from there; a member's menu (only `org.read` and `events.read`) has no «Cargos y accesos», «Personas» or Dashboard. Each section loads and fails on its own.
+
+**Sharing.** An event or course is shared from its detail (`ShareEventButton` → `ShareEventDialog`): with people by email (Reader or Editor), with the church, or with anyone who has the link, and the link only lets them see. The dialog works on a draft and saves with **Guardar**. `/e/{slug}` is the link's page: the API decides whether the visitor may open it (404 if not) and whether they may sign up (`canRegister`).
+
+**Editing.** An event's detail (`attendance/page.tsx`) has a header with «Editar» (permission `events.write`) that opens a dialog with `EventForm` (`EditableEventForm`) and saves with `PUT /events/{id}`. The screen has two tabs, Detalle (`DetailTab`: program, registration, notices and speakers) and Asistencia (`AttendanceTab`: total, QR, tickets, visitors and list). The node cannot change, nor an event become a course (the API refuses it, and the form shows the type as a value). If the event belongs to a series, `EditEventDialog` asks which ones the change applies to (this one, this and the following, all); if the date, time, name, place, speakers or recurrence changed, the same dialog says before saving what will happen (email to those signed up, occurrences that are kept). The UI only sends the recurrence if the user changed it and it reaches more than this event (`eventChange.ts`); the API compares it with the saved one. The full rules: `specs/013-edit-events`.
+
+**Registration and attendance.** Registration (places and price, or a list of tickets if there is more than one kind) is separate from sharing; each action asks for its own permission (`registrations.read`, `.configure`, `.close`, `.remove`): `RegistrationPanel` in the event's detail, and `/e/{slug}/cancelar/{code}` to cancel without an account. Attendance does not depend on it: a list of people with their status, a guest counter and two QR codes (`AttendanceQrDialog` shows the event's, which opens `/a/[token]`; `TicketScanner` reads the ticket's). The QR codes are drawn with `QrImage` and the scanner uses `BarcodeDetector` (`useQrScanner`). The access level to an event is computed by the API (the church's tree, shared with your verified email, or general access), and `GET/PUT/DELETE /events/{id}` respect it.
+
+**WhatsApp.** The `whatsapp/` screen has two cards. **WhatsApp de la iglesia** (`ChurchWhatsAppCard`, only with `org.update`): the pastor chooses how to connect the number (keep using the WhatsApp Business app, or only for the assistant), the API creates Kapso's link (`POST /organizations/{id}/whatsapp/setup-link`) and the page opens it; at the end a Kapso webhook marks the connection and the card shows it on refresh. A location sees its church's number and cannot change it. **Mi WhatsApp** (`MyWhatsAppCard`, anyone signed in who has a person in the church): asks for a code (`POST .../whatsapp/link-code`) and shows it as the message `VINCULAR ABCD-EFGH`, with the number to send it to and a `wa.me` link that opens WhatsApp with the message typed; the person sends it from their phone and the assistant starts acting with their account's permissions. The code lasts ten minutes and is used once; the API blocks wrong attempts. The linked number is only shown masked but for its last four digits. Once the number is connected, the same card has «Enviar plantillas a Meta»: the API (`POST .../whatsapp/templates`) sends for review the text of the messages the church starts (an event's reminder), because WhatsApp only lets a business write first with messages Meta approved; repeating it does no harm. The phones of the forms (people, locations, public registration, visitors) use `PhoneField`, with a country picker (Peru by default, also Colombia): the number keeps its code (`+51999888777`), without which WhatsApp does not deliver it. The full rules: `specs/014`, `015` and `016` in srtomy-api.
+
+**How permissions are named.** `app/(components)/permissionLabels.ts` translates the API's catalogue into Spanish with `permissionLabel(permission)`. A permission holds on the node where it is granted **and on everything below it**, so the text is neutral: it says «la iglesia, sede, grupo o ministerio».
+
+When a permission is added to the API's catalogue, add it to `permissionLabels`; if it is missing, the screen shows the technical value instead of breaking.
+
+## People per node
+
+There is only one person per church; what changes is where they are and how they are in each place. «Personas» replaces «Miembros»: the group form no longer manages its people. (The API's rules: `specs/012-node-states-growth` in srtomy-api.)
+
+- **Add a person** (`/portal/[nodeId]/person/create`): type the name and, if they are already in the church, «¿Es alguna de estas personas?» appears with **Agregar aquí** (choose their status in that place) instead of duplicating them. If they do not exist, they are created with their status. Whoever is added to a group is also in its church, with the same status if the church did not know them.
+- **The list of people**: each row carries its status in the node; the filter Todos / Visitantes / Asistentes / Miembros travels in the URL (`?estado=`).
+- **Person → «Pertenece a»**: the person's church, locations, groups and ministries, each with its status and positions; it is changed or removed there, and the person can be added to another place of the same church.
+- **Leading is a position**: there is no leader flag and no `LEADER`. When a church is created, a single position is suggested, «Líder de grupo o ministerio», and a group can have as many as it wants (treasurer, etc.). The directory and the public page show the «Equipo» (whoever holds a position in the node), and «Mis grupos» lists where the person is registered or holds a position.
+- **The node's menu**: «Resumen» (formerly Dashboard), the node's data, a «Sedes» or «Grupos» tab, «Personas», «Eventos y cursos», «Cargos y accesos» and «Directorio».
+- **Resumen** (`dashboard/`): cards per status and month-by-month growth from `GET /organizations/{id}/growth`. Those with `members.read` on the node see it.
+
+## Import rules
+
+`pnpm check:arch` checks the `import`s with [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) against the rules of this doc. They are in `.dependency-cruiser.cjs`, each with its reason. The violations that existed when the rules were added are in `.dependency-cruiser-known-violations.json` and do not fail; new ones do (item 35 of [tech-debt-and-future-work.md](tech-debt-and-future-work.md)). If you change a rule of this doc, change `.dependency-cruiser.cjs` in the same PR.
+
+## Forms
+
+`react-hook-form` with `zod` as the resolver, through `react-hook-form-mui`. The zod schema is the source of truth of the values' type (`z.infer`) and of the validation messages, which are in Spanish.
+
+An event's dates: `EventForm` keeps the day (`date`, `endDate`) and the times (`startTime`, `endTime`) apart, because the time pickers bring the day they were opened on. `eventRange` (`app/(components)/eventRange.ts`) joins them into the real start and end; everything that sends an event to the API (create, edit, sub-events) goes through it. An event can span several days (`endDate` on another day) and contain sub-events: the form takes a `container` and the event's screen has the «Programa» section, a calendar (`ProgramCalendar`) where sessions are created by dragging over free hours and moved by dragging them, with an optional list (`ProgramList`).
+
+The submit button shows the loading state with `formState.isSubmitting`, which `FormContainer` keeps while it waits for `onSuccess`. That is why `onSuccess` must `await` the API call.
+
+## Tests
+
+The testing standard (levels, names, doubles, tools and how to write them) is the `test-pyramid` skill (`.claude/skills/test-pyramid/SKILL.md`).
+
+What the code does not do yet, and how the architecture could grow, are in [tech-debt-and-future-work.md](tech-debt-and-future-work.md) («Trabajo futuro: arquitectura»).
