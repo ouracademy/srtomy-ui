@@ -6,7 +6,7 @@
 
 Every change MUST pass `pnpm check` (typecheck, lint, format, unit tests) before it is considered done, and
 CI MUST enforce the same gate. Changes MUST NOT add `@ts-ignore`, `eslint-disable`, skipped tests
-or lowered thresholds to make a check pass. New code MUST NOT introduce `any`, `console.*` calls or
+or lowered thresholds to make a check pass. New code MUST NOT introduce `any`, `console.log` calls or
 commented-out code.
 Rationale: gates only protect the codebase if they cannot be bypassed one exception at a time.
 
