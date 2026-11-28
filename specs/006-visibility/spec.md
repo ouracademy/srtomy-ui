@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#158
+
 # Feature Specification: Visibilidad (UI)
 
 **Feature Branch**: `ccr-76a49388-8zpdqw`
