@@ -1,5 +1,7 @@
 # Arquitectura
 
+<!-- check-docs ignore: features/, utils/, lib/ (folders this doc forbids) -->
+
 Guía para quien va a tocar el código: dónde va cada cosa y por qué. Si algo de aquí deja de ser cierto, corrige el documento en el mismo PR. Las reglas de escritura están en [code-style.md](code-style.md).
 
 > La capa de API es código generado desde la especificación OpenAPI de srtomy-api (`app/(api)/generated/`). `person.ts` y `date.ts` son lo único escrito a mano que transforma respuestas.
@@ -9,8 +11,8 @@ Guía para quien va a tocar el código: dónde va cada cosa y por qué. Si algo 
 El código vive **junto a lo que lo usa**. La ruta de la pantalla es el contexto.
 
 - Un componente o hook que solo usa una pantalla va **en la carpeta de esa pantalla**, junto a su `page.tsx`.
-- Un componente o hook que usan dos o más pantallas va en una carpeta global con nombre de tipo: `app/(components)/` o `app/(hooks)/`.
-- `app/(api)/` es la excepción: todo lo que habla con srtomy-api vive ahí, porque se genera de su especificación y las pantallas no deben conocerse entre sí.
+- Un componente o hook que usan dos o más pantallas va en una carpeta global con nombre de tipo: `app/(components)/` o `app/(hooks)/`. Se mueve ahí cuando lo usa la **segunda** pantalla; antes se queda junto a la primera. No se crean `utils/`, `features/` ni `lib/`.
+- `app/(api)/` es la excepción: todo lo que habla con srtomy-api vive ahí, porque se genera de su especificación y las pantallas no deben conocerse entre sí. Si falta un endpoint, no se escribe a mano: se pide a srtomy-api y se resincroniza la especificación. La lógica de negocio no va en `(api)/`.
 - Una prueba unitaria va **al lado** del archivo que prueba (`date.ts` y `date.test.ts`).
 
 ```
@@ -165,8 +167,6 @@ Solo existe una persona por iglesia; lo que cambia es dónde está y cómo está
 ## Reglas que se comprueban
 
 `pnpm check:arch` (en `check:fast`, en CI y en el hook de cierre de Claude Code) usa [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) para revisar los `import` contra las reglas de este documento. Están en `.dependency-cruiser.cjs`:
-
-<!-- check-docs ignore: features/, utils/ (folders the rules below forbid) -->
 
 | Regla                                              | Qué impide                                                                                                       |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
