@@ -181,4 +181,13 @@ describe("CustomRecurrenceDialog", () => {
     expect(onCancel).toHaveBeenCalledOnce();
     expect(onSave).not.toHaveBeenCalled();
   });
+
+  it("closes with the X without saving", async () => {
+    const { user, onSave, onCancel } = renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onSave).not.toHaveBeenCalled();
+  });
 });

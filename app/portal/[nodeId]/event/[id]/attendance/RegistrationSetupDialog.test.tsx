@@ -174,4 +174,12 @@ describe("RegistrationSetupDialog", () => {
 
     expect(close).toHaveBeenCalledOnce();
   });
+
+  it("closes with the X when nothing was changed", async () => {
+    const { close, user } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

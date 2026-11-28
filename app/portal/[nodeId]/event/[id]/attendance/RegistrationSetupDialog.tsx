@@ -21,6 +21,7 @@ import {
   registrationErrors,
   toSetupRequest,
 } from "@/app/(components)/registration";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 type RegistrationSetupDialogProps = Readonly<{
   open: boolean;
@@ -80,7 +81,8 @@ export const RegistrationSetupDialog = ({
 
   return (
     <Dialog open={open} onClose={cancel} fullWidth maxWidth="sm">
-      <DialogTitle>Inscripción de «{title}»</DialogTitle>
+      <DialogCloseButton onClick={cancel} disabled={saving} />
+      <DialogTitle sx={{ pr: 6 }}>Inscripción de «{title}»</DialogTitle>
       <DialogContent>
         <RegistrationFields
           value={form}

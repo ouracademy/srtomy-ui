@@ -84,4 +84,14 @@ describe("AddToNodeDialog", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("closes with the X without adding the person", async () => {
+    const user = userEvent.setup();
+    open();
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(api.put).not.toHaveBeenCalled();
+  });
 });
