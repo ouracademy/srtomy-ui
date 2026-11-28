@@ -118,7 +118,7 @@ if (!data) return <ResourceError error={error} />;
 
 ## The AI assistant (a second backend)
 
-The assistant panel (`app/portal/assistant/`, a floating button mounted in `PortalProviders`) talks to **srtomy-agent**, a separate service with its own `POST /chat` (contract in `specs/017-ai-assistant-chat/contracts/chat.md`). It is a second backend, so its transport lives in `app/(api)/assistant.ts` and not in the components: there are the URL (`NEXT_PUBLIC_AGENT_URL`; without it the button does not show) and the `authorization` with the user's Auth0 token, from `getAccessToken` of `client.ts` (the same provider srtomy-api uses). Components neither read tokens nor build URLs.
+The assistant panel (`app/portal/assistant/`, a floating button mounted in `PortalProviders`) talks to **srtomy-agent**, a separate service with its own `POST /chat` (contract archived in ouracademy/srtomy-ui#168). It is a second backend, so its transport lives in `app/(api)/assistant.ts` and not in the components: there are the URL (`NEXT_PUBLIC_AGENT_URL`; without it the button does not show) and the `authorization` with the user's Auth0 token, from `getAccessToken` of `client.ts` (the same provider srtomy-api uses). Components neither read tokens nor build URLs.
 
 - `useAssistant` wraps the AI SDK's `useChat`; each message carries the screen's context (`screenContext.ts`: the route's node, event or person, and the time zone). The agent does not use it for permissions: srtomy-api decides them with the token.
 - The conversation lives in the tab (the state of `useChat`), per user; it is not saved on the server or in `localStorage`.

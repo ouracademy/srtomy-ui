@@ -1,9 +1,9 @@
 import { test, expect } from "./fixtures";
 
-/** Level of the test pyramid and the spec it checks (the `test-pyramid` skill). */
+/** Level of the test pyramid and the issue of the spec it checks (the `testing` skill). */
 const story = {
   tag: "@story",
-  annotation: { type: "spec", description: "specs/013-edit-events" },
+  annotation: { type: "issue", description: "#167" },
 };
 
 test.describe("Editar un evento", story, () => {
