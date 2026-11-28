@@ -10,7 +10,7 @@ The README says how to set up and run the app and its commands, the constitution
 
 ## Tests
 
-Before writing, changing or reviewing a test, follow the `test-pyramid` skill (`.claude/skills/test-pyramid/SKILL.md`).
+Before writing, changing or reviewing a test, follow the `testing` skill (`.claude/skills/testing/SKILL.md`), the house testing standard. It complements Matt Pocock's `tdd` skill (the red→green cycle); if they disagree, `testing` wins.
 
 ## Docs
 
