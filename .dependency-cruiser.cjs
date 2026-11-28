@@ -30,7 +30,7 @@ module.exports = {
       name: "axios-only-in-api-layer",
       severity: "error",
       comment:
-        "Components never use axios directly (architecture.md, «Datos»): every call goes through app/(api)/. To tell API errors apart, use or extend a helper there.",
+        "Components never use axios directly (architecture.md, «Data: how it is read and written»): every call goes through app/(api)/. To tell API errors apart, use or extend a helper there.",
       from: { path: "^app/", pathNot: ["^app/\\(api\\)/", TEST] },
       to: { path: "node_modules/axios/" },
     },
