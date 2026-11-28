@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  within,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -104,5 +110,19 @@ describe("PositionsField", () => {
     );
 
     expect(screen.getByText("Ver personas")).toBeInTheDocument();
+  });
+
+  it("closes the permissions dialog with the X", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{ name: "Ujier", permissions: [] }]} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Permisos del cargo 1" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
   });
 });

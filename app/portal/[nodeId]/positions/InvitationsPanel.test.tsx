@@ -322,4 +322,16 @@ describe("InvitationsPanel", () => {
 
     expect(onRevoke).toHaveBeenCalledWith("i1");
   });
+
+  it("closes the invite dialog with the X without inviting", async () => {
+    const { user, onInvite } = setup();
+    await openDialog(user);
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(onInvite).not.toHaveBeenCalled();
+  });
 });
