@@ -57,7 +57,7 @@ Prettier, TypeScript (`tsconfig.json`) and ESLint (`eslint.config.mjs`) enforce 
 
 ## Tests
 
-The testing standard is the `test-pyramid` skill (`.claude/skills/test-pyramid/SKILL.md`).
+The testing standard is the `testing` skill (`.claude/skills/testing/SKILL.md`).
 
 ## Dependencies
 
