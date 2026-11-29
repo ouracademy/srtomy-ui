@@ -1,5 +1,4 @@
-// Architecture rules, taken from docs/architecture.md and the constitution
-// (.specify/memory/constitution.md, "Technical Constraints"). `pnpm check:arch`
+// Architecture rules, taken from docs/architecture.md. `pnpm check:arch`
 // runs them; violations that already existed when a rule was added live in
 // .dependency-cruiser-known-violations.json, so only new ones fail.
 //
