@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { missingCompanions, untagged } from "./test-levels.mjs";
+import { missingCompanions, unnamedStories, untagged } from "./test-levels.mjs";
 
 const spec = (title: string, tags: string[]) => ({
   file: "groups.spec.ts",
@@ -32,6 +32,79 @@ describe("untagged", () => {
 
     expect(untagged([{ specs: [twice, twice] }])).toEqual([
       "tests/groups.spec.ts: «crea un grupo» tiene @story, @journey",
+    ]);
+  });
+});
+
+describe("unnamedStories", () => {
+  const story = (issue?: string) => ({
+    file: "registration.spec.ts",
+    title: "al agotarse los lugares no deja inscribirse",
+    tags: ["story"],
+    tests: [
+      {
+        annotations: issue ? [{ type: "issue", description: issue }] : [],
+      },
+    ],
+  });
+  const inFile = (...suites: object[]) => [
+    { title: "registration.spec.ts", suites },
+  ];
+  const where =
+    "tests/registration.spec.ts: «al agotarse los lugares no deja inscribirse»";
+
+  it("accepts a story in a describe «Módulo › Funcionalidad» of a listed module, with its issue", () => {
+    expect(
+      unnamedStories(
+        inFile({
+          title: "Eventos › Inscripción",
+          suites: [{ title: "con cupo", specs: [story("#165")] }],
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("asks nothing of smoke tests or journeys", () => {
+    expect(
+      unnamedStories(
+        inFile({
+          title: "Sesión",
+          specs: [
+            { file: "auth.spec.ts", title: "redirige", tags: ["smoke"] },
+            { file: "auth.spec.ts", title: "recorre", tags: ["journey"] },
+          ],
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("refuses a story whose describe is not «Módulo › Funcionalidad»", () => {
+    expect(
+      unnamedStories(inFile({ title: "Inscripción", specs: [story("#165")] })),
+    ).toEqual([`${where} no está en un describe «Módulo › Funcionalidad»`]);
+  });
+
+  it("refuses a module that is not in the list, so the same one is not named twice", () => {
+    expect(
+      unnamedStories(
+        inFile({ title: "Calendario › Inscripción", specs: [story("#165")] }),
+      ),
+    ).toEqual([
+      `${where} es del módulo «Calendario», que no está en la lista (Iglesia, Personas, Accesos, Eventos, Mi espacio, WhatsApp, Asistente, Portal)`,
+    ]);
+  });
+
+  it("refuses a story with no issue, or one not written #N", () => {
+    expect(
+      unnamedStories(
+        inFile(
+          { title: "Eventos › Inscripción", specs: [story()] },
+          { title: "Eventos › Compartir", specs: [story("specs/007")] },
+        ),
+      ),
+    ).toEqual([
+      `${where} no tiene la anotación issue`,
+      `${where} cita el issue «specs/007», que no es #N`,
     ]);
   });
 });
