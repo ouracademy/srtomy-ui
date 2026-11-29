@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#167
+
 # Feature Specification: Editar eventos y cursos (UI)
 
 **Feature Branch**: `edit-events`

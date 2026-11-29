@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#160
+
 # Feature Specification: Pestaña "Accesos" y roles personalizados
 
 **Feature Branch**: `claude/004-access-management`

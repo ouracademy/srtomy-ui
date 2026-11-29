@@ -1,8 +1,8 @@
 import { test, expect } from "./fixtures";
 
-/** The spec these tests check; each test says its level in its title (the `test-pyramid` skill). */
+/** The issue these tests check; each test says its level in its title (the `testing` skill). */
 const spec = {
-  annotation: { type: "spec", description: "specs/003-identity-iam" },
+  annotation: { type: "issue", description: "#159" },
 };
 
 const churchId = "aaaaaaaa-0000-0000-0000-000000000001";

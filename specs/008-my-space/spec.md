@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#163
+
 # Feature Specification: Mi espacio (UI)
 
 **Feature Branch**: `claude/008-my-space`

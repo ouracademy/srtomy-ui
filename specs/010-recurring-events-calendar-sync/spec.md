@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#164
+
 # Feature Specification: Eventos recurrentes y calendario suscribible (UI)
 
 **Feature Branch**: `claude/recurring-events-calendar-sync-mmefu3`
