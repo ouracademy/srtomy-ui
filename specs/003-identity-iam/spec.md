@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#159
+
 # Feature Specification: Alta de iglesia, cambio de contexto y permisos en la UI
 
 **Feature Branch**: `claude/app-flow-redesign-nq6j60`

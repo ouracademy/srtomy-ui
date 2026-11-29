@@ -1,6 +1,6 @@
 # Deuda técnica y trabajo futuro
 
-Lista viva de lo que queda por limpiar o construir. Lo ya hecho vive en cada spec (`specs/NNN-*`) y en [architecture.md](architecture.md); aquí solo está lo pendiente.
+Lista viva de lo que queda por limpiar o construir. Lo ya hecho lo dicen las pruebas, los issues y [architecture.md](architecture.md); aquí solo está lo pendiente.
 
 El diseño original del rediseño (IAM, jerarquía, invitaciones, visibilidad, compartir) se retiró de aquí. Para consultarlo: `git show a6d9310:docs/redesign.md`.
 
@@ -42,7 +42,7 @@ Lo que el código hoy **no** hace y lo que haría falta si el proyecto crece; sa
 
 - **Guardar la edición de un grupo no hace nada**: el formulario existe, pero su _handler_ está vacío (con un comentario). La API aún no está conectada para esa acción.
 - **El pago con Culqi** (`ProfileForm`) abre el checkout pero no envía el token a la API.
-- **Google Tag Manager se carga sin pedir consentimiento** (`app/layout.tsx`), aunque la constitución (principio III) lo prohíbe.
+- **Google Tag Manager se carga sin pedir consentimiento** (`app/layout.tsx`), aunque `AGENTS.md` lo prohíbe («Privacy»).
 - **Solo hay una Content-Security-Policy mínima** (`frame-ancestors 'none'`) y `X-Frame-Options`; falta una CSP completa de scripts y estilos.
 - **No hay reporte de errores en producción** (Sentry u otro); los límites de error solo hacen `console.error`.
 - **Colocar más cerca**: varios componentes de `(components)/` los usa una sola pantalla (`EventForm` y `RecurrenceFields`, solo eventos). Moverlos junto a esa pantalla refuerza la regla de cercanía.
@@ -60,9 +60,9 @@ Lo que quedó fuera al ordenar las pruebas de los tres repos por niveles (skill 
 - **Un recorrido `@journey` de evento con inscripción y asistencia**: hoy solo hay dos (alta de iglesia, aceptar una invitación). Faltaría «se crea un evento con inscripción, alguien se inscribe y se marca su ingreso».
 - **Bajar a component «sin permiso de edición no se muestra Guardar»** (`tests/location.spec.ts`): antes hace falta una prueba de `PortalMenu` de que el menú esconde lo que el permiso no deja ver.
 
-## Trabajo futuro: asistente de IA (spec 017)
+## Trabajo futuro: asistente de IA (#168)
 
-Lo que se dejó fuera del asistente del portal y del agente unificado. Plan y decisiones en `specs/017-ai-assistant-chat/`.
+Lo que se dejó fuera del asistente del portal y del agente unificado. Plan y decisiones en ouracademy/srtomy-ui#168.
 
 - **Límite de gasto de modelo por iglesia**: hoy el costo de Claude lo asume el producto sin tope. Hace falta contar los tokens por iglesia (las trazas ya llevan la iglesia), un tope mensual configurable y qué hace el asistente al llegar a él (avisar y dejar de responder preguntas, sin cortar STOP, ALTA ni VINCULAR).
 - **Servidor MCP de srtomy-api**: expondría las operaciones a otros asistentes (por ejemplo Claude Desktop) con el token del usuario. Se descartó para el chat porque no reduce las herramientas que ve el modelo y agrega un proceso más; el AI SDK lo podría consumir más adelante sin cambiar el agente.

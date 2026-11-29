@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#162
+
 # Feature Specification: Compartir eventos y cursos (UI)
 
 **Feature Branch**: `ccr-76a49388-8zpdqw`

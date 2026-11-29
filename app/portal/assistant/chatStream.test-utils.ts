@@ -1,7 +1,7 @@
 import type { ChatTransport, UIMessage, UIMessageChunk } from "ai";
 
 // Test helpers that play srtomy-agent: the UI message stream of POST /chat
-// (contracts/chat.md), so no test reaches the network.
+// (contract: ouracademy/srtomy-ui#168), so no test reaches the network.
 
 export const textReply = (text: string, id = "text-1"): UIMessageChunk[] => [
   { type: "start" },

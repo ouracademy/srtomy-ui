@@ -1,3 +1,5 @@
+> Archivo y plan: ouracademy/srtomy-ui#166
+
 # Feature Specification: Eventos compuestos (UI)
 
 **Feature Branch**: `ccr-5c538956-covxf8`
