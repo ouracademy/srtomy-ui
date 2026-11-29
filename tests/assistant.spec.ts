@@ -10,7 +10,7 @@ import {
 import { NODE_ID } from "./e2e-env";
 import { expect, test } from "./fixtures";
 
-/** Level of the test pyramid and the issue of the spec it checks (the `testing` skill). */
+/** Level of the test pyramid and the issue it checks (the `testing` skill). */
 const story = {
   tag: "@story",
   annotation: { type: "issue", description: "#168" },

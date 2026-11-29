@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 
-/** The issue of the spec these tests check; each test says its level in its title (the `testing` skill). */
+/** The issue these tests check; each test says its level in its title (the `testing` skill). */
 const spec = {
   annotation: { type: "issue", description: "#159" },
 };

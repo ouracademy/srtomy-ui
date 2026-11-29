@@ -1,7 +1,7 @@
 import type { LegalContent } from "../(components)/LegalDocument";
 
 // Text exported from the Builder.io page of the same path; the section on the
-// AI assistant was added for spec 017.
+// AI assistant came with ouracademy/srtomy-ui#168.
 export const privacyContent: LegalContent = {
   title: "Política de privacidad",
   intro: [
