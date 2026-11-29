@@ -76,7 +76,9 @@ Muévela en vez de borrarla: escribe la prueba nueva abajo, comprueba que falla 
 | **e2e `@story`**   | Playwright, con la API interceptada (`page.route`): un criterio de aceptación de un issue.                       | `tests/*.spec.ts` con `@story` y la anotación `issue` |
 | **e2e `@journey`** | Playwright, con la API interceptada: un recorrido por varias pantallas.                                          | `tests/*.spec.ts` con `@journey`                     |
 
-Las etiquetas son las de Playwright, en el `describe` o en cada `test`. Una `@story` se titula «Módulo › Funcionalidad», lleva la anotación `issue` con el número de su issue y cada `test` es un escenario en español. Cuando un archivo mezcla niveles, la etiqueta puede ir al final del título (`test("… @journey", …)`), que Playwright también lee. `pnpm check:tests` falla si una prueba no tiene exactamente un nivel:
+Las etiquetas son las de Playwright, en el `describe` o en cada `test`. Cuando un archivo mezcla niveles, la etiqueta puede ir al final del título (`test("… @journey", …)`), que Playwright también lee.
+
+Una `@story` va en un `describe` titulado «Módulo › Funcionalidad», lleva la anotación `issue` con el número de su issue (`#N`, el que guarda su historia) y cada `test` es un escenario en español que se lee como comportamiento. Varios archivos pueden ser de la misma funcionalidad: repiten el título y el issue. Un `@journey` lleva un título que cuenta el recorrido. Los módulos son pocos y salen de las secciones del portal y del `GLOSSARY.md`; la lista es `MODULES` en `scripts/test-levels.mts`, la misma que usa srtomy-api, y un módulo nuevo se agrega en los dos repos. `pnpm check:tests` falla si una prueba no tiene exactamente un nivel, o si una `@story` no tiene el título, un módulo de la lista o el issue. `pnpm features` muestra el catálogo que sale de todo esto:
 
 ```ts
 test.describe(
