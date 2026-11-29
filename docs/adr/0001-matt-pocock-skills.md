@@ -27,6 +27,8 @@ Lo que dio el dueño del producto:
 
 ## Consecuencias
 
+<!-- check-docs ignore: plan.md, tasks.md (files this ADR says are no longer kept) -->
+
 - Ya no se guardan `plan.md`, `tasks.md` ni specs en el repo: lo que la app hace lo dicen las pruebas `@story` y `@journey`, el porqué los ADRs y la historia los issues.
 - Una `@story` cita su issue de GitHub, no un spec.
 - Las skills de comando de Matt (`/grill-me`, `/to-spec`, `/to-tickets`, `/implement`) solo corren cuando alguien las escribe; Claude recomienda el flujo antes de empezar.
