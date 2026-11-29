@@ -35,6 +35,6 @@ fi
   echo "$output"
   echo
   echo "Corrige el código. No agregues eslint-disable ni @ts-ignore y no cambies eslint.config.mjs"
-  echo "para que pase (constitución, principio I)."
+  echo "para que pase (AGENTS.md, «Checks»)."
 } >&2
 exit 2
