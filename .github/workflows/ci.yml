@@ -72,6 +72,36 @@ jobs:
       - name: validar mensajes de commit
         run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
 
+  # A @story or @journey says what the app does for its users: changing one changes a feature, so
+  # the PR gets a comment that says so (scripts/story-changes.mts). It only warns; it never fails.
+  stories:
+    name: aviso de historias y recorridos cambiados
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: comentar en el PR
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/story-changes.mts --base "$BASE" > story-changes.md
+          if [ -s story-changes.md ]; then
+            cat story-changes.md >> "$GITHUB_STEP_SUMMARY"
+            # A PR from a fork gets a read-only token: the summary above still shows the warning.
+            gh pr comment "$PR" --body-file story-changes.md --edit-last --create-if-none \
+              || echo "::warning::No se pudo comentar en el PR; el aviso está en el resumen del job."
+          fi
+
   verify:
     name: tipos, lint, formato
     needs: changes

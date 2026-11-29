@@ -49,6 +49,8 @@ run_check "documentación (check:docs)" python3 -B scripts/check-docs.py
 run_check "niveles de las pruebas e2e (check:tests)" node scripts/test-levels.mts
 # Asked once: when a change truly needs no test, the agent says why and the next stop passes.
 run_check "prueba acompañante" node scripts/test-levels.mts --changed
+# Changing a @story or @journey changes what users get: the person is told, once per change.
+run_check "pruebas @story o @journey cambiadas" node scripts/story-changes.mts --uncommitted
 
 [ "$failed" -eq 0 ] && exit 0
 
