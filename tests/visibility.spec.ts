@@ -13,7 +13,7 @@ const json = (body: unknown, status = 200) => ({
   body: JSON.stringify(body),
 });
 
-test.describe("Visibilidad", story, () => {
+test.describe("Iglesia › Visibilidad", story, () => {
   test("elige quién ve la lista de personas y el horario de la sede", async ({
     page,
   }) => {

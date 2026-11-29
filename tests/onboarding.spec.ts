@@ -14,7 +14,7 @@ const json = (body: unknown, status = 200) => ({
   body: JSON.stringify(body),
 });
 
-test.describe("Alta de iglesia", spec, () => {
+test.describe("Iglesia › Alta de iglesia", spec, () => {
   test("un usuario sin iglesias crea la suya con su primera sede, sus cargos con sus permisos y su propio cargo @journey", async ({
     page,
   }) => {

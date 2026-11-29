@@ -1,7 +1,12 @@
 import { test, expect } from "./fixtures";
 import { CHURCH_ID, NODE_ID } from "./e2e-env";
 
-test.describe("Editar Sede", { tag: "@story" }, () => {
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#181" },
+};
+
+test.describe("Iglesia › Sedes", story, () => {
   const nodeId = NODE_ID;
 
   test.beforeEach(async ({ page }) => {
@@ -35,7 +40,7 @@ test.describe("Editar Sede", { tag: "@story" }, () => {
     );
   });
 
-  test("Editar sede y sus redes sociales", async ({ page }) => {
+  test("edita los datos de la sede y sus redes sociales", async ({ page }) => {
     await page.goto(`/portal/${nodeId}/location`);
     await expect(page.getByText("Datos de la sede")).toBeVisible();
 

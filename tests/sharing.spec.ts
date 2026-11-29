@@ -15,7 +15,7 @@ const json = (body: unknown, status = 200) => ({
 
 const eventId = "33333333-3333-3333-3333-333333333333";
 
-test.describe("Compartir eventos y cursos", story, () => {
+test.describe("Eventos › Compartir", story, () => {
   test("compartir guarda solo al pulsar Guardar, sin selector de rol del enlace", async ({
     page,
   }) => {

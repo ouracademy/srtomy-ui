@@ -16,7 +16,7 @@ const sideEndpoint = (url: string): string | undefined => {
   return undefined;
 };
 
-test.describe("Eventos compuestos", story, () => {
+test.describe("Eventos › Eventos compuestos", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
   const megaId = "55555555-5555-5555-5555-555555555555";
   const childId = "66666666-6666-6666-6666-666666666666";

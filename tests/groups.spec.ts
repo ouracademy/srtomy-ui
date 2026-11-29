@@ -1,6 +1,11 @@
 import { test, expect } from "./fixtures";
 
-test.describe("Grupos y Ministerios", { tag: "@story" }, () => {
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#180" },
+};
+
+test.describe("Iglesia › Grupos y ministerios", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
 
   //1. Mocks
@@ -56,7 +61,9 @@ test.describe("Grupos y Ministerios", { tag: "@story" }, () => {
     });
   });
 
-  test("Crear un grupo exitosamente", async ({ page }) => {
+  test("crea un ministerio, se queda en el nodo y ofrece ir a él", async ({
+    page,
+  }) => {
     //1. Navegar a la página de creación
     await page.goto(`/portal/${nodeId}/location/groups/create`);
 

@@ -1,7 +1,12 @@
 import { test, expect } from "./fixtures";
 import { firstCalendarSlot } from "./calendar";
 
-test.describe("Registro de eventos", { tag: "@story" }, () => {
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#182" },
+};
+
+test.describe("Eventos › Creación", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
   test("crea un evento desde el calendario con un ponente de la iglesia", async ({
     page,
