@@ -17,7 +17,7 @@ import { AssistantRequestError } from "@/app/(api)/assistantError";
 import { notifyDataChanged } from "@/app/(hooks)/dataChanged";
 import { isWrite } from "./approval";
 
-// Why the last request failed, as the panel explains it (contracts/chat.md).
+// Why the last request failed, as the panel explains it (contract: ouracademy/srtomy-ui#168).
 export type AssistantProblem =
   | "session" // 401: sign in again; what was written stays
   | "forbidden" // 403: no access to the open node
@@ -44,7 +44,7 @@ export const useAssistant = (context: ScreenContext | undefined) => {
   const { user, loginWithPopup } = useAuth0();
 
   const transport = React.useMemo(() => createAssistantTransport(), []);
-  // Every request says which screen it was sent from (contracts/chat.md).
+  // Every request says which screen it was sent from (contract: ouracademy/srtomy-ui#168).
   const request = { body: { context } };
 
   const [blockedUntil, setBlockedUntil] = React.useState<number>();
