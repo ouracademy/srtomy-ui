@@ -193,6 +193,6 @@ The submit button shows the loading state with `formState.isSubmitting`, which `
 
 ## Tests
 
-The testing standard (levels, names, doubles, tools and how to write them) is the `test-pyramid` skill (`.claude/skills/test-pyramid/SKILL.md`).
+The testing standard (levels, names, doubles, tools and how to write them) is the `testing` skill (`.claude/skills/testing/SKILL.md`).
 
 What the code does not do yet, and how the architecture could grow, are in [tech-debt-and-future-work.md](tech-debt-and-future-work.md) («Trabajo futuro: arquitectura»).

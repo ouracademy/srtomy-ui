@@ -164,7 +164,7 @@ jobs:
       - name: dependencias de producción
         run: pnpm audit --prod
 
-  # The slowest level of the test pyramid (the `test-pyramid` skill) runs last, and only once the
+  # The slowest level of the test pyramid (the `testing` skill) runs last, and only once the
   # static checks, the unit and component tests and the build passed: a failure there stops the run
   # before the browser starts. Inside, smoke, then stories, then journeys, each step only if the one
   # before passed.
