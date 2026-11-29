@@ -56,7 +56,7 @@ run_check "prueba acompañante" node scripts/test-levels.mts --changed
   echo "No termines todavía: la comprobación de cierre encontró errores."
   echo "$report"
   echo "Corrígelos. No edites reglas ni baselines (eslint.config.mjs, .dependency-cruiser.cjs,"
-  echo ".dependency-cruiser-known-violations.json) para que pase (constitución, principio I)."
+  echo ".dependency-cruiser-known-violations.json) para que pase (AGENTS.md, «Checks»)."
   echo "Si una regla no tiene sentido aquí, explícaselo al usuario en lugar de esquivarla."
 } >&2
 exit 2
