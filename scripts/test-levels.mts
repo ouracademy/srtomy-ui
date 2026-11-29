@@ -2,13 +2,14 @@
  * The level of each test is in its file or in its Playwright tag (the `testing` skill), so CI
  * can run each level in its own stage. Runs with Node's own TypeScript support:
  *
- *   node scripts/test-levels.mts            every e2e test has exactly one of @smoke, @story, @journey
+ *   node scripts/test-levels.mts            every e2e test has exactly one of @smoke, @story, @journey,
+ *                                           and every @story says its module, feature and issue
  *   node scripts/test-levels.mts --changed  the uncommitted code has a test next to it (Stop hook)
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-import { listedSuites, type ListedSuite } from "./features.mts";
+import { listedSuites, SEPARATOR, type ListedSuite } from "./features.mts";
 
 export const LEVELS = ["smoke", "story", "journey"] as const;
 
@@ -31,6 +32,64 @@ export function untagged(suites: ListedSuite[]): string[] {
     (suite.suites ?? []).forEach(walk);
   };
   suites.forEach(walk);
+  return [...new Set(problems)];
+}
+
+/**
+ * The modules a story can belong to: the sections of the portal and of GLOSSARY.md. The list is
+ * the same in srtomy-api (ArchitectureTests); a new module is added in both.
+ */
+export const MODULES = [
+  "Iglesia",
+  "Personas",
+  "Accesos",
+  "Eventos",
+  "Mi espacio",
+  "WhatsApp",
+  "Asistente",
+  "Portal",
+] as const;
+
+const TITLE = new RegExp(`^([^›]+\\S)${SEPARATOR}(\\S[^›]*)$`);
+const ISSUE = /^#[1-9]\d*$/;
+
+/**
+ * The @story tests that do not say what they are (the `testing` skill): a describe titled
+ * «Módulo › Funcionalidad» with a module of MODULES, and the annotation `issue` as `#N`.
+ */
+export function unnamedStories(suites: ListedSuite[]): string[] {
+  const problems: string[] = [];
+  const walk = (suite: ListedSuite, describes: string[]) => {
+    for (const spec of suite.specs ?? []) {
+      if (!spec.tags.includes("story")) continue;
+      const where = `tests/${spec.file}: «${spec.title}»`;
+      const named = describes.findLast((title) => title.includes(SEPARATOR));
+      const match = named?.match(TITLE);
+      if (!match) {
+        problems.push(
+          `${where} no está en un describe «Módulo › Funcionalidad»`,
+        );
+      } else if (!(MODULES as readonly string[]).includes(match[1] ?? "")) {
+        problems.push(
+          `${where} es del módulo «${match[1]}», que no está en la lista (${MODULES.join(", ")})`,
+        );
+      }
+      const issues = (spec.tests ?? []).flatMap((test) =>
+        (test.annotations ?? [])
+          .filter(({ type }) => type === "issue")
+          .map(({ description }) => description ?? ""),
+      );
+      if (issues.length === 0)
+        problems.push(`${where} no tiene la anotación issue`);
+      for (const issue of new Set(issues))
+        if (!ISSUE.test(issue))
+          problems.push(`${where} cita el issue «${issue}», que no es #N`);
+    }
+    for (const child of suite.suites ?? [])
+      walk(child, child.title ? [...describes, child.title] : describes);
+  };
+  // The top-level suites are the files; their titles are not describes.
+  for (const file of suites) walk(file, []);
   return [...new Set(problems)];
 }
 
@@ -111,15 +170,22 @@ function main(args: string[]): number {
     );
     return 1;
   }
-  const problems = untagged(listedSuites());
-  if (problems.length === 0) return 0;
-  process.stderr.write(
-    [
+  const suites = listedSuites();
+  const untaggedTests = untagged(suites);
+  const stories = unnamedStories(suites);
+  if (untaggedTests.length === 0 && stories.length === 0) return 0;
+  const report: string[] = [];
+  if (untaggedTests.length > 0)
+    report.push(
       "Estas pruebas e2e no dicen su nivel (@smoke, @story o @journey):",
-      ...problems,
-      "",
-    ].join("\n"),
-  );
+      ...untaggedTests,
+    );
+  if (stories.length > 0)
+    report.push(
+      "Estas @story no dicen qué funcionalidad prueban (skill testing):",
+      ...stories,
+    );
+  process.stderr.write([...report, ""].join("\n"));
   return 1;
 }
 
