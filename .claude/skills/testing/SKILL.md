@@ -105,6 +105,8 @@ test(
 
 `tests/a11y.spec.ts` (axe) lleva `@story`: cada caso es el criterio «esta pantalla no tiene violaciones graves».
 
+Cambiar o borrar un `@story` o un `@journey` es cambiar lo que la app hace para sus usuarios. Por eso `scripts/story-changes.mts` lo avisa: el hook Stop de Claude Code se lo dice al agente una vez por cambio, para que lo confirme con la persona, y el CI deja un comentario en el PR con las pruebas tocadas. Solo avisa; no bloquea.
+
 - **Al component, no al e2e**: un mensaje de validación de un formulario, lo que se ve u oculta según un permiso, los estados de carga, «No encontrado» y error (`Loading`, `ResourceError`), el formato de una fecha o un número.
 - **Al e2e `@story`**: lo que solo se ve con el router, el login simulado y varias peticiones juntas, y que un issue pide como criterio de aceptación.
 - **Al e2e `@journey`**: muy pocos, los recorridos que el negocio no puede perder (alta de iglesia, evento con inscripción y asistencia). Corren al final porque son los más lentos.
