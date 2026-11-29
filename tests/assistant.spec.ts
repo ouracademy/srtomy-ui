@@ -49,7 +49,7 @@ const lastQuestion = (request: Request) => {
   return messages.at(-1)?.parts[0]?.text;
 };
 
-test.describe("Asistente del portal", story, () => {
+test.describe("Asistente › Preguntas y acciones", story, () => {
   test.beforeEach(async ({ page }) => {
     await mockNode(page);
   });

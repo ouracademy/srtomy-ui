@@ -7,7 +7,7 @@ const story = {
   annotation: { type: "issue", description: "#164" },
 };
 
-test.describe("Eventos recurrentes", story, () => {
+test.describe("Eventos › Recurrencia", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
 
   test("crea un evento que se repite cada 2 semanas, 5 veces", async ({

@@ -90,7 +90,7 @@ async function asMember(page: import("@playwright/test").Page) {
   );
 }
 
-test.describe("Mi espacio", story, () => {
+test.describe("Mi espacio › Página de inicio", story, () => {
   test("un miembro sin cargo aterriza en Mi espacio y ve sus secciones", async ({
     page,
   }) => {
