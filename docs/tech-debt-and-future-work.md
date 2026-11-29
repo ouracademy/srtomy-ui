@@ -52,7 +52,7 @@ Lo que el código hoy **no** hace y lo que haría falta si el proyecto crece; sa
 
 ## Trabajo futuro: pirámide de pruebas
 
-Lo que quedó fuera al ordenar las pruebas de los tres repos por niveles (skill `test-pyramid` de cada repo: unit, component, integration, smoke, e2e `@story` y `@journey`, y el CI que los corre en ese orden).
+Lo que quedó fuera al ordenar las pruebas de los tres repos por niveles (skill `testing` de cada repo: unit, component, integration, smoke, e2e `@story` y `@journey`, y el CI que los corre en ese orden).
 
 - **Pruebas de contrato entre repos** (UI, agente y API): la UI (`app/(api)/openapi/srtomy-api.json`) y el agente (`openapi/srtomy-api.json`) guardan cada uno su copia de la especificación de srtomy-api, y nada avisa cuando una se queda atrás. Al ordenar las pruebas, las dos copias ya eran distintas aunque se tocaron el mismo día. Las pruebas de los dos lados pasan igual, porque usan dobles. Opciones a investigar: un job que compare la copia con el `/v3/api-docs` de dev (o con el `target/openapi/srtomy-api.json` que deja `OpenApiDocumentationIntegrationTests` en la API), o contratos dirigidos por el consumidor (Pact u otro). El dueño del producto quiere investigarlo antes de elegir.
 - **Evaluaciones del agente en un workflow propio**: hoy `pnpm eval` (el modelo real con LangSmith) se corre a mano. Un workflow aparte en srtomy-agent, a mano (`workflow_dispatch`) y en los PR que toquen `src/prompt.ts`, `src/tools/search.ts`, `src/tools/describe.ts` u `openapi/`, que falle si las operaciones correctas bajan del 90 % o las confirmaciones del 100 %. Necesita `ANTHROPIC_API_KEY` y `LANGSMITH_API_KEY` como secretos de GitHub del agente, y tiene costo por corrida.
