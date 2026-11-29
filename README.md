@@ -34,6 +34,7 @@ The HTTP client and its types are **generated** from the OpenAPI spec of srtomy-
 | `pnpm test:e2e`                              | The `@story` and `@journey` e2e tests                                        |
 | `pnpm check:arch`                            | Import rules (`.dependency-cruiser.cjs`)                                     |
 | `pnpm check:tests`                           | Every e2e test has one level tag                                             |
+| `pnpm features`                              | What the app does, read from the e2e tests (`--md` for Markdown)             |
 | `pnpm check:docs`                            | What the docs name exists (`scripts/check-docs.py`)                          |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format` | TypeScript, ESLint and Prettier                                              |
 | `pnpm api:sync`                              | Download the spec of srtomy-api                                              |
