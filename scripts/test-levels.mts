@@ -1,5 +1,5 @@
 /**
- * The level of each test is in its file or in its Playwright tag (the `test-pyramid` skill), so CI
+ * The level of each test is in its file or in its Playwright tag (the `testing` skill), so CI
  * can run each level in its own stage. Runs with Node's own TypeScript support:
  *
  *   node scripts/test-levels.mts            every e2e test has exactly one of @smoke, @story, @journey
@@ -112,8 +112,8 @@ function main(args: string[]): number {
       [
         "Este código cambió y ninguna prueba cambiada lo toca:",
         ...missing.map((path) => `  ${path}`),
-        "Agrega o cambia su prueba en el nivel que pide el skill test-pyramid",
-        "(.claude/skills/test-pyramid/SKILL.md). Si de verdad no hace falta (solo un comentario,",
+        "Agrega o cambia su prueba en el nivel que pide el skill testing",
+        "(.claude/skills/testing/SKILL.md). Si de verdad no hace falta (solo un comentario,",
         "un renombre), dile a la persona por qué.",
         "",
       ].join("\n"),

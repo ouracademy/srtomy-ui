@@ -17,7 +17,7 @@ or tag MUST say its level, so that CI runs the fast levels first and checks enfo
 e2e test is either the acceptance criterion of a spec (`@story`) or a journey across features
 (`@journey`); a validation, an error message or a loading state is never e2e. A bug fix MUST include
 a test that fails without the fix. The levels, names, test doubles and tools are the testing
-standard in the `test-pyramid` skill (`.claude/skills/test-pyramid/SKILL.md`); this principle does
+standard in the `testing` skill (`.claude/skills/testing/SKILL.md`); this principle does
 not repeat them.
 Rationale: the product handles church members' data and attendance, so regressions are costly; a
 test at a higher level than needed is slow and brittle, and failing on the fast tests first saves
