@@ -13,7 +13,7 @@ Dejamos spec-kit y addy por el stack de Matt Pocock (el plugin `mattpocock-skill
 - De addy solo quedan las skills que Matt no tiene: `security-and-hardening` y `performance-optimization` en los tres repos, y además `accessibility-engineering` y `frontend-ui-engineering` en srtomy-ui.
 - El flujo de cada tipo de cambio está en `AGENTS.md` («How we work»).
 - La constitución se repartió: sus reglas están en `AGENTS.md` y su principio de pruebas en el skill `testing` (antes `test-pyramid`).
-- Los specs viejos pasan a issues (lo hace otro cambio).
+- Los specs viejos quedaron archivados en un issue de su repo cada uno, con la etiqueta `archivo-speckit`: el spec entero, los demás archivos en comentarios y la lista «Escenarios a cubrir con tests». En el repo queda solo el spec.md de cada uno, con un enlace a su issue; cómo se termina uno lo dice el skill `testing`.
 
 ## Motivo
 
@@ -27,8 +27,6 @@ Lo que dio el dueño del producto:
 
 ## Consecuencias
 
-<!-- check-docs ignore: plan.md, tasks.md (files this ADR says are no longer kept) -->
-
-- Ya no se guardan `plan.md`, `tasks.md` ni specs en el repo: lo que la app hace lo dicen las pruebas `@story` y `@journey`, el porqué los ADRs y la historia los issues.
+- Ya no se guardan planes, listas de tareas ni specs en el repo: lo que la app hace lo dicen las pruebas `@story` y `@journey`, el porqué los ADRs y la historia los issues.
 - Una `@story` cita su issue de GitHub, no un spec.
 - Las skills de comando de Matt (`/grill-me`, `/to-spec`, `/to-tickets`, `/implement`) solo corren cuando alguien las escribe; Claude recomienda el flujo antes de empezar.
