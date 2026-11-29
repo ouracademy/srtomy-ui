@@ -1,6 +1,11 @@
 import { expect, test } from "./fixtures";
 
-test.describe("Editar Grupos y ministerios", { tag: "@story" }, () => {
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#180" },
+};
+
+test.describe("Iglesia › Grupos y ministerios", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
   const groupId = "33333333-3333-3333-3333-333333333333";
 
@@ -40,7 +45,9 @@ test.describe("Editar Grupos y ministerios", { tag: "@story" }, () => {
     );
   });
 
-  test("Cargar los datos y editar", async ({ page }) => {
+  test("abre un grupo con sus datos, lo edita y guarda lo cambiado", async ({
+    page,
+  }) => {
     // A group is a node of its own: its page edits it and lists its subgroups.
     await page.goto(`/portal/${groupId}/location`);
 

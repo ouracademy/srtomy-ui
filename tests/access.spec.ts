@@ -13,7 +13,7 @@ const json = (body: unknown, status = 200) => ({
   body: JSON.stringify(body),
 });
 
-test.describe("Cargos y accesos", story, () => {
+test.describe("Accesos › Cargos y permisos", story, () => {
   test.beforeEach(async ({ page }) => {
     await page.route(`**/organizations/${NODE_ID}`, (route) =>
       route.fulfill(

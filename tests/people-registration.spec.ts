@@ -1,10 +1,17 @@
 import { test, expect } from "./fixtures";
+
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#178" },
+};
 // import {faker } from "@faker-js/faker";
 
-test.describe("Registro de persona", { tag: "@story" }, () => {
+test.describe("Personas › Registro", story, () => {
   const mLocId = "11111111-1111-1111-1111-111111111111";
 
-  test("formulario de registro", async ({ page }) => {
+  test("registra a una persona con sus datos personales y sus cargos", async ({
+    page,
+  }) => {
     //Importación dinámica de faker
     const { faker } = await import("@faker-js/faker");
 

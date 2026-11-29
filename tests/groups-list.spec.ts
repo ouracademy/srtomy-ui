@@ -1,6 +1,11 @@
 import { test, expect } from "./fixtures";
 import { NODE_ID } from "./e2e-env";
 
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#180" },
+};
+
 const json = (body: unknown) => ({
   status: 200,
   contentType: "application/json",
@@ -13,7 +18,7 @@ const groups = [
   { id: "g3", name: "Niños", type: "MINISTRY" },
 ];
 
-test.describe("Lista de grupos y ministerios", { tag: "@story" }, () => {
+test.describe("Iglesia › Grupos y ministerios", story, () => {
   let remaining = groups;
   const deletes: string[] = [];
 

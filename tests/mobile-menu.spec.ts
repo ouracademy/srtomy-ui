@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./fixtures";
 
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#185" },
+};
+
 const nodeId = "11111111-1111-1111-1111-111111111111";
 
 const json = (body: unknown) => ({
@@ -9,7 +14,7 @@ const json = (body: unknown) => ({
   body: JSON.stringify(body),
 });
 
-test.describe("Menú en móvil", { tag: "@story" }, () => {
+test.describe("Portal › Menú en móvil", story, () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test.beforeEach(async ({ page }) => {
