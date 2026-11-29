@@ -40,7 +40,7 @@ async function mockService(page: import("@playwright/test").Page) {
   );
 }
 
-test.describe("Asistencia con QR y visitantes", story, () => {
+test.describe("Eventos › Asistencia", story, () => {
   test("un culto sin inscripción: agregar un visitante y contar a quienes no dieron su nombre", async ({
     page,
   }) => {

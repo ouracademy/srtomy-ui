@@ -79,7 +79,7 @@ async function mockEvent(page: import("@playwright/test").Page) {
   );
 }
 
-test.describe("Inscripción a eventos y cursos", story, () => {
+test.describe("Eventos › Inscripción", story, () => {
   test("al crear un curso se elige inscripción gratis con cupo", async ({
     page,
   }) => {

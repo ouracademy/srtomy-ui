@@ -2,6 +2,11 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { NODE_ID } from "./e2e-env";
 
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#179" },
+};
+
 const json = (body: unknown) => ({
   status: 200,
   contentType: "application/json",
@@ -13,7 +18,7 @@ const openDeleteMenu = async (page: Page) => {
   await page.getByRole("menuitem", { name: "Eliminar" }).click();
 };
 
-test.describe("Eliminar una persona", { tag: "@story" }, () => {
+test.describe("Personas › Eliminación", story, () => {
   let deleteStatus = 204;
   let deleteBody: unknown = undefined;
   const deletes: URLSearchParams[] = [];

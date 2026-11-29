@@ -1,16 +1,23 @@
 import { test, expect } from "./fixtures";
 import { firstCalendarSlot } from "./calendar";
 
-test.describe("Registro de Eventos y cursos", { tag: "@story" }, () => {
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#182" },
+};
+
+test.describe("Eventos › Creación", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
 
   const casos = [
-    { nombre: "Evento", boton: "Evento", valorType: 0 },
-    { nombre: "Curso", boton: "Curso", valorType: 1 },
+    { nombre: "Evento", tipo: "evento", boton: "Evento", valorType: 0 },
+    { nombre: "Curso", tipo: "curso", boton: "Curso", valorType: 1 },
   ];
 
   for (const caso of casos) {
-    test(`Registro de ${caso.nombre}`, async ({ page }) => {
+    test(`crea un ${caso.tipo} desde el calendario y avisa que se guardó`, async ({
+      page,
+    }) => {
       const { faker } = await import("@faker-js/faker");
 
       //1 Mock para obtener locación

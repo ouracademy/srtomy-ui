@@ -6,7 +6,7 @@ const story = {
   annotation: { type: "issue", description: "#167" },
 };
 
-test.describe("Editar un evento", story, () => {
+test.describe("Eventos › Edición", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
   const eventId = "33333333-3333-3333-3333-333333333333";
   let repeats = false;

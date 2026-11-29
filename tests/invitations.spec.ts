@@ -12,7 +12,7 @@ const json = (body: unknown, status = 200) => ({
   body: JSON.stringify(body),
 });
 
-test.describe("Invitaciones", spec, () => {
+test.describe("Accesos › Invitaciones", spec, () => {
   test.beforeEach(async ({ page }) => {
     await page.route(`**/organizations/${NODE_ID}`, (route) =>
       route.fulfill(

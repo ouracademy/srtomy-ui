@@ -3,6 +3,11 @@ import type { Page } from "@playwright/test";
 import { CHAT_URL, eventsThisWeek, fulfillChat } from "./chatStream";
 import { test, expect } from "./fixtures";
 
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#184" },
+};
+
 const nodeId = "11111111-1111-1111-1111-111111111111";
 
 const json = (body: unknown) => ({
@@ -23,7 +28,7 @@ const seriousViolations = async (page: Page) => {
     );
 };
 
-test.describe("Accesibilidad", { tag: "@story" }, () => {
+test.describe("Portal › Accesibilidad", story, () => {
   test.beforeEach(async ({ page }) => {
     await page.route("**/organizations/*/positions**", (route) =>
       route.fulfill(json([])),
