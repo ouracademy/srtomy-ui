@@ -8,18 +8,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-export const LEVELS = ["smoke", "story", "journey"] as const;
+import { listedSuites, type ListedSuite } from "./features.mts";
 
-/** One test as `playwright test --list --reporter=json` reports it (only what is read here). */
-interface ListedSpec {
-  file: string;
-  title: string;
-  tags: string[];
-}
-interface ListedSuite {
-  specs?: ListedSpec[];
-  suites?: ListedSuite[];
-}
+export const LEVELS = ["smoke", "story", "journey"] as const;
 
 /** The e2e tests that do not have exactly one level. */
 export function untagged(suites: ListedSuite[]): string[] {
@@ -120,19 +111,7 @@ function main(args: string[]): number {
     );
     return 1;
   }
-  const listed = execFileSync(
-    process.execPath,
-    [
-      "node_modules/@playwright/test/cli.js",
-      "test",
-      "--list",
-      "--reporter=json",
-    ],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  );
-  const problems = untagged(
-    (JSON.parse(listed) as { suites: ListedSuite[] }).suites,
-  );
+  const problems = untagged(listedSuites());
   if (problems.length === 0) return 0;
   process.stderr.write(
     [

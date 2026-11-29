@@ -132,6 +132,7 @@ pnpm exec vitest run app/portal/foo         # solo una carpeta
 pnpm test:smoke                             # solo los @smoke
 pnpm test:e2e                               # @story y @journey; con --grep @story, solo historias
 pnpm test                                   # todos los niveles, en orden
+pnpm features                               # lo que hace la app: módulo → funcionalidad → escenarios, y los recorridos (--md, en Markdown)
 pnpm check:fast                             # lo rápido: estáticos + unit, mientras trabajas
 pnpm check                                  # estáticos + unit con cobertura, como el CI (lo corre el pre-push)
 ```
