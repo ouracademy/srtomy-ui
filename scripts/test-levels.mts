@@ -3,11 +3,12 @@
  * can run each level in its own stage. Runs with Node's own TypeScript support:
  *
  *   node scripts/test-levels.mts            every e2e test has exactly one of @smoke, @story, @journey,
- *                                           and every @story says its module, feature and issue
+ *                                           every @story says its module, feature and issue,
+ *                                           and there is no specs/ folder
  *   node scripts/test-levels.mts --changed  the uncommitted code has a test next to it (Stop hook)
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import { listedSuites, SEPARATOR, type ListedSuite } from "./features.mts";
 
@@ -134,6 +135,19 @@ export function missingCompanions(
   });
 }
 
+/**
+ * What the app does is told by the tests and its plan lives in the issues (AGENTS.md), so a
+ * specs/ folder must not come back.
+ */
+export function specsFolder(exists: (path: string) => boolean): string[] {
+  return exists("specs")
+    ? [
+        "Existe la carpeta specs/: lo que la app hace lo dicen las pruebas @story y @journey,",
+        "y el plan va en un issue de GitHub (AGENTS.md). Pasa lo que tenga a un issue y bórrala.",
+      ]
+    : [];
+}
+
 /** Uncommitted files that still exist (added, changed or new), relative to the repo. */
 function uncommitted(): string[] {
   const status = execFileSync(
@@ -173,8 +187,10 @@ function main(args: string[]): number {
   const suites = listedSuites();
   const untaggedTests = untagged(suites);
   const stories = unnamedStories(suites);
-  if (untaggedTests.length === 0 && stories.length === 0) return 0;
-  const report: string[] = [];
+  const specs = specsFolder(existsSync);
+  if (untaggedTests.length === 0 && stories.length === 0 && specs.length === 0)
+    return 0;
+  const report: string[] = [...specs];
   if (untaggedTests.length > 0)
     report.push(
       "Estas pruebas e2e no dicen su nivel (@smoke, @story o @journey):",
