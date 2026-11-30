@@ -123,7 +123,8 @@ export const useAssistant = (context: ScreenContext | undefined) => {
       );
 
   const respondToApproval = async (id: string, approved: boolean) => {
-    await addToolApprovalResponse({ id, approved });
+    // The answer sends a request on its own, which needs the screen too.
+    await addToolApprovalResponse({ id, approved, options: request });
   };
   const busy = status === "submitted" || status === "streaming";
   const blocked = blockedUntil !== undefined;
