@@ -63,6 +63,21 @@ describe("PersonForm personal data", () => {
     });
   });
 
+  it("does not save an email that is not one and says why", async () => {
+    const { submit, user } = setup();
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Correo electrónico" }),
+      "rosa@",
+    );
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(
+      await screen.findByText("Ingrese un correo válido"),
+    ).toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   it("keeps the person's name and the actions in the header", () => {
     setup();
 
