@@ -33,6 +33,14 @@ describe("UserMenu", () => {
     expect(screen.getByText("Ana Díaz")).toBeTruthy();
   });
 
+  it("paints the avatar with the blue of the signed-in user in Personas (#1976d2)", () => {
+    render(<UserMenu />);
+
+    expect(screen.getByText("A")).toHaveStyle({
+      backgroundColor: "rgb(25, 118, 210)",
+    });
+  });
+
   it("uppercases the initial", () => {
     auth.user = { name: "  ana" };
     render(<UserMenu />);
