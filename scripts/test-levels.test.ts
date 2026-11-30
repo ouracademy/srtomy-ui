@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { missingCompanions, unnamedStories, untagged } from "./test-levels.mjs";
+import {
+  missingCompanions,
+  specsFolder,
+  unnamedStories,
+  untagged,
+} from "./test-levels.mjs";
 
 const spec = (title: string, tags: string[]) => ({
   file: "groups.spec.ts",
@@ -153,5 +158,18 @@ describe("missingCompanions", () => {
         read,
       ),
     ).toEqual([]);
+  });
+});
+
+describe("specsFolder", () => {
+  it("accepts a repo without a specs/ folder", () => {
+    expect(specsFolder(() => false)).toEqual([]);
+  });
+
+  it("refuses a specs/ folder and says where its content goes", () => {
+    const report = specsFolder((path) => path === "specs").join("\n");
+
+    expect(report).toContain("Existe la carpeta specs/");
+    expect(report).toContain("issue de GitHub");
   });
 });

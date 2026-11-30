@@ -11,7 +11,7 @@ srtomy-agent). Only what needs no judgement:
 Whether a doc says again, in other words, what another doc or a config file already says is a
 judgement call: that rule is in AGENTS.md ("Docs"), for whoever writes or reviews.
 
-Not checked: fenced code blocks, specs/ (it records history), the addy skills installed with
+Not checked: fenced code blocks, the addy skills installed with
 `npx skills` (third-party, see ADDY_SKILLS), lines that name
 another repo (srtomy-api, srtomy-ui, srtomy-agent, ouracademy/…), and placeholders such as
 `foo.ts`, `NNN-*` or `<name>`. A name a doc mentions on purpose without it existing (a file it
@@ -35,7 +35,7 @@ ADDY_SKILLS = (
     "accessibility-engineering",
     "frontend-ui-engineering",
 )
-SKIP_DIRS = ("specs/",) + tuple(f".claude/skills/{name}/" for name in ADDY_SKILLS)
+SKIP_DIRS = tuple(f".claude/skills/{name}/" for name in ADDY_SKILLS)
 CODE_SPAN = re.compile(r"`([^`\n]+)`")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.S | re.M)
 IGNORE = re.compile(r"<!--\s*check-docs ignore:(.*?)-->", re.S)
