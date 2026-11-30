@@ -10,12 +10,12 @@ test.describe("Eventos › Creación", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
 
   const casos = [
-    { nombre: "Evento", tipo: "evento", boton: "Evento", valorType: 0 },
-    { nombre: "Curso", tipo: "curso", boton: "Curso", valorType: 1 },
+    { nombre: "Evento", tipo: "evento", boton: "Evento", esCurso: false },
+    { nombre: "Curso", tipo: "curso", boton: "Curso", esCurso: true },
   ];
 
   for (const caso of casos) {
-    test(`crea un ${caso.tipo} desde el calendario y avisa que se guardó`, async ({
+    test(`crea un ${caso.tipo} desde el calendario con un ponente de la iglesia y avisa que se guardó`, async ({
       page,
     }) => {
       const { faker } = await import("@faker-js/faker");
@@ -54,8 +54,10 @@ test.describe("Eventos › Creación", story, () => {
       });
 
       //Mock de post
+      let enviado: { isACourse?: boolean; speakerIds?: string[] } = {};
       await page.route("**/events", async (route) => {
         if (route.request().method() === "POST") {
+          enviado = route.request().postDataJSON();
           await route.fulfill({
             status: 201,
             contentType: "application/json",
@@ -119,6 +121,10 @@ test.describe("Eventos › Creación", story, () => {
       await expect(
         page.getByRole("alert").filter({ hasText: /Guardado exitosamente/i }),
       ).toBeVisible();
+      expect(enviado.isACourse).toBe(caso.esCurso);
+      expect(enviado.speakerIds).toEqual([
+        "dddddddd-dddd-dddd-dddd-dddddddddddd",
+      ]);
     });
   }
 });
