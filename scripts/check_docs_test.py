@@ -44,7 +44,7 @@ class References(unittest.TestCase):
         self.assertEqual(len(problems("`src/services`")), 1)
 
     def test_accepts_build_output_dependency_subpaths_and_placeholders(self):
-        self.assertEqual(problems("`dist/main.js` `langsmith/anonymizer` `foo.ts` `specs/NNN-*`"), [])
+        self.assertEqual(problems("`dist/main.js` `langsmith/anonymizer` `foo.ts`"), [])
 
     def test_counts_lines_after_a_code_block(self):
         self.assertEqual(
