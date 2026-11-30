@@ -240,7 +240,6 @@ test.describe("Asistente › Preguntas y acciones", story, () => {
 
     const card = panel.getByRole("group", { name: "Confirmar acción" });
     await expect(card).toContainText("Crear evento: Ensayo de alabanza");
-    await expect(card).toContainText("Nombre:");
     // Nothing is written until the user confirms.
     expect(agent.writes).toEqual([]);
     const readsBefore = agent.reads();

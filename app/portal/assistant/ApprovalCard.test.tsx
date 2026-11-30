@@ -5,29 +5,21 @@ import { ApprovalCard, type ApprovalPart } from "./ApprovalCard";
 
 const create: ApprovalPart = {
   toolName: "post_events",
-  input: {
-    body: { name: "Ensayo de alabanza", startTime: "2026-11-20T19:00" },
-  },
   approval: {
     id: "ap-1",
-    requestReason: "Crear evento: Ensayo de alabanza, viernes 20 de noviembre",
+    requestReason: "Crear evento:\nNombre: Ensayo de alabanza",
   },
 };
 
 describe("ApprovalCard", () => {
   afterEach(cleanup);
 
-  it("shows the server's sentence and the main data", () => {
+  it("shows only the server's words, a line per datum", () => {
     render(<ApprovalCard part={create} onRespond={vi.fn()} />);
 
-    expect(
-      screen.getByRole("group", { name: "Confirmar acción" }),
-    ).toHaveTextContent(
-      "Crear evento: Ensayo de alabanza, viernes 20 de noviembre",
-    );
-    expect(screen.getByText("Nombre:")).toBeInTheDocument();
-    expect(screen.getByText("Ensayo de alabanza")).toBeInTheDocument();
-    expect(screen.queryByText(/No se puede deshacer/)).not.toBeInTheDocument();
+    const text = screen.getByText(/Crear evento:/);
+    expect(text.textContent).toBe("Crear evento:\nNombre: Ensayo de alabanza");
+    expect(text).toHaveStyle({ whiteSpace: "pre-line" });
   });
 
   it("confirms", async () => {
@@ -55,8 +47,10 @@ describe("ApprovalCard", () => {
       <ApprovalCard
         part={{
           toolName: "delete_people_id",
-          input: { id: "p-1" },
-          approval: { id: "ap-2", requestReason: "Eliminar a Ana Díaz" },
+          approval: {
+            id: "ap-2",
+            requestReason: "Eliminar a Ana Díaz\nNo se puede deshacer.",
+          },
         }}
         onRespond={vi.fn()}
       />,

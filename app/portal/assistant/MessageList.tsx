@@ -87,7 +87,6 @@ const AssistantPart = ({
       <ApprovalCard
         part={{
           toolName: getToolName(part),
-          input: part.input,
           approval: part.approval,
         }}
         onRespond={onApproval}
