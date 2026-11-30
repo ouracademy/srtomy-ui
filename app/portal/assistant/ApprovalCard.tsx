@@ -1,11 +1,10 @@
 "use client";
 
-import { Alert, Box, Button, Stack, Typography } from "@mui/material";
-import { approvalFields, isDeletion } from "./approval";
+import { Alert, Button, Stack, Typography } from "@mui/material";
+import { isDeletion } from "./approval";
 
 export type ApprovalPart = Readonly<{
   toolName: string;
-  input: unknown;
   approval: Readonly<{
     id: string;
     approved?: boolean;
@@ -25,7 +24,6 @@ type ApprovalCardProps = Readonly<{
 export const ApprovalCard = ({ part, onRespond }: ApprovalCardProps) => {
   const { approval } = part;
   const deletion = isDeletion(part.toolName);
-  const fields = approvalFields(part.input);
   const answered = approval.approved !== undefined;
 
   return (
@@ -37,30 +35,10 @@ export const ApprovalCard = ({ part, onRespond }: ApprovalCardProps) => {
       sx={{ alignItems: "flex-start", width: "100%" }}
     >
       <Stack spacing={1.5}>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+        {/* The server writes the whole action, a line per datum. */}
+        <Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>
           {approval.requestReason ?? "El asistente quiere hacer un cambio."}
         </Typography>
-        {deletion && (
-          <Typography variant="body2">No se puede deshacer.</Typography>
-        )}
-        {fields.length > 0 && (
-          <Box component="dl" sx={{ m: 0, display: "grid", gap: 0.5 }}>
-            {fields.map(({ label, value }) => (
-              <Box key={label} sx={{ display: "flex", gap: 1 }}>
-                <Typography
-                  component="dt"
-                  variant="body2"
-                  sx={{ fontWeight: 600 }}
-                >
-                  {label}:
-                </Typography>
-                <Typography component="dd" variant="body2" sx={{ m: 0 }}>
-                  {value}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-        )}
         <Stack direction="row" spacing={1}>
           <Button
             variant="contained"
