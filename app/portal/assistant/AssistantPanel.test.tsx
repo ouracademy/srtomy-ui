@@ -221,6 +221,20 @@ describe("AssistantPanel", () => {
     expect(assistant.retry).toHaveBeenCalledOnce();
   });
 
+  it("says why it failed when the agent said it", () => {
+    renderPanel(
+      fakeAssistant({
+        messages: conversation.slice(0, 1),
+        problem: "failed",
+        reason: "El asistente no está disponible ahora.",
+      }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "El asistente no está disponible ahora.",
+    );
+  });
+
   it("asks to wait while sending is blocked, then offers to retry", () => {
     const blocked = fakeAssistant({
       messages: conversation.slice(0, 1),

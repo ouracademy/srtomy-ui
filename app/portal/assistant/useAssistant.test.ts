@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AssistantRequestError } from "@/app/(api)/assistantError";
 import { scriptedTransport, textReply } from "./chatStream.test-utils";
 import * as dataChanged from "@/app/(hooks)/dataChanged";
-import { problemOf, useAssistant } from "./useAssistant";
+import { problemOf, reasonOf, useAssistant } from "./useAssistant";
 
 const swr = vi.hoisted(() => ({ mutate: vi.fn() }));
 vi.mock("swr", () => ({ useSWRConfig: () => swr }));
@@ -376,6 +376,39 @@ describe("useAssistant confirmations", () => {
       approval: { approved: false },
     });
     expect(swr.mutate).not.toHaveBeenCalled();
+  });
+});
+
+describe("reasonOf", () => {
+  it.each([
+    [
+      new AssistantRequestError(422, undefined, "No es válida."),
+      "No es válida.",
+    ],
+    [new Error("No hice esa acción."), "No hice esa acción."],
+    [new TypeError("Failed to fetch"), undefined],
+    [undefined, undefined],
+  ])("says what the agent said of %s", (error, reason) => {
+    expect(reasonOf(error)).toBe(reason);
+  });
+});
+
+describe("useAssistant errors", () => {
+  it("leaves the status and the reason in the console", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    script(new AssistantRequestError(503, undefined, "No está disponible."));
+    const { result } = renderHook(() => useAssistant(node));
+
+    await act(() => result.current.send("Hola"));
+
+    await waitFor(() => expect(result.current.problem).toBe("failed"));
+    expect(result.current.reason).toBe("No está disponible.");
+    expect(log).toHaveBeenCalledWith("The assistant failed", {
+      error: "AssistantRequestError",
+      status: 503,
+      reason: "No está disponible.",
+    });
+    log.mockRestore();
   });
 });
 

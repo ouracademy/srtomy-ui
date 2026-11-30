@@ -143,6 +143,21 @@ describe("createAssistantTransport", () => {
     ).rejects.toMatchObject({ status: 429, retryAfterSeconds: 30 });
   });
 
+  it("keeps why the agent refused", async () => {
+    const { createAssistantTransport, setAccessTokenProvider } = await load();
+    setAccessTokenProvider(async () => "token-123");
+    const fetch = vi.fn(async () =>
+      Response.json({ error: "La petición no es válida." }, { status: 422 }),
+    );
+
+    await expect(
+      send(createAssistantTransport({ fetch })),
+    ).rejects.toMatchObject({
+      status: 422,
+      reason: "La petición no es válida.",
+    });
+  });
+
   it("keeps the status of other errors", async () => {
     const { createAssistantTransport, setAccessTokenProvider } = await load();
     setAccessTokenProvider(async () => "token-123");
