@@ -38,6 +38,7 @@ import {
   type ShareRole,
   type SharingDraft,
 } from "@/app/(components)/eventSharing";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 type ShareEventDialogProps = Readonly<{
   open: boolean;
@@ -140,7 +141,8 @@ export const ShareEventDialog = ({
 
   return (
     <Dialog open={open} onClose={cancel} fullWidth maxWidth="sm">
-      <DialogTitle>Compartir «{title}»</DialogTitle>
+      <DialogCloseButton onClick={cancel} disabled={saving} />
+      <DialogTitle sx={{ pr: 6 }}>Compartir «{title}»</DialogTitle>
       <DialogContent>
         <Stack spacing={3}>
           <Stack

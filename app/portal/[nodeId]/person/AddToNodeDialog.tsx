@@ -25,6 +25,7 @@ import {
   type MemberState,
 } from "@/app/(components)/memberState";
 import { membershipBody } from "./membership";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 type AddToNodeDialogProps = Readonly<{
   // The person to put in the node; null keeps the dialog closed.
@@ -80,7 +81,8 @@ export const AddToNodeDialog = ({
       fullWidth
     >
       <form onSubmit={add}>
-        <DialogTitle>
+        <DialogCloseButton onClick={close} disabled={saving} />
+        <DialogTitle sx={{ pr: 6 }}>
           Agregar a {person?.name} a {nodeName}
         </DialogTitle>
         <DialogContent>

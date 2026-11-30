@@ -20,6 +20,7 @@ import {
   type EditOption,
   type EventChange,
 } from "./eventChange";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 type EditEventDialogProps = Readonly<{
   open: boolean;
@@ -55,7 +56,8 @@ export const EditEventDialog = ({
 
   return (
     <Dialog open={open} onClose={saving ? undefined : close}>
-      <DialogTitle>
+      <DialogCloseButton onClick={close} disabled={saving} />
+      <DialogTitle sx={{ pr: 6 }}>
         {repeats ? "Editar el evento recurrente" : "Guardar los cambios"}
       </DialogTitle>
       <DialogContent>

@@ -114,4 +114,12 @@ describe("EditEventDialog", () => {
     expect(close).toHaveBeenCalled();
     expect(onConfirm).not.toHaveBeenCalled();
   });
+
+  it("closes with the X when nothing was changed", async () => {
+    const { close, user } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

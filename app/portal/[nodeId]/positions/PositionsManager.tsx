@@ -505,7 +505,8 @@ const RenameDialog = ({
   const [saving, setSaving] = React.useState(false);
   return (
     <Dialog open onClose={close} fullWidth>
-      <DialogTitle>Renombrar cargo</DialogTitle>
+      <DialogCloseButton onClick={close} disabled={saving} />
+      <DialogTitle sx={{ pr: 6 }}>Renombrar cargo</DialogTitle>
       <DialogContent>
         <TextField
           label="Nombre"

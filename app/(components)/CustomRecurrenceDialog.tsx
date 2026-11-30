@@ -27,6 +27,7 @@ import {
   type RepeatFrequency,
 } from "./recurrence";
 import { WeekChips } from "./WeekChips";
+import { DialogCloseButton } from "./DialogCloseButton";
 
 const UNITS: Exclude<RepeatFrequency, "NONE">[] = [
   "DAILY",
@@ -85,7 +86,8 @@ export const CustomRecurrenceDialog = ({
 
   return (
     <Dialog open onClose={onCancel} fullWidth maxWidth="xs">
-      <DialogTitle>Recurrencia personalizada</DialogTitle>
+      <DialogCloseButton onClick={onCancel} />
+      <DialogTitle sx={{ pr: 6 }}>Recurrencia personalizada</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ paddingTop: 1 }}>
           <Stack
