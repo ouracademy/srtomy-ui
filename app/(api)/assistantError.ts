@@ -6,14 +6,26 @@
 export class AssistantRequestError extends Error {
   readonly status: number;
   readonly retryAfterSeconds: number | undefined;
+  // Why the agent refused, in its own words for the user.
+  readonly reason: string | undefined;
 
-  constructor(status: number, retryAfterSeconds?: number) {
+  constructor(status: number, retryAfterSeconds?: number, reason?: string) {
     super(`The assistant answered ${status}`);
     this.name = "AssistantRequestError";
     this.status = status;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.reason = reason;
   }
 }
+
+// The agent answers a refusal with `{ "error": "…" }`.
+export const reasonOfResponse = async (
+  response: Response,
+): Promise<string | undefined> => {
+  const body: unknown = await response.json().catch(() => undefined);
+  const reason = (body as { error?: unknown } | undefined)?.error;
+  return typeof reason === "string" && reason ? reason : undefined;
+};
 
 // Retry-After comes in seconds or as an HTTP date.
 export const parseRetryAfter = (

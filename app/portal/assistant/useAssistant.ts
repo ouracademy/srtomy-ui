@@ -35,6 +35,13 @@ export const problemOf = (
   return "failed";
 };
 
+// What the agent said went wrong, if it said it: with a refusal, or inside the
+// stream (a plain Error). Other errors speak of the network, in English.
+export const reasonOf = (error: Error | undefined): string | undefined => {
+  if (error instanceof AssistantRequestError) return error.reason;
+  return error?.constructor === Error ? error.message : undefined;
+};
+
 // Without Retry-After, wait this long before allowing a new message.
 const DEFAULT_WAIT_SECONDS = 30;
 
@@ -63,6 +70,13 @@ export const useAssistant = (context: ScreenContext | undefined) => {
       !holdAutoSend.current &&
       lastAssistantMessageIsCompleteWithApprovalResponses(options),
     onError: (error) => {
+      // For whoever debugs it: the status and the reason, never the conversation.
+      console.error("The assistant failed", {
+        error: error.name,
+        status:
+          error instanceof AssistantRequestError ? error.status : undefined,
+        reason: reasonOf(error),
+      });
       if (error instanceof AssistantRequestError && error.status === 429) {
         const seconds = error.retryAfterSeconds ?? DEFAULT_WAIT_SECONDS;
         setBlockedUntil(Date.now() + seconds * 1000);
@@ -178,6 +192,7 @@ export const useAssistant = (context: ScreenContext | undefined) => {
     blocked,
     canSend,
     problem: problemOf(error),
+    reason: reasonOf(error),
     send,
     stop,
     retry,
