@@ -35,10 +35,13 @@ type PanelAssistant = Pick<
   | "respondToApproval"
 >;
 
+// Why it failed, when the agent said it.
+type Explained = PanelAssistant & Partial<Pick<Assistant, "reason">>;
+
 type AssistantPanelProps = Readonly<{
   open: boolean;
   onClose: () => void;
-  assistant: PanelAssistant;
+  assistant: Explained;
   // Name of the open node, so the user sees what the assistant works on.
   nodeName?: string;
   suggestions: readonly string[];
@@ -89,7 +92,7 @@ const EmptyState = ({
 const Problem = ({
   assistant,
   nodeName,
-}: Readonly<{ assistant: PanelAssistant; nodeName?: string }>) => {
+}: Readonly<{ assistant: Explained; nodeName?: string }>) => {
   const retry = (
     <Button color="inherit" size="small" onClick={() => assistant.retry()}>
       Reintentar
@@ -132,6 +135,9 @@ const Problem = ({
       return (
         <Alert severity="error" action={retry}>
           El asistente no pudo responder. Inténtalo de nuevo.
+          {assistant.reason && (
+            <Typography variant="body2">{assistant.reason}</Typography>
+          )}
         </Alert>
       );
     default:
