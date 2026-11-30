@@ -289,6 +289,26 @@ describe("useAssistant confirmations", () => {
     expect(notified).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ["Confirmar", true],
+    ["Cancelar", false],
+  ])("sends the screen with the answer of «%s»", async (_button, approved) => {
+    const calls = script(askToCreate(), textReply("Listo."));
+    const { result } = renderHook(() => useAssistant(node));
+    await act(() => result.current.send("Crea el evento Ensayo"));
+    await waitFor(() =>
+      expect(approvalPartOf(result.current.messages[1])).toMatchObject({
+        state: "approval-requested",
+      }),
+    );
+
+    await act(() => result.current.respondToApproval("ap-1", approved));
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+    // Without it the agent refuses the request (422).
+    expect(calls[1]?.body).toEqual({ context: node });
+  });
+
   it("does not revalidate after a read", async () => {
     script([
       { type: "start" },
