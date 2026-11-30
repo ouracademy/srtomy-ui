@@ -20,6 +20,7 @@ import type {
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { PermissionPicker } from "./PermissionPicker";
 import { PermissionsInfo } from "./PermissionsInfo";
+import { DialogCloseButton } from "./DialogCloseButton";
 
 export type PositionDraft = { name: string; permissions: string[] };
 
@@ -123,7 +124,8 @@ export const PositionsField = ({
       </div>
       {editing !== null && value[editing] && (
         <Dialog open onClose={() => setEditing(null)} fullWidth maxWidth="sm">
-          <DialogTitle>
+          <DialogCloseButton onClick={() => setEditing(null)} />
+          <DialogTitle sx={{ pr: 6 }}>
             Permisos de {value[editing].name || `cargo ${editing + 1}`}
           </DialogTitle>
           <DialogContent>

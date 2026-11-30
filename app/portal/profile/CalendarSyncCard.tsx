@@ -23,6 +23,7 @@ import Loading from "@/app/(components)/Loading";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { calendarLinks } from "./calendarFeed";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 // Lets the user see their events in Google Calendar, Apple Calendar or any
 // app that subscribes to an .ics address. It is read only: the address is
@@ -116,7 +117,11 @@ export const CalendarSyncCard = () => {
         </Stack>
       </CardContent>
       <Dialog open={confirmRenew} onClose={() => setConfirmRenew(false)}>
-        <DialogTitle>¿Generar un enlace nuevo?</DialogTitle>
+        <DialogCloseButton
+          onClick={() => setConfirmRenew(false)}
+          disabled={isMutating}
+        />
+        <DialogTitle sx={{ pr: 6 }}>¿Generar un enlace nuevo?</DialogTitle>
         <DialogContent>
           El enlace anterior dejará de funcionar y tendrás que agregar el
           calendario de nuevo en tus apps.

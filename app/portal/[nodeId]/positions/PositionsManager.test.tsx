@@ -305,4 +305,16 @@ describe("PositionsManager", () => {
       screen.queryByRole("button", { name: "Guardar permisos" }),
     ).not.toBeInTheDocument();
   });
+
+  it("closes the rename dialog with the X without renaming", async () => {
+    const { user, onRename } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Renombrar Ujier" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(onRename).not.toHaveBeenCalled();
+  });
 });

@@ -23,6 +23,7 @@ import {
   nodeTypeLabels,
   type OrganizationNode,
 } from "./organizationTree";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 type OrganizationPickerProps = Readonly<{
   open: boolean;
@@ -51,7 +52,8 @@ export const OrganizationPicker = ({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth>
-      <DialogTitle>Cambiar de iglesia, sede o grupo</DialogTitle>
+      <DialogCloseButton onClick={onClose} />
+      <DialogTitle sx={{ pr: 6 }}>Cambiar de iglesia, sede o grupo</DialogTitle>
       <DialogContent>
         <TextField
           label="Buscar"

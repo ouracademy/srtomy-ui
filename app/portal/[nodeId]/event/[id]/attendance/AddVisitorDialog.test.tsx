@@ -77,4 +77,13 @@ describe("AddVisitorDialog", () => {
     expect(close).toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
   });
+
+  it("closes with the X without adding anyone", async () => {
+    const { add, close, user } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(add).not.toHaveBeenCalled();
+  });
 });

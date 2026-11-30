@@ -28,6 +28,7 @@ import {
   toInvitationRequest,
   type InvitationFormValues,
 } from "./invitationForm";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 type InviteDialogProps = Readonly<{
   open: boolean;
@@ -111,7 +112,8 @@ export const InviteDialog = ({
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <form noValidate onSubmit={send} aria-label="Invitar">
-        <DialogTitle>Invitar</DialogTitle>
+        <DialogCloseButton onClick={onClose} disabled={sending} />
+        <DialogTitle sx={{ pr: 6 }}>Invitar</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Autocomplete<PersonResponse, false, false, true>

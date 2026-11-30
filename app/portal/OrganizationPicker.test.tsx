@@ -86,4 +86,16 @@ describe("OrganizationPicker", () => {
     //   screen.getByRole("link", { name: /registrar otra iglesia/i }),
     // ).toHaveAttribute("href", "/portal?nueva=1");
   });
+
+  it("closes with the X", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(
+      <OrganizationPicker open onClose={onClose} nodes={nodes} currentId="y" />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

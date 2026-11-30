@@ -16,6 +16,7 @@ import {
 import React from "react";
 import { primaryButtonSx } from "@/app/(components)/buttonStyles";
 import { emailLooksValid } from "@/app/(components)/eventSharing";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 export type VisitorForm = {
   firstName: string;
@@ -70,7 +71,8 @@ export const AddVisitorDialog = ({ onAdd, close }: AddVisitorDialogProps) => {
   return (
     <Dialog open onClose={close} fullWidth maxWidth="sm">
       <form noValidate onSubmit={add} aria-label="Agregar visitante">
-        <DialogTitle>Agregar visitante</DialogTitle>
+        <DialogCloseButton onClick={close} disabled={adding} />
+        <DialogTitle sx={{ pr: 6 }}>Agregar visitante</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Typography

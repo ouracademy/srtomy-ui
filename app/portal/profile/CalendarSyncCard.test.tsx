@@ -146,4 +146,19 @@ describe("CalendarSyncCard", () => {
     );
     expect(feed.mutate).not.toHaveBeenCalled();
   });
+
+  it("closes the question about the new address with the X, without generating it", async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(
+      screen.getByRole("button", { name: "Generar un enlace nuevo" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(feed.renew).not.toHaveBeenCalled();
+  });
 });
