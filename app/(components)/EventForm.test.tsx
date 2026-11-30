@@ -457,6 +457,28 @@ describe("EventForm", () => {
       ).not.toBeInTheDocument();
     });
 
+    it.each(["Fecha", "Hasta"])(
+      "does not let %s fall outside the days of its event",
+      async (field) => {
+        const user = userEvent.setup();
+        renderSubEvent();
+
+        await user.click(
+          within(screen.getByRole("group", { name: field })).getByRole(
+            "button",
+          ),
+        );
+        const calendar = screen.getByRole("dialog");
+        const day = (name: string) =>
+          within(calendar).getByRole("gridcell", { name });
+
+        expect(day("22")).toBeDisabled();
+        expect(day("23")).toBeEnabled();
+        expect(day("25")).toBeEnabled();
+        expect(day("26")).toBeDisabled();
+      },
+    );
+
     it("offers to ask for a place in the event first only when it has its own sign-up", () => {
       const { unmount } = renderSubEvent();
       expect(
