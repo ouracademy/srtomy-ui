@@ -5,6 +5,7 @@ The README says how to set up and run the app and its commands, [docs/architectu
 ## Checks
 
 - Run `pnpm check:fast` while you work and `pnpm check` before you call a task done.
+- The `qa` agent (`.claude/agents/qa.md`) verifies a change on its own, with a clean context: it runs the last check below and shows evidence for each acceptance criterion. Ask for it when a change is done, before the PR is merged.
 - Never weaken a check to make a change pass: no new `@ts-ignore` or `eslint-disable`, no skipped tests, no lowered thresholds, nothing added to `.dependency-cruiser-known-violations.json` (fix the import, or tell the product owner why the rule does not fit).
 - The Claude Code hooks in `.claude/` format and lint on every edit and run the checks when a turn ends; do not fight the formatter.
 
