@@ -9,11 +9,15 @@ const auth = vi.hoisted(() => ({
   logout: vi.fn(),
 }));
 
+const push = vi.hoisted(() => vi.fn());
+
 vi.mock("@auth0/auth0-react", () => ({ useAuth0: () => auth }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 beforeEach(() => {
   auth.user = { name: "Ana Díaz" };
+  auth.logout.mockClear();
+  push.mockClear();
 });
 
 afterEach(cleanup);
@@ -72,5 +76,27 @@ describe("UserMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: "Cerrar sesión" }),
     ).toBeTruthy();
+  });
+
+  it("navigates to the profile page when Perfil is clicked", async () => {
+    const user = userEvent.setup();
+    render(<UserMenu nodeId="42" />);
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    await user.click(screen.getByRole("menuitem", { name: "Perfil" }));
+
+    expect(push).toHaveBeenCalledWith("/portal/42/profile");
+  });
+
+  it("logs out when Cerrar sesión is clicked", async () => {
+    const user = userEvent.setup();
+    render(<UserMenu />);
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    await user.click(screen.getByRole("menuitem", { name: "Cerrar sesión" }));
+
+    expect(auth.logout).toHaveBeenCalledWith({
+      logoutParams: { returnTo: window.location.origin },
+    });
   });
 });
