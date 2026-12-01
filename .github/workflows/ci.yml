@@ -1,11 +1,10 @@
 name: ci
 
 on:
-  # Only main (post-merge) triggers on push; a branch with an open PR is
-  # already covered by `pull_request`, so triggering on both doubled every run.
-  push:
-    branches: ["main"]
+  # CI runs once per change, on the pull request to main. Nothing else triggers it:
+  # a merge does not run it again, and a branch with no PR is not checked.
   pull_request:
+    branches: ["main"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,7 +17,6 @@ env:
 jobs:
   # A pull request that only changes docs (*.md, docs/) runs the commit and docs checks and skips
   # the rest (scripts/only-docs-changed.sh); a skipped job counts as passed for a required check.
-  # A push to main always runs everything.
   changes:
     name: qué cambió
     runs-on: ubuntu-latest
@@ -201,8 +199,8 @@ jobs:
   e2e:
     name: e2e (smoke, story, journey)
     needs: [verify, test, build]
-    # Forks get no secrets, so e2e runs only for pushes and PRs from this repo.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    # Forks get no secrets, so e2e runs only for PRs from this repo.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     environment: dev
     timeout-minutes: 20
     runs-on: ubuntu-latest
