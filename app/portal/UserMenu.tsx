@@ -59,7 +59,8 @@ export const UserMenu = ({ nodeId }: UserMenuProps) => {
             height: 32,
             fontSize: 14,
             fontWeight: 700,
-            bgcolor: "primary.light",
+            // The same blue as the avatar of the user in the list of Personas.
+            bgcolor: "primary.main",
             color: "primary.contrastText",
           }}
         >
