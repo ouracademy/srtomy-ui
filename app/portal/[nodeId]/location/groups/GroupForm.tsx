@@ -2,7 +2,8 @@ import { Alert, Box, Grid, Stack } from "@mui/material";
 import { FormContainer, TextFieldElement, useForm } from "react-hook-form-mui";
 import React from "react";
 import { GroupHeader } from "./GroupHeader";
-import { GroupTypeHint, GroupTypeSelector } from "./GroupTypeSelector";
+import { TypeCheckboxes } from "@/app/(components)/TypeCheckboxes";
+import { GroupTypeLabels } from "./Group";
 import { SocialLinksSection } from "@/app/(components)/SocialLinksSection";
 import { GroupVisibilitySection } from "./GroupVisibilitySection";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +12,11 @@ import { FormSection } from "@/app/(components)/FormSection";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import { socialLinksSchema } from "@/app/(components)/SocialLinks";
 import { visibilitySchema } from "@/app/(components)/visibility";
+
+const groupTypes = [
+  { id: "GROUP", label: GroupTypeLabels.GROUP },
+  { id: "MINISTRY", label: GroupTypeLabels.MINISTRY },
+] as const;
 
 const baseSchema = z.object({
   name: z
@@ -62,7 +68,7 @@ export const GroupForm = ({
           description="Cómo se llama y de qué trata."
         >
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: "grow" }}>
+            <Grid size={12}>
               <TextFieldElement
                 fullWidth
                 name="name"
@@ -71,11 +77,13 @@ export const GroupForm = ({
                 disabled={!canSave}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: "auto" }}>
-              <GroupTypeSelector disabled={!canSave} />
-            </Grid>
-            <Grid size={12} sx={{ mt: -1 }}>
-              <GroupTypeHint />
+            <Grid size={12}>
+              <TypeCheckboxes
+                name="type"
+                label="Tipo"
+                options={groupTypes}
+                disabled={!canSave}
+              />
             </Grid>
             <Grid size={12}>
               <TextFieldElement
