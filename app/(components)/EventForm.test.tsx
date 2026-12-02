@@ -96,7 +96,7 @@ describe("EventForm", () => {
     fireEvent.change(screen.getByPlaceholderText("Agregar título"), {
       target: { value: "Discipulado" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Curso" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Curso" }));
     fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
     await waitFor(() => expect(submit).toHaveBeenCalledOnce());
@@ -312,36 +312,44 @@ describe("EventForm", () => {
     });
 
     expect(screen.getByText("Curso")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Curso" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Evento" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Curso" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Evento" })).toBeNull();
   });
 
-  it("says what is being created and what each kind is", async () => {
+  it("says what is being created", async () => {
     const user = userEvent.setup();
     renderForm(vi.fn());
 
     expect(screen.getByText("Nuevo evento")).toBeInTheDocument();
-    expect(
-      screen.getByText("Evento: una reunión o actividad con fecha y hora."),
-    ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Curso" }));
+    await user.click(screen.getByRole("checkbox", { name: "Curso" }));
 
     expect(screen.getByText("Nuevo curso")).toBeInTheDocument();
-    expect(
-      screen.getByText("Curso: enseñanza con varias sesiones y asistencia."),
-    ).toBeInTheDocument();
   });
 
-  it("has the two kinds as buttons with no icon, one of them pressed", () => {
+  it("has the two kinds as a list of checkboxes, only one of them checked", async () => {
+    const user = userEvent.setup();
     renderForm(vi.fn());
 
-    const event = screen.getByRole("button", { name: "Evento" });
-    const course = screen.getByRole("button", { name: "Curso" });
-    expect(event).toHaveAttribute("aria-pressed", "true");
-    expect(course).toHaveAttribute("aria-pressed", "false");
-    expect(event.querySelector("svg")).toBeNull();
-    expect(course.querySelector("svg")).toBeNull();
+    const kinds = screen.getByRole("group", { name: "Tipo" });
+    const event = within(kinds).getByRole("checkbox", { name: "Evento" });
+    const course = within(kinds).getByRole("checkbox", { name: "Curso" });
+    expect(event).toBeChecked();
+    expect(course).not.toBeChecked();
+
+    await user.click(course);
+
+    expect(course).toBeChecked();
+    expect(event).not.toBeChecked();
+  });
+
+  it("keeps the kind when the checked one is clicked again", async () => {
+    const user = userEvent.setup();
+    renderForm(vi.fn());
+
+    await user.click(screen.getByRole("checkbox", { name: "Evento" }));
+
+    expect(screen.getByRole("checkbox", { name: "Evento" })).toBeChecked();
   });
 
   it("groups the start and the end, each with its day and its hour", () => {

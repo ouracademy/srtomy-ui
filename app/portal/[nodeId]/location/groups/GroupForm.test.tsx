@@ -79,15 +79,12 @@ describe("GroupForm", () => {
     ).toBeTruthy();
   });
 
-  it("saves the type chosen with the buttons", async () => {
+  it("saves the type chosen with the checkboxes", async () => {
     const { submit, user } = setup();
 
-    expect(
-      screen
-        .getByRole("button", { name: "Grupo" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-    await user.click(screen.getByRole("button", { name: "Ministerio" }));
+    expect(screen.getByRole("checkbox", { name: "Grupo" })).toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: "Ministerio" }));
+    expect(screen.getByRole("checkbox", { name: "Grupo" })).not.toBeChecked();
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(submittedValues(submit).type).toBe("MINISTRY");
@@ -96,7 +93,7 @@ describe("GroupForm", () => {
   it("keeps the type when the chosen button is pressed again", async () => {
     const { submit, user } = setup();
 
-    await user.click(screen.getByRole("button", { name: "Grupo" }));
+    await user.click(screen.getByRole("checkbox", { name: "Grupo" }));
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(submittedValues(submit).type).toBe("GROUP");

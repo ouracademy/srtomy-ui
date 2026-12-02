@@ -27,12 +27,9 @@ import { DEBOUNCE_WAIT_MS } from "./helpers/debouncing";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { recurrenceSchema } from "./recurrence";
-import {
-  EventTypeSelector,
-  kindHint,
-  kindLabel,
-  kindTitle,
-} from "./EventTypeSelector";
+import { EVENT_KINDS, kindLabel, kindTitle } from "./eventKinds";
+import { FormCaption } from "./FormCaption";
+import { TypeCheckboxes } from "./TypeCheckboxes";
 import {
   filledPickerField,
   filledPickerSx,
@@ -178,19 +175,7 @@ export const EventForm = ({
   );
 
   const caption = (text: string, id?: string) => (
-    <Typography
-      id={id}
-      component="p"
-      variant="caption"
-      sx={{
-        color: "text.secondary",
-        fontWeight: 600,
-        letterSpacing: "0.08em",
-        textTransform: "uppercase",
-      }}
-    >
-      {text}
-    </Typography>
+    <FormCaption id={id}>{text}</FormCaption>
   );
 
   const fieldLabel = (text: string, htmlFor: string) => (
@@ -291,24 +276,19 @@ export const EventForm = ({
               }}
             />
           </Box>
-          <Stack spacing={1}>
-            {caption("Tipo", "event-type-caption")}
-            {lockType ? (
+          {lockType ? (
+            <Stack spacing={1}>
+              {caption("Tipo")}
               <Chip
                 label={kindLabel(type)}
                 variant="outlined"
                 color="primary"
                 sx={{ alignSelf: "flex-start" }}
               />
-            ) : (
-              <>
-                <EventTypeSelector />
-                <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                  {kindHint(type)}
-                </Typography>
-              </>
-            )}
-          </Stack>
+            </Stack>
+          ) : (
+            <TypeCheckboxes name="type" label="Tipo" options={EVENT_KINDS} />
+          )}
           <Stack spacing={1}>
             {caption("Cuándo")}
             <Paper variant="outlined" sx={{ p: 2, borderRadius: 5 }}>

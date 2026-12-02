@@ -83,8 +83,8 @@ test.describe("Eventos › Creación", story, () => {
 
       //Seleccionar el tipo
       await dialog
-        .getByRole("button", { name: caso.boton, exact: true })
-        .click();
+        .getByRole("checkbox", { name: caso.boton, exact: true })
+        .check();
 
       //Título dinámico
       await dialog

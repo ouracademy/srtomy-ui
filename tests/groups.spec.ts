@@ -83,8 +83,10 @@ test.describe("Iglesia › Grupos y ministerios", story, () => {
       .getByRole("textbox", { name: /descripción/i })
       .fill("Encargados de la música");
 
-    //4. Seleccionar el tipo (botones Grupo / Ministerio)
-    await page.getByRole("button", { name: "Ministerio", exact: true }).click();
+    //4. Seleccionar el tipo (casillas Grupo / Ministerio)
+    await page
+      .getByRole("checkbox", { name: "Ministerio", exact: true })
+      .check();
 
     //5. Guardar
     await page.getByRole("button", { name: /Guardar/i }).click();
