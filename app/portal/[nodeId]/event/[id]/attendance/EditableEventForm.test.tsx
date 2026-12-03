@@ -108,7 +108,7 @@ describe("EditableEventForm", () => {
     setup(oneOff);
 
     expect(screen.getByText("Evento")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Curso" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Curso" })).toBeNull();
   });
 
   it("saves a single event right away when only the description changed", async () => {

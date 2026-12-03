@@ -96,7 +96,7 @@ describe("SubEventDialog", () => {
   it("can be a course that needs no sign-up", async () => {
     const user = setup();
     await user.type(screen.getByPlaceholderText("Agregar título"), "Culto");
-    await user.click(screen.getByRole("button", { name: "Curso" }));
+    await user.click(screen.getByRole("checkbox", { name: "Curso" }));
     await user.click(
       screen.getByRole("button", { name: "Cambiar la inscripción" }),
     );
