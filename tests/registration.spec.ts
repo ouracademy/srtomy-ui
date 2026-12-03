@@ -121,7 +121,7 @@ test.describe("Eventos › Inscripción", story, () => {
     await firstCalendarSlot(page).click({ force: true });
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Curso", exact: true }).click();
+    await dialog.getByRole("checkbox", { name: "Curso", exact: true }).check();
     await dialog.getByPlaceholder(/Agregar título/i).fill("Discipulado");
     await expect(
       dialog.getByRole("switch", { name: "Pedir inscripción" }),
