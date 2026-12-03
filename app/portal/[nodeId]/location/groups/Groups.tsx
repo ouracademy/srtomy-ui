@@ -1,10 +1,8 @@
 "use client";
 
-import AddIcon from "@mui/icons-material/Add";
 import SearchIcon from "@mui/icons-material/Search";
 import {
   Box,
-  Button,
   Chip,
   InputAdornment,
   List,
@@ -13,7 +11,6 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import { useDebounce } from "use-debounce";
@@ -21,6 +18,7 @@ import {
   deleteOrganizationsById,
   useGetOrganizationsByIdChilds,
 } from "@/app/(api)/generated";
+import { AddButton } from "@/app/(components)/AddButton";
 import { DialogDeleteConfirmation } from "@/app/(components)/DialogDeleteConfirmation";
 import Loading from "@/app/(components)/Loading";
 import { ResourceError } from "@/app/(components)/ResourceError";
@@ -144,19 +142,11 @@ export function Groups({
           </Typography>
         </Box>
         {canCreate && (
-          <Button
-            variant="contained"
-            component={Link}
+          <AddButton
             href={`/portal/${nodeId}/location/${isChurch ? "new" : "groups/create"}`}
-            startIcon={<AddIcon />}
-            sx={{
-              borderRadius: 999,
-              px: 2.5,
-              width: { xs: "100%", sm: "auto" },
-            }}
           >
             {labels.create}
-          </Button>
+          </AddButton>
         )}
       </Box>
 
