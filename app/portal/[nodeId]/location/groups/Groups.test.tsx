@@ -65,10 +65,10 @@ describe("Groups", () => {
   it("has an add link with the add icon and a search box", () => {
     renderGroups({ canCreate: true });
 
-    expect(screen.getByRole("link", { name: "Agregar" })).toHaveAttribute(
-      "href",
-      "/portal/n/location/groups/create",
-    );
+    const add = screen.getByRole("link", { name: "Agregar" });
+    expect(add).toHaveAttribute("href", "/portal/n/location/groups/create");
+    // The same pill as the other «Agregar» buttons (AddButton).
+    expect(add).toHaveStyle({ borderRadius: "999px" });
     expect(screen.getByTestId("AddIcon")).toBeInTheDocument();
     expect(
       screen.getByRole("textbox", { name: "Buscar por nombre" }),
