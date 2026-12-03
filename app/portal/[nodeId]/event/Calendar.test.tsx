@@ -238,7 +238,10 @@ describe("Calendar", () => {
     await renderCalendar(<Calendar organizationId="n1" onSelect={onSelect} />);
 
     expect(screen.getByText(/arrastra sobre el calendario/i)).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Agregar evento" }));
+    const add = screen.getByRole("button", { name: "Agregar evento" });
+    // The same pill as the other «Agregar» buttons (AddButton).
+    expect(add).toHaveStyle({ borderRadius: "999px" });
+    await user.click(add);
 
     expect(onSelect).toHaveBeenCalledWith(
       expect.objectContaining({ jsEvent: null }),

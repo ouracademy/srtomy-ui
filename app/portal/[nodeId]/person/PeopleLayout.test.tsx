@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PeopleLayout } from "./PeopleLayout";
@@ -56,9 +56,11 @@ describe("PeopleLayout", () => {
       </PeopleLayout>,
     );
 
-    expect(
-      screen.getByRole("link", { name: "Agregar persona" }),
-    ).toHaveAttribute("href", "/portal/n1/person/create");
+    const add = screen.getByRole("link", { name: "Agregar persona" });
+    expect(add).toHaveAttribute("href", "/portal/n1/person/create");
+    // The same pill with a plus as the other «Agregar» buttons (AddButton).
+    expect(add).toHaveStyle({ borderRadius: "999px" });
+    expect(within(add).getByTestId("AddIcon")).toBeInTheDocument();
   });
 
   it("filters by state through the url and keeps the search", async () => {

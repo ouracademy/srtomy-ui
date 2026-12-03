@@ -25,6 +25,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
+import { AddButton } from "@/app/(components)/AddButton";
 import { toCalendarEvent } from "./calendarEvent";
 import { useOnDataChanged } from "@/app/(hooks)/dataChanged";
 
@@ -153,15 +154,7 @@ function Calendar({
           >
             Hoy
           </Button>
-          {isDesktop && (
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={addNow}
-            >
-              Agregar evento
-            </Button>
-          )}
+          {isDesktop && <AddButton onClick={addNow}>Agregar evento</AddButton>}
         </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
           {isDesktop
