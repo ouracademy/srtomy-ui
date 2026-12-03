@@ -1,7 +1,6 @@
 "use client";
 import {
   Box,
-  Button,
   Chip,
   InputAdornment,
   Paper,
@@ -10,11 +9,10 @@ import {
   Typography,
 } from "@mui/material";
 import React, { useState, useEffect } from "react";
-import PersonAddAltOutlined from "@mui/icons-material/PersonAddAltOutlined";
 import SearchIcon from "@mui/icons-material/Search";
-import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "use-debounce";
+import { AddButton } from "@/app/(components)/AddButton";
 import { DEBOUNCE_WAIT_MS } from "@/app/(components)/helpers/debouncing";
 import {
   memberStateFromParam,
@@ -79,19 +77,9 @@ export function PeopleLayout({
             Quienes visitan, asisten y son miembros.
           </Typography>
         </Box>
-        <Button
-          variant="contained"
-          component={Link}
-          href={`/portal/${nodeId}/person/create`}
-          startIcon={<PersonAddAltOutlined />}
-          sx={{
-            borderRadius: 999,
-            px: 2.5,
-            width: { xs: "100%", sm: "auto" },
-          }}
-        >
+        <AddButton href={`/portal/${nodeId}/person/create`}>
           Agregar persona
-        </Button>
+        </AddButton>
       </Box>
 
       <Paper variant="outlined" sx={{ borderRadius: 5, overflow: "hidden" }}>
