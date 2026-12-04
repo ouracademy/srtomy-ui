@@ -64,7 +64,12 @@ export const TypeCheckboxes = ({
   return (
     <Stack spacing={1}>
       <FormCaption id={captionId}>{label}</FormCaption>
-      <Stack role="group" aria-labelledby={captionId} spacing={0.75}>
+      <Stack
+        role="group"
+        aria-labelledby={captionId}
+        spacing={0.75}
+        direction="row"
+      >
         {options.map((option) => (
           <FormControlLabel
             key={option.id}
