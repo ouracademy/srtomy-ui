@@ -13,9 +13,7 @@ export const ToggleButton = ({ onChange, eventType }: ToggleButtonProps) => {
         sx={{
           mr: 1,
           mb: 1,
-          //Fondo
           backgroundColor: eventType === 0 ? mainColor : "transparent",
-          //Texto
           color: eventType === 0 ? "#fff" : mainColor,
           border: `1px solid ${mainColor}`,
         }}
@@ -26,9 +24,7 @@ export const ToggleButton = ({ onChange, eventType }: ToggleButtonProps) => {
       <Button
         sx={{
           mb: 1,
-          //fondo
           backgroundColor: eventType === 1 ? mainColor : "transparent",
-          //texto
           color: eventType === 1 ? "#fff" : mainColor,
           border: `1px solid ${mainColor}`,
         }}
