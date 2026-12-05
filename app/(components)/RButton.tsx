@@ -21,8 +21,6 @@ export const RButton = ({ name, href, padding }: RButtonProps) => {
         padding: padding || "0px 40px",
         background: "#3B82F6",
         color: "#fff",
-
-        //
       }}
     >
       {name}

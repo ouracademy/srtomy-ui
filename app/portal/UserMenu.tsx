@@ -26,7 +26,6 @@ export const UserMenu = ({ nodeId }: UserMenuProps) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
   const close = () => setAnchorEl(null);
-  // const initial = user?.name?.trim().charAt(0).toUpperCase();
 
   const initials = initialsOf(
     user?.given_name ?? user?.name ?? "",
