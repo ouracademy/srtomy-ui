@@ -9,6 +9,17 @@ const schema = z.object({
   // Origin of srtomy-agent (without /chat). Without it the AI assistant is
   // hidden, so the portal can ship before the agent is deployed.
   NEXT_PUBLIC_AGENT_URL: z.url({ protocol: /^https?$/ }).optional(),
+  // Server only (never NEXT_PUBLIC_*). Without the PostHog pair no call is
+  // made and every feature flag has its default value (off).
+  POSTHOG_PROJECT_API_KEY: z.string().min(1).optional(),
+  POSTHOG_HOST: z.url({ protocol: /^https?$/ }).optional(),
+  // JSON like {"release_x":true}: replaces PostHog with fixed values, for the
+  // e2e server (playwright.config.ts). Never set it in a deployed environment.
+  FLAGS_FIXED_VALUES: z
+    .string()
+    .transform((text) => JSON.parse(text) as unknown)
+    .pipe(z.record(z.string(), z.boolean()))
+    .optional(),
 });
 
 // Next.js only inlines NEXT_PUBLIC_* when accessed as `process.env.NAME`, so
@@ -21,6 +32,9 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_CULQI_API_KEY: process.env.NEXT_PUBLIC_CULQI_API_KEY,
   // An empty value (a blank line in .env) means "not set", not an invalid URL.
   NEXT_PUBLIC_AGENT_URL: process.env.NEXT_PUBLIC_AGENT_URL || undefined,
+  POSTHOG_PROJECT_API_KEY: process.env.POSTHOG_PROJECT_API_KEY || undefined,
+  POSTHOG_HOST: process.env.POSTHOG_HOST || undefined,
+  FLAGS_FIXED_VALUES: process.env.FLAGS_FIXED_VALUES || undefined,
 });
 
 if (!parsed.success) {

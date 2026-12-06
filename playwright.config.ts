@@ -61,6 +61,10 @@ export default defineConfig({
       NEXT_PUBLIC_AUTH0_CLIENT_ID: "e2e-client",
       NEXT_PUBLIC_API_URL: "http://localhost:8080",
       NEXT_PUBLIC_AGENT_URL: AGENT_URL,
+      // Playwright cannot intercept calls the Next server makes, so the flag
+      // provider is replaced by fixed values (all flags off) and PostHog is
+      // never called. Empty on purpose: a spec that needs a flag on adds it.
+      FLAGS_FIXED_VALUES: "{}",
     },
   },
 });

@@ -33,7 +33,8 @@ app/
   invitacion/[token]/          The public page of an invitation (accept it); returnTo.ts decides where to go back after login
   portal/                      The signed-in area
     me/                        "Mi espacio" (/portal/me): my events and courses, my groups, shared with me and invitations
-    layout.tsx                 PortalProviders (SWR, dates in Spanish, RequireAuth)
+    layout.tsx                 Server component: evaluates the feature flags, then PortalProviders (SWR, dates in Spanish, RequireAuth)
+    flags/                     Feature flags: `registry.ts` (the one list), `flagValues.ts` (server evaluation), `FlagsProvider` / `useFlag` / `FlagGate` (client)
     MenuDrawer.tsx             The frame: top bar, side menu and content
     OrganizationPicker.tsx     Switch church, location or group (MenuDrawer uses it)
     organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
@@ -115,6 +116,16 @@ if (!data) return <ResourceError error={error} />;
 - `ResourceError` shows «No encontrado» if the API answered 404 and, for any other failure, a message with a **Reintentar** button (it revalidates every SWR key).
 - `PortalProviders` also sets a global `onError`: every failed request shows «No se pudo cargar la información».
 - Render errors are caught by `app/error.tsx`, `app/portal/error.tsx` and `app/global-error.tsx`; routes that do not exist, by `app/not-found.tsx`.
+
+## Feature flags
+
+All new behaviour ships behind a flag that is off. Flags are declared in one place, `app/portal/flags/registry.ts` (key `<type>_<feature>`, type, default off, ticket and, for `release`, expiry and cleanup ticket); `pnpm check:flags` enforces the rules written there.
+
+The portal layout (a server component) evaluates them with the Vercel Flags SDK and the PostHog adapter and hands the values to client components through `FlagsProvider`; read them with `useFlag(key)` or `<FlagGate flag="...">`. The SDK does not evaluate in the browser, and no PostHog script loads there. Public pages do not evaluate flags, so they stay static.
+
+- Evaluation is remote, global and uses the constant id `ovejafiel`: no data of people or churches reaches PostHog. Geolocation and events are off; a PostHog call that fails or exceeds one second leaves every flag at its default (off).
+- Without `POSTHOG_PROJECT_API_KEY` and `POSTHOG_HOST` (`app/env.ts`, `.env.example`) nothing is called, which is how local machines and CI run.
+- Component tests wrap the component in `FlagsProvider`; the e2e server sets `FLAGS_FIXED_VALUES` (`playwright.config.ts`), because Playwright cannot intercept calls the Next server makes.
 
 ## The AI assistant (a second backend)
 
