@@ -1,5 +1,4 @@
 import {
-  Avatar,
   Box,
   Button,
   Chip,
@@ -12,7 +11,6 @@ import { TimePicker } from "@mui/x-date-pickers";
 import { renderTimeViewClock } from "@mui/x-date-pickers/timeViewRenderers";
 import React from "react";
 import {
-  AutocompleteElement,
   FormContainer,
   SubmitHandler,
   TextFieldElement,
@@ -20,11 +18,7 @@ import {
   CheckboxElement,
 } from "react-hook-form-mui";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
-import { useDebounce } from "use-debounce";
-import { useGetOrganizationsById } from "@/app/(api)/generated";
-import { useGetPeople } from "@/app/(api)/generated";
-import { DEBOUNCE_WAIT_MS } from "./helpers/debouncing";
-import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import { EventPlaceField, EventSpeakersField } from "./EventPlaceAndSpeakers";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { recurrenceSchema } from "./recurrence";
 import { EVENT_KINDS, kindLabel, kindTitle } from "./eventKinds";
@@ -94,9 +88,12 @@ type EventFormProps = {
   initialValues: EventDetailFormData;
   submit: SubmitHandler<EventDetailFormData>;
   editable: boolean;
-  // Offers the sign-up setup (new events only; a repeating event is not offered
-  // it because each date is its own event).
+  // Offers the sign-up setup of a sub-event that has its own. An event on its
+  // own sets it up from its screen, where the registration lives.
   showRegistration?: boolean;
+  // Only what a new event needs: what it is called, what it is and when. The
+  // place and the speakers are added from the event's screen afterwards.
+  basic?: boolean;
   // An existing event cannot become a course, nor a course an event: its kind
   // is shown as a value instead of buttons.
   lockType?: boolean;
@@ -108,25 +105,16 @@ type EventFormProps = {
 // Side padding of the form and of its sticky footer.
 const FORM_PADDING_X = { xs: 2.5, sm: 4 };
 
-const initials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
-
 export const EventForm = ({
   nodeId,
   initialValues,
   submit,
   editable,
   showRegistration = false,
+  basic = false,
   lockType = false,
   container,
 }: EventFormProps) => {
-  const [searchTextSpeaker, setSearchTextSpeaker] = React.useState("");
-
   const formContext = useForm({
     defaultValues: initialValues,
     resolver: zodResolver(schema),
@@ -134,25 +122,10 @@ export const EventForm = ({
 
   const watch = formContext.watch;
 
-  const [searchTextDebounced] = useDebounce(
-    searchTextSpeaker,
-    DEBOUNCE_WAIT_MS,
-  );
-
-  const { data: location } = useGetOrganizationsById(nodeId);
-
-  const { data: people } = useGetPeople({
-    organizationId: nodeId,
-    searchText: searchTextDebounced,
-  });
-
   const type = watch("type");
-  const address = watch("address");
-  const speakers = watch("speakers");
   const startTime = watch("startTime");
   const endTime = watch("endTime");
   const registration = watch("registration");
-  const repeats = watch("recurrence").frequency !== "NONE";
   const severalDays = lastsSeveralDays({
     date: watch("date"),
     endDate: watch("endDate"),
@@ -176,17 +149,6 @@ export const EventForm = ({
 
   const caption = (text: string, id?: string) => (
     <FormCaption id={id}>{text}</FormCaption>
-  );
-
-  const fieldLabel = (text: string, htmlFor: string) => (
-    <Typography
-      component="label"
-      htmlFor={htmlFor}
-      variant="caption"
-      sx={{ color: "text.secondary", fontWeight: 600 }}
-    >
-      {text}
-    </Typography>
   );
 
   // How a sub-event is entered is rarely changed: it is the one of the event
@@ -237,10 +199,6 @@ export const EventForm = ({
       </Stack>
     );
   }
-
-  const ownRegistration =
-    !container && showRegistration && editable && !repeats;
-  const savedAddress = location?.address;
 
   return (
     <FormContainer formContext={formContext} onSuccess={submit}>
@@ -369,90 +327,17 @@ export const EventForm = ({
               </Stack>
             </Paper>
           </Stack>
-          <Stack spacing={1}>
-            {caption("Dónde y quién")}
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 5 }}>
-              <Stack spacing={1.5}>
-                {fieldLabel("Lugar", "event-address")}
-                <AutocompleteElement
-                  autocompleteProps={{
-                    id: "event-address",
-                    freeSolo: true,
-                    onInputChange: (_event, newInputValue) => {
-                      formContext.setValue("address", newInputValue);
-                    },
-                  }}
-                  textFieldProps={{
-                    slotProps: {
-                      input: { startAdornment: <PlaceOutlinedIcon /> },
-                    },
-                    placeholder: " Agregar lugar",
-                    variant: "filled",
-                    hiddenLabel: true,
-                    sx: filledTextFieldSx,
-                  }}
-                  name="address"
-                  options={[location?.address]}
-                />
-                {editable && savedAddress && address !== savedAddress && (
-                  <Chip
-                    label={`Usar la dirección de la sede: ${savedAddress}`}
-                    variant="outlined"
-                    onClick={() =>
-                      formContext.setValue("address", savedAddress, {
-                        shouldDirty: true,
-                      })
-                    }
-                    sx={{
-                      alignSelf: "flex-start",
-                      borderStyle: "dashed",
-                      maxWidth: "100%",
-                    }}
-                  />
-                )}
-                {fieldLabel("Ponentes", "event-speakers")}
-                <AutocompleteElement
-                  multiple
-                  autocompleteProps={{
-                    id: "event-speakers",
-                    onInputChange: (_event, newInputValue) => {
-                      setSearchTextSpeaker(newInputValue);
-                    },
-                    size: "small",
-                    // A speaker that is not in the people listed now (a long
-                    // list, or another search) still shows from the form.
-                    renderValue: (value, getItemProps) =>
-                      value.map((speaker, index) => {
-                        const { key, ...itemProps } = getItemProps({ index });
-                        const label =
-                          speaker?.label ?? speakers[index]?.label ?? "";
-                        return (
-                          <Chip
-                            key={key}
-                            {...itemProps}
-                            label={label}
-                            avatar={<Avatar>{initials(label)}</Avatar>}
-                          />
-                        );
-                      }),
-                  }}
-                  textFieldProps={{
-                    placeholder: " Agregar ponente(s)",
-                    variant: "filled",
-                    hiddenLabel: true,
-                    sx: filledTextFieldSx,
-                  }}
-                  name="speakers"
-                  options={
-                    people?.content?.map((x) => ({
-                      id: x.id,
-                      label: `${x.firstName ?? ""} ${x.lastName ?? ""}`,
-                    })) || []
-                  }
-                />
-              </Stack>
-            </Paper>
-          </Stack>
+          {!basic && (
+            <Stack spacing={1}>
+              {caption("Dónde y quién")}
+              <Paper variant="outlined" sx={{ p: 2, borderRadius: 5 }}>
+                <Stack spacing={1.5}>
+                  <EventPlaceField nodeId={nodeId} editable={editable} />
+                  <EventSpeakersField nodeId={nodeId} />
+                </Stack>
+              </Paper>
+            </Stack>
+          )}
           <Stack spacing={1}>
             {caption("Descripción")}
             <TextFieldElement
@@ -467,7 +352,7 @@ export const EventForm = ({
               slotProps={{ htmlInput: { "aria-label": "Descripción" } }}
             />
           </Stack>
-          {(container || ownRegistration) && (
+          {container && (
             <Stack spacing={1}>
               {caption("Inscripción")}
               <Paper variant="outlined" sx={{ p: 2, borderRadius: 5 }}>

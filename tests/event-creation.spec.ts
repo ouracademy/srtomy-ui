@@ -8,6 +8,7 @@ const story = {
 
 test.describe("Eventos › Creación", story, () => {
   const nodeId = "11111111-1111-1111-1111-111111111111";
+  const eventId = "33333333-3333-3333-3333-333333333333";
 
   const casos = [
     { nombre: "Evento", tipo: "evento", boton: "Evento", esCurso: false },
@@ -15,43 +16,10 @@ test.describe("Eventos › Creación", story, () => {
   ];
 
   for (const caso of casos) {
-    test(`crea un ${caso.tipo} desde el calendario con un ponente de la iglesia y avisa que se guardó`, async ({
+    test(`crea un ${caso.tipo} desde el calendario con solo lo básico y avisa que se guardó`, async ({
       page,
     }) => {
       const { faker } = await import("@faker-js/faker");
-
-      //1 Mock para obtener locación
-      await page.route(`**/organizations/${nodeId}`, async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ id: nodeId, address: "Calle Principal 123" }),
-        });
-      });
-
-      //Mock para obtener ponentes
-      await page.route("**/people*", async (route) => {
-        await new Promise((f) => setTimeout(f, 500));
-
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            content: [
-              {
-                id: "dddddddd-dddd-dddd-dddd-dddddddddddd",
-                firstName: "Paul",
-                lastName: "Ricoeur",
-              },
-              {
-                id: "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
-                firstName: "Hans",
-                lastName: "Gadamer",
-              },
-            ],
-          }),
-        });
-      });
 
       //Mock de post
       let enviado: { isACourse?: boolean; speakerIds?: string[] } = {};
@@ -61,7 +29,7 @@ test.describe("Eventos › Creación", story, () => {
           await route.fulfill({
             status: 201,
             contentType: "application/json",
-            body: JSON.stringify({ message: "Guardado exitosamente" }),
+            body: JSON.stringify(eventId),
           });
         }
       });
@@ -91,22 +59,10 @@ test.describe("Eventos › Creación", story, () => {
         .getByPlaceholder(/Agregar título/i)
         .fill(`${caso.nombre} ${faker.company.name()}`);
 
-      //Lugar
-      await dialog.getByPlaceholder(/Agregar lugar/i).fill("Sede central");
-
-      //Speakers con autocomplete
-      const speakerInput = dialog.getByPlaceholder(/Agregar ponente/i);
-
-      // await speakerInput.waitFor({ state: "visible"});
-      await speakerInput.click();
-      await speakerInput.fill("Paul");
-
-      //5. Seleccionar Dropdown
-      const option = page.getByRole("option", { name: /Ricoeur/i }).first();
-
-      //Esperar y hacer clic
-      await option.waitFor({ state: "visible", timeout: 5000 });
-      await option.click();
+      //El lugar, los ponentes y la inscripción se agregan después, en la
+      //pantalla del evento
+      await expect(dialog.getByPlaceholder(/Agregar lugar/i)).toHaveCount(0);
+      await expect(dialog.getByPlaceholder(/Agregar ponente/i)).toHaveCount(0);
 
       //Descripción
       await dialog
@@ -122,9 +78,78 @@ test.describe("Eventos › Creación", story, () => {
         page.getByRole("alert").filter({ hasText: /Guardado exitosamente/i }),
       ).toBeVisible();
       expect(enviado.isACourse).toBe(caso.esCurso);
-      expect(enviado.speakerIds).toEqual([
-        "dddddddd-dddd-dddd-dddd-dddddddddddd",
-      ]);
+      expect(enviado.speakerIds).toEqual([]);
+      await expect(page).toHaveURL(
+        new RegExp(`/portal/${nodeId}/event/${eventId}/attendance$`),
+      );
     });
   }
+
+  test("el evento recién creado ofrece lo que le falta y deja agregar el lugar", async ({
+    page,
+  }) => {
+    let evento: Record<string, unknown> = {
+      id: eventId,
+      title: "Culto dominical",
+      start: "2030-01-05T15:00:00Z",
+      end: "2030-01-05T17:00:00Z",
+      isACourse: false,
+      speakers: [],
+    };
+    let enviado: { address?: string; name?: string } = {};
+    await page.route(`**/organizations/${nodeId}`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ id: nodeId, address: "Calle Principal 123" }),
+      }),
+    );
+    await page.route("**/people*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ content: [] }),
+      }),
+    );
+    await page.route(`**/v1/events/${eventId}/registration`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ enabled: false, tickets: [] }),
+      }),
+    );
+    await page.route(`**/v1/events/${eventId}`, async (route) => {
+      if (route.request().method() === "PUT") {
+        enviado = route.request().postDataJSON();
+        evento = { ...evento, address: enviado.address };
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ id: eventId }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(evento),
+      });
+    });
+
+    await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
+
+    const lista = page.getByRole("region", { name: "Completa tu evento" });
+    await expect(lista).toContainText("0 de 3");
+    await lista.getByRole("button", { name: "Agregar lugar" }).click();
+    const dialog = page.getByRole("dialog", { name: "Agregar lugar" });
+    await dialog.getByPlaceholder(/Agregar lugar/i).fill("Sede central");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+
+    await expect(lista).toContainText("1 de 3");
+    await expect(lista).toContainText("Lugar · Sede central");
+    expect(enviado).toMatchObject({
+      name: "Culto dominical",
+      address: "Sede central",
+    });
+  });
 });
