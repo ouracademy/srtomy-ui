@@ -19,11 +19,6 @@ vi.mock("@/app/(api)/generated", () => ({
   useGetOrganizationsById: () => ({ data: undefined }),
   useGetPeople: () => ({ data: undefined }),
 }));
-vi.mock("../../../person/PersonTable", () => ({
-  fullName: (person: { firstName?: string; lastName?: string }) =>
-    `${person.firstName} ${person.lastName}`,
-}));
-
 const NODE = "11111111-1111-1111-1111-111111111111";
 const EVENT = "33333333-3333-3333-3333-333333333333";
 

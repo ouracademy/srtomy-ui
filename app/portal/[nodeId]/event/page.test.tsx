@@ -7,7 +7,6 @@ import EventListPage from "./page";
 
 const api = vi.hoisted(() => ({
   postEvents: vi.fn(),
-  putEventsByIdRegistration: vi.fn(),
   push: vi.fn(),
   // The events the calendar loaded around the picked hours.
   events: undefined as unknown,
@@ -21,8 +20,6 @@ const api = vi.hoisted(() => ({
 
 vi.mock("@/app/(api)/generated", () => ({
   postEvents: (...args: unknown[]) => api.postEvents(...args),
-  putEventsByIdRegistration: (...args: unknown[]) =>
-    api.putEventsByIdRegistration(...args),
   useGetOrganizationsById: () => ({ data: undefined }),
   useGetPeople: () => ({ data: undefined }),
   useGetEvents: () => ({ data: api.events }),
@@ -109,6 +106,28 @@ describe("EventListPage", () => {
     expect(request.startTime).toMatch(/^2026-10-23T18:00:00/);
     expect(request.endTime).toMatch(/^2026-10-25T12:00:00/);
     expect(request.recurrence).toBeUndefined();
+    await waitFor(() =>
+      expect(api.push).toHaveBeenCalledWith("/portal/n1/event/e1/attendance"),
+    );
+  });
+
+  it("creates an event with only its basics and leaves the rest for its own screen", async () => {
+    const user = await createEvent("Culto");
+
+    expect(screen.queryByPlaceholderText(/Agregar lugar/)).toBeNull();
+    expect(screen.queryByPlaceholderText(/Agregar ponente/)).toBeNull();
+    expect(
+      screen.queryByRole("switch", { name: "Pedir inscripción" }),
+    ).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(api.postEvents).toHaveBeenCalledOnce());
+    expect(api.postEvents.mock.calls[0]?.[0]).toMatchObject({
+      name: "Culto",
+      address: "",
+      speakerIds: [],
+    });
     await waitFor(() =>
       expect(api.push).toHaveBeenCalledWith("/portal/n1/event/e1/attendance"),
     );

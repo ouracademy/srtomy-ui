@@ -80,7 +80,7 @@ async function mockEvent(page: import("@playwright/test").Page) {
 }
 
 test.describe("Eventos › Inscripción", story, () => {
-  test("al crear un curso se elige inscripción gratis con cupo", async ({
+  test("al crear un curso no se pide la inscripción: se configura desde la pantalla del curso", async ({
     page,
   }) => {
     let created: unknown;
@@ -104,8 +104,10 @@ test.describe("Eventos › Inscripción", story, () => {
       await route.fallback();
     });
     await page.route(`**/v1/events/${eventId}/registration`, async (route) => {
-      registration = route.request().postDataJSON();
-      await route.fulfill(json({ enabled: true, tickets: [] }));
+      if (route.request().method() === "PUT") {
+        registration = route.request().postDataJSON();
+      }
+      await route.fulfill(json({ enabled: false, tickets: [] }));
     });
 
     // The calendar must ask for the events again once the new one is saved.
@@ -125,9 +127,7 @@ test.describe("Eventos › Inscripción", story, () => {
     await dialog.getByPlaceholder(/Agregar título/i).fill("Discipulado");
     await expect(
       dialog.getByRole("switch", { name: "Pedir inscripción" }),
-    ).not.toBeChecked();
-    await dialog.getByRole("switch", { name: "Pedir inscripción" }).click();
-    await dialog.getByLabel("Cupos").fill("25");
+    ).toHaveCount(0);
     const callsBeforeSaving = listCalls;
     await dialog.getByRole("button", { name: /Guardar/i }).click();
 
@@ -136,14 +136,49 @@ test.describe("Eventos › Inscripción", story, () => {
     ).toBeVisible();
     await expect.poll(() => listCalls).toBeGreaterThan(callsBeforeSaving);
     expect(created).toMatchObject({ name: "Discipulado", isACourse: true });
-    expect(registration).toMatchObject({
+    expect(registration).toBeUndefined();
+  });
+
+  test("desde la lista de pendientes se configura la inscripción del curso", async ({
+    page,
+  }) => {
+    let saved: unknown;
+    let setup: unknown = { enabled: false, tickets: [] };
+    await mockEvent(page);
+    await page.route(`**/v1/events/${eventId}/registrations`, (route) =>
+      route.fulfill(json([])),
+    );
+    await page.route(`**/v1/events/${eventId}/registration`, async (route) => {
+      if (route.request().method() === "PUT") {
+        saved = route.request().postDataJSON();
+        setup = { ...setupWithTickets, tickets: [] };
+      }
+      await route.fulfill(json(setup));
+    });
+
+    await page.goto(`/portal/${NODE_ID}/event/${eventId}/attendance`);
+    const pendientes = page.getByRole("region", { name: "Completa tu evento" });
+    await expect(pendientes).toContainText("Inscripción · Apagada");
+    await pendientes
+      .getByRole("button", { name: "Configurar inscripción" })
+      .click();
+    const dialog = page.getByRole("dialog", {
+      name: "Inscripción de «Curso de discipulado»",
+    });
+    await dialog.getByRole("switch", { name: "Pedir inscripción" }).click();
+    await dialog.getByLabel("Cupos").fill("25");
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+
+    await expect(page.getByText("Inscripción guardada")).toBeVisible();
+    expect(saved).toMatchObject({
       requiresAccount: false,
       tickets: [{ name: "General", priceCents: 0, quantity: 25 }],
     });
     // Only what is still offered is sent.
-    expect(registration).not.toHaveProperty("capacity");
-    expect(registration).not.toHaveProperty("waitlistEnabled");
-    expect(registration).not.toHaveProperty("open");
+    expect(saved).not.toHaveProperty("capacity");
+    expect(saved).not.toHaveProperty("waitlistEnabled");
+    expect(saved).not.toHaveProperty("open");
+    await expect(pendientes).toContainText("Inscripción · Activa");
   });
 
   test("los organizadores configuran la inscripción de un evento que ya existe", async ({

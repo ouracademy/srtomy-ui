@@ -108,17 +108,6 @@
   },
   {
     "type": "dependency",
-    "from": "app/portal/[nodeId]/event/[id]/attendance/EditableEventForm.tsx",
-    "to": "app/portal/[nodeId]/person/PersonTable.tsx",
-    "unresolvedTo": "../../../person/PersonTable",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "portal-sections-do-not-import-each-other"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "app/portal/[nodeId]/groups/page.tsx",
     "to": "app/portal/[nodeId]/location/groups/Groups.tsx",
     "unresolvedTo": "../location/groups/Groups",
