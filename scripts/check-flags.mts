@@ -9,37 +9,56 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 type Entry = Record<string, unknown>;
 
-export function problems(registry: readonly Entry[], today: string): string[] {
+// A value that is not a string counts as missing: `String(value)` would print "[object Object]".
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function keyProblem(key: string, type: string): string | undefined {
+  if (!KEY.test(key))
+    return "the key must be <type>_<feature>, lowercase with underscores";
+  if (!key.startsWith(`${type}_`)) return "the key must start with its type";
+  if (type === "ops" && !key.startsWith("ops_disable_"))
+    return "an ops flag is named for its emergency state: ops_disable_<feature>";
+  return undefined;
+}
+
+function releaseProblems(entry: Entry, today: string): string[] {
   const found: string[] = [];
-  const seen = new Set<unknown>();
-  for (const entry of registry) {
-    const where = `«${String(entry.key)}»`;
-    const add = (text: string) => found.push(`${where}: ${text}`);
-    if (typeof entry.key !== "string" || !KEY.test(entry.key))
-      add("the key must be <type>_<feature>, lowercase with underscores");
-    else if (!entry.key.startsWith(`${String(entry.type)}_`))
-      add("the key must start with its type");
-    else if (entry.type === "ops" && !entry.key.startsWith("ops_disable_"))
-      add(
-        "an ops flag is named for its emergency state: ops_disable_<feature>",
-      );
-    if (seen.has(entry.key)) add("the key is declared twice");
-    seen.add(entry.key);
-    if (!TYPES.includes(String(entry.type)))
-      add("type must be release, experiment or ops");
-    if (entry.defaultValue !== false) add("the default value must be false");
-    if (!TICKET.test(String(entry.ticket ?? "")))
-      add("ticket is missing (owner/repo#N)");
-    if (entry.type === "release") {
-      if (!DAY.test(String(entry.expires ?? "")))
-        add("a release flag needs an expires date (YYYY-MM-DD)");
-      else if (String(entry.expires) < today)
-        add(`expired on ${String(entry.expires)}: remove it or fix its ticket`);
-      if (!TICKET.test(String(entry.cleanupTicket ?? "")))
-        add("a release flag needs a cleanupTicket (owner/repo#N)");
-    }
-  }
+  const expires = text(entry.expires);
+  if (!DAY.test(expires))
+    found.push("a release flag needs an expires date (YYYY-MM-DD)");
+  else if (expires < today)
+    found.push(`expired on ${expires}: remove it or fix its ticket`);
+  if (!TICKET.test(text(entry.cleanupTicket)))
+    found.push("a release flag needs a cleanupTicket (owner/repo#N)");
   return found;
+}
+
+function entryProblems(
+  entry: Entry,
+  today: string,
+  seen: Set<string>,
+): string[] {
+  const key = text(entry.key);
+  const type = text(entry.type);
+  const found: (string | undefined)[] = [keyProblem(key, type)];
+  if (seen.has(key)) found.push("the key is declared twice");
+  seen.add(key);
+  if (!TYPES.includes(type))
+    found.push("type must be release, experiment or ops");
+  if (entry.defaultValue !== false)
+    found.push("the default value must be false");
+  if (!TICKET.test(text(entry.ticket)))
+    found.push("ticket is missing (owner/repo#N)");
+  if (type === "release") found.push(...releaseProblems(entry, today));
+  const where = `«${key || "no key"}»`;
+  return found.filter((p) => p !== undefined).map((p) => `${where}: ${p}`);
+}
+
+export function problems(registry: readonly Entry[], today: string): string[] {
+  const seen = new Set<string>();
+  return registry.flatMap((entry) => entryProblems(entry, today, seen));
 }
 
 function main(): number {
