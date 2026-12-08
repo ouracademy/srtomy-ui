@@ -115,4 +115,20 @@ describe("TicketScanner", () => {
 
     expect(close).toHaveBeenCalledOnce();
   });
+
+  it("closes with the shared X, once", async () => {
+    const { close, user } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("closes with Escape", async () => {
+    const { close, user } = setup();
+
+    await user.keyboard("{Escape}");
+
+    expect(close).toHaveBeenCalledOnce();
+  });
 });
