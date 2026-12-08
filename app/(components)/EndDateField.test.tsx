@@ -13,7 +13,11 @@ const FRIDAY = new Date(2026, 9, 23, 18, 0);
 
 type Form = ReturnType<typeof useForm<EventDetailFormData>>;
 
-const renderField = (endDate: Date, frequency: "NONE" | "DAILY" = "NONE") => {
+const renderField = (
+  endDate: Date,
+  frequency: "NONE" | "DAILY" = "NONE",
+  hidden = false,
+) => {
   const snapshot: { current: Form | null } = { current: null };
 
   const Harness = () => {
@@ -32,7 +36,7 @@ const renderField = (endDate: Date, frequency: "NONE" | "DAILY" = "NONE") => {
     snapshot.current = formContext;
     return (
       <FormContainer formContext={formContext} onSuccess={() => undefined}>
-        <EndDateField />
+        <EndDateField hidden={hidden} />
       </FormContainer>
     );
   };
@@ -87,6 +91,15 @@ describe("EndDateField", () => {
     const { values } = renderField(new Date(2026, 9, 25), "DAILY");
 
     expect(values()?.recurrence.frequency).toBe("NONE");
+  });
+
+  it("keeps the end following the start without showing the day", async () => {
+    const { values, chooseDate } = renderField(FRIDAY, "NONE", true);
+
+    expect(screen.queryByRole("group", { name: "Hasta" })).toBeNull();
+    await chooseDate(new Date(2026, 9, 28, 18, 0));
+
+    expect(values()?.endDate).toEqual(new Date(2026, 9, 28, 18, 0));
   });
 
   it("lets an event of one day repeat", () => {

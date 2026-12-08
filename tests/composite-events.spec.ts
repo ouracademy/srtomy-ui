@@ -118,6 +118,7 @@ test.describe("Eventos › Eventos compuestos", story, () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByPlaceholder(/Agregar título/i).fill("Congreso");
     // It ends on a day far from the one picked, so it lasts several days.
+    await dialog.getByRole("button", { name: "Termina otro día" }).click();
     const until = dialog.getByRole("group", { name: "Hasta" });
     await until.getByRole("spinbutton", { name: "Month" }).click();
     await page.keyboard.type("12");

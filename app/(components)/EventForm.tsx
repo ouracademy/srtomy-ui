@@ -1,3 +1,4 @@
+import AddIcon from "@mui/icons-material/Add";
 import {
   Box,
   Button,
@@ -132,6 +133,10 @@ export const EventForm = ({
   });
 
   const [changingEntry, setChangingEntry] = React.useState(false);
+  // The day an event ends is asked for only when it is another day: until then
+  // the end follows the start.
+  const [askingEndDay, setAskingEndDay] = React.useState(severalDays);
+  const endDayVisible = !basic || askingEndDay || severalDays;
 
   const registrationFields = (
     <RegistrationFields
@@ -200,6 +205,65 @@ export const EventForm = ({
     );
   }
 
+  const dateField = (
+    <DatePickerElement
+      sx={filledPickerSx}
+      label="Fecha"
+      name="date"
+      minDate={container?.start}
+      maxDate={container?.end}
+      required
+      inputProps={filledPickerField}
+    />
+  );
+
+  const startPicker = (
+    <TimePicker
+      ampm
+      label="Hora de inicio"
+      sx={filledPickerSx}
+      value={startTime}
+      onChange={(value) => {
+        if (value !== null) {
+          formContext.setValue("startTime", value);
+        }
+      }}
+      slotProps={{ textField: filledPickerField }}
+      viewRenderers={{
+        hours: renderTimeViewClock,
+        minutes: renderTimeViewClock,
+        seconds: renderTimeViewClock,
+      }}
+    />
+  );
+
+  const endPicker = (
+    <TimePicker
+      ampm
+      label="Hora de fin"
+      minTime={severalDays ? undefined : startTime}
+      sx={filledPickerSx}
+      value={endTime}
+      onChange={(value) => {
+        if (value !== null) {
+          formContext.setValue("endTime", value);
+        }
+      }}
+      slotProps={{
+        textField: {
+          ...filledPickerField,
+          error: Boolean(formContext.formState.errors.endTime),
+          helperText: formContext.formState.errors.endTime?.message,
+        },
+      }}
+      viewRenderers={{
+        hours: renderTimeViewClock,
+        minutes: renderTimeViewClock,
+        seconds: renderTimeViewClock,
+      }}
+    />
+  );
+
   return (
     <FormContainer formContext={formContext} onSuccess={submit}>
       {/* A form that is only shown cannot be typed into. */}
@@ -208,7 +272,10 @@ export const EventForm = ({
         disabled={!editable}
         sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}
       >
-        <Stack spacing={3} sx={{ px: FORM_PADDING_X, pt: 3 }}>
+        <Stack
+          spacing={basic ? 2 : 3}
+          sx={{ px: FORM_PADDING_X, pt: basic ? 2 : 3 }}
+        >
           {!lockType && caption(kindTitle(type))}
           <Box>
             {container && (
@@ -245,88 +312,73 @@ export const EventForm = ({
               />
             </Stack>
           ) : (
-            <TypeCheckboxes name="type" label="Tipo" options={EVENT_KINDS} />
+            <TypeCheckboxes
+              name="type"
+              label="Tipo"
+              options={EVENT_KINDS}
+              inline={basic}
+            />
           )}
-          <Stack spacing={1}>
-            {caption("Cuándo")}
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 5 }}>
-              <Stack spacing={2}>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Stack spacing={1.5}>
-                      <Typography variant="subtitle2" component="p">
-                        Empieza
-                      </Typography>
-                      <DatePickerElement
-                        sx={filledPickerSx}
-                        label="Fecha"
-                        name="date"
-                        minDate={container?.start}
-                        maxDate={container?.end}
-                        required
-                        inputProps={filledPickerField}
-                      />
-                      <TimePicker
-                        ampm
-                        label="Hora de inicio"
-                        sx={filledPickerSx}
-                        value={startTime}
-                        onChange={(value) => {
-                          if (value !== null) {
-                            formContext.setValue("startTime", value);
-                          }
-                        }}
-                        slotProps={{ textField: filledPickerField }}
-                        viewRenderers={{
-                          hours: renderTimeViewClock,
-                          minutes: renderTimeViewClock,
-                          seconds: renderTimeViewClock,
-                        }}
-                      />
-                    </Stack>
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Stack spacing={1.5}>
-                      <Typography variant="subtitle2" component="p">
-                        Termina
-                      </Typography>
-                      <EndDateField maxDate={container?.end} />
-                      <TimePicker
-                        ampm
-                        label="Hora de fin"
-                        minTime={severalDays ? undefined : startTime}
-                        sx={filledPickerSx}
-                        value={endTime}
-                        onChange={(value) => {
-                          if (value !== null) {
-                            formContext.setValue("endTime", value);
-                          }
-                        }}
-                        slotProps={{
-                          textField: {
-                            ...filledPickerField,
-                            error: Boolean(
-                              formContext.formState.errors.endTime,
-                            ),
-                            helperText:
-                              formContext.formState.errors.endTime?.message,
-                          },
-                        }}
-                        viewRenderers={{
-                          hours: renderTimeViewClock,
-                          minutes: renderTimeViewClock,
-                          seconds: renderTimeViewClock,
-                        }}
-                      />
-                    </Stack>
-                  </Grid>
-                </Grid>
-                {!severalDays && !container && (
-                  <RecurrenceFields readOnly={!editable} />
+          {basic ? (
+            <Stack spacing={1.5}>
+              <Grid container spacing={1.5}>
+                <Grid size={{ xs: 12, sm: 4 }}>{dateField}</Grid>
+                <Grid size={{ xs: 6, sm: 4 }}>{startPicker}</Grid>
+                <Grid size={{ xs: 6, sm: 4 }}>{endPicker}</Grid>
+              </Grid>
+              <EndDateField hidden={!endDayVisible} />
+              <Stack
+                direction="row"
+                useFlexGap
+                spacing={1}
+                sx={{ alignItems: "center", flexWrap: "wrap" }}
+              >
+                {!severalDays && (
+                  <RecurrenceFields readOnly={!editable} compact />
+                )}
+                {!endDayVisible && (
+                  <Chip
+                    icon={<AddIcon />}
+                    label="Termina otro día"
+                    variant="outlined"
+                    onClick={() => setAskingEndDay(true)}
+                    sx={{ borderStyle: "dashed" }}
+                  />
                 )}
               </Stack>
-            </Paper>
-          </Stack>
+            </Stack>
+          ) : (
+            <Stack spacing={1}>
+              {caption("Cuándo")}
+              <Paper variant="outlined" sx={{ p: 2, borderRadius: 5 }}>
+                <Stack spacing={2}>
+                  <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Stack spacing={1.5}>
+                        <Typography variant="subtitle2" component="p">
+                          Empieza
+                        </Typography>
+                        {dateField}
+                        {startPicker}
+                      </Stack>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <Stack spacing={1.5}>
+                        <Typography variant="subtitle2" component="p">
+                          Termina
+                        </Typography>
+                        <EndDateField maxDate={container?.end} />
+                        {endPicker}
+                      </Stack>
+                    </Grid>
+                  </Grid>
+                  {!severalDays && !container && (
+                    <RecurrenceFields readOnly={!editable} />
+                  )}
+                </Stack>
+              </Paper>
+            </Stack>
+          )}
           {!basic && (
             <Stack spacing={1}>
               {caption("Dónde y quién")}
@@ -339,12 +391,12 @@ export const EventForm = ({
             </Stack>
           )}
           <Stack spacing={1}>
-            {caption("Descripción")}
+            {!basic && caption("Descripción")}
             <TextFieldElement
               fullWidth
               name="description"
               multiline
-              minRows={3}
+              minRows={basic ? 2 : 3}
               placeholder="Agregar descripción"
               variant="filled"
               hiddenLabel
@@ -368,7 +420,7 @@ export const EventForm = ({
               position: "sticky",
               bottom: 0,
               zIndex: 1,
-              mt: 3,
+              mt: basic ? 2 : 3,
               px: FORM_PADDING_X,
               py: 2,
               bgcolor: "background.paper",
