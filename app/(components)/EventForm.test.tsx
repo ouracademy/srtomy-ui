@@ -190,6 +190,46 @@ describe("EventForm", () => {
     });
   });
 
+  it("asks for the day a new event ends only when it ends another day", async () => {
+    const user = userEvent.setup();
+    const submit = vi.fn();
+    renderWith({ basic: true, submit });
+
+    expect(screen.queryByRole("group", { name: "Hasta" })).toBeNull();
+    expect(
+      screen.getByRole("combobox", { name: "Se repite" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Termina otro día" }));
+
+    expect(screen.getByRole("group", { name: "Hasta" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Termina otro día" }),
+    ).toBeNull();
+
+    await user.type(screen.getByPlaceholderText("Agregar título"), "Retiro");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+  });
+
+  it("shows the day a new event ends when it already lasts days, and does not offer to repeat it", () => {
+    renderWith({
+      basic: true,
+      initialValues: {
+        ...initialValues,
+        endDate: new Date(2026, 9, 25, 17, 9),
+      },
+    });
+
+    expect(screen.getByRole("group", { name: "Hasta" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Termina otro día" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("combobox", { name: "Se repite" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("sends the day an event of several days ends", async () => {
     const user = userEvent.setup();
     const submit = vi.fn();

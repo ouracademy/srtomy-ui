@@ -22,6 +22,8 @@ type Choice = RecurrencePreset | "PERSONALIZE";
 type RecurrenceFieldsProps = Readonly<{
   // Shows how the event repeats as text, without controls.
   readOnly?: boolean;
+  // A small pill that takes the room of its text, to share a row.
+  compact?: boolean;
 }>;
 
 // How the event repeats, like Google Calendar: not at all, every day, every
@@ -29,6 +31,7 @@ type RecurrenceFieldsProps = Readonly<{
 // EventForm's FormContainer.
 export const RecurrenceFields = ({
   readOnly = false,
+  compact = false,
 }: RecurrenceFieldsProps) => {
   const form = useFormContext<EventDetailFormData>();
   const recurrence = form.watch("recurrence");
@@ -78,10 +81,18 @@ export const RecurrenceFields = ({
     <>
       <TextField
         select
-        fullWidth
-        variant="filled"
+        fullWidth={!compact}
+        variant={compact ? "outlined" : "filled"}
+        size={compact ? "small" : "medium"}
         label="Se repite"
-        sx={filledTextFieldSx}
+        sx={
+          compact
+            ? {
+                minWidth: 220,
+                "& .MuiOutlinedInput-root": { borderRadius: 999 },
+              }
+            : filledTextFieldSx
+        }
         slotProps={{
           input: {
             startAdornment: (

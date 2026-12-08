@@ -13,6 +13,8 @@ type TypeCheckboxesProps = Readonly<{
   label: string;
   options: readonly TypeOption[];
   disabled?: boolean;
+  // The label beside the options instead of above them, to take one row.
+  inline?: boolean;
 }>;
 
 const BOX = 26;
@@ -57,12 +59,17 @@ export const TypeCheckboxes = ({
   label,
   options,
   disabled = false,
+  inline = false,
 }: TypeCheckboxesProps) => {
   const { field } = useController({ name });
   const captionId = `${name}-caption`;
 
   return (
-    <Stack spacing={1}>
+    <Stack
+      spacing={inline ? 2 : 1}
+      direction={inline ? "row" : "column"}
+      sx={{ alignItems: inline ? "center" : undefined }}
+    >
       <FormCaption id={captionId}>{label}</FormCaption>
       <Stack
         role="group"

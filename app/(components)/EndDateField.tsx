@@ -15,9 +15,14 @@ import { noRecurrence } from "./recurrence";
 type EndDateFieldProps = Readonly<{
   // The last day allowed (the end of the event this one is part of).
   maxDate?: Date;
+  // Keeps the end following the start without showing the day.
+  hidden?: boolean;
 }>;
 
-export const EndDateField = ({ maxDate }: EndDateFieldProps) => {
+export const EndDateField = ({
+  maxDate,
+  hidden = false,
+}: EndDateFieldProps) => {
   const form = useFormContext<EventDetailFormData>();
   const date = form.watch("date");
   const endDate = form.watch("endDate");
@@ -45,6 +50,8 @@ export const EndDateField = ({ maxDate }: EndDateFieldProps) => {
       form.setValue("recurrence", noRecurrence(), { shouldDirty: true });
     }
   }, [severalDays, repeats, form]);
+
+  if (hidden) return null;
 
   return (
     <DatePickerElement
