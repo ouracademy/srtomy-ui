@@ -10,8 +10,8 @@ import {
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { noRegistration } from "@/app/(components)/registration";
-import CloseIcon from "@mui/icons-material/Close";
-import { Dialog, IconButton, Stack, Typography } from "@mui/material";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
+import { Dialog, Stack, Typography } from "@mui/material";
 import React, { useContext, useState } from "react";
 import dynamic from "next/dynamic";
 import Loading from "@/app/(components)/Loading";
@@ -73,20 +73,12 @@ export default function EventListPage(props: {
       />
       <Dialog
         open={Boolean(spanSelected)}
+        onClose={close}
         sx={{
           ".MuiDialog-paper": { borderRadius: "30px", scrollbarWidth: "none" },
         }}
       >
-        <IconButton
-          onClick={close}
-          sx={{
-            position: "absolute",
-            right: 8,
-            top: 8,
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
+        <DialogCloseButton onClick={close} />
         {spanSelected && !spanSelected.allDay && (
           <ProgramPrompt
             nodeId={nodeId}

@@ -70,6 +70,16 @@ describe("SubEventDialog", () => {
     expect(screen.getByText("Parte de «Congreso»")).toBeInTheDocument();
   });
 
+  it("closes with the shared X, once, and with Escape", async () => {
+    const user = setup();
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(close).toHaveBeenCalledOnce();
+
+    await user.keyboard("{Escape}");
+    expect(close).toHaveBeenCalledTimes(2);
+  });
+
   it("saves it inside its parent, in the node of its parent and with its registration", async () => {
     const user = setup();
     await user.type(screen.getByPlaceholderText("Agregar título"), "Taller");

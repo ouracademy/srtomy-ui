@@ -14,8 +14,8 @@ import {
   toSetupRequest,
 } from "@/app/(components)/registration";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
-import CloseIcon from "@mui/icons-material/Close";
-import { Dialog, IconButton } from "@mui/material";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
+import { Dialog } from "@mui/material";
 import { addHours, format, min } from "date-fns";
 import { useContext, useMemo, useState } from "react";
 
@@ -129,13 +129,7 @@ export const SubEventDialog = ({
         ".MuiDialog-paper": { borderRadius: "30px", scrollbarWidth: "none" },
       }}
     >
-      <IconButton
-        onClick={close}
-        aria-label="Cerrar"
-        sx={{ position: "absolute", right: 8, top: 8 }}
-      >
-        <CloseIcon />
-      </IconButton>
+      <DialogCloseButton onClick={close} />
       {open && (
         <EventForm
           nodeId={nodeId}

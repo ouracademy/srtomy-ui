@@ -1,13 +1,12 @@
 "use client";
 
-import CloseIcon from "@mui/icons-material/Close";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 import LoadingButton from "@mui/lab/LoadingButton";
 import {
   Alert,
   Dialog,
   DialogContent,
   DialogTitle,
-  IconButton,
   List,
   ListItem,
   ListItemText,
@@ -86,15 +85,9 @@ export const TicketScanner = ({
 
   return (
     <Dialog open onClose={close} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pr: 7 }}>
+      <DialogTitle sx={{ pr: 6 }}>
         Escanear tickets de «{title}»
-        <IconButton
-          aria-label="Cerrar"
-          onClick={close}
-          sx={{ position: "absolute", right: 8, top: 8 }}
-        >
-          <CloseIcon />
-        </IconButton>
+        <DialogCloseButton onClick={close} />
       </DialogTitle>
       <DialogContent>
         <Stack spacing={2}>
