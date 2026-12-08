@@ -1,12 +1,11 @@
 "use client";
 
-import CloseIcon from "@mui/icons-material/Close";
+import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 import {
   Button,
   Dialog,
   DialogContent,
   DialogTitle,
-  IconButton,
   Stack,
   Typography,
 } from "@mui/material";
@@ -35,15 +34,9 @@ export const AttendanceQrView = ({
   close,
 }: AttendanceQrViewProps) => (
   <Dialog open onClose={close} fullWidth maxWidth="sm">
-    <DialogTitle sx={{ pr: 7 }}>
+    <DialogTitle sx={{ pr: 6 }}>
       QR de asistencia de «{title}»
-      <IconButton
-        aria-label="Cerrar"
-        onClick={close}
-        sx={{ position: "absolute", right: 8, top: 8 }}
-      >
-        <CloseIcon />
-      </IconButton>
+      <DialogCloseButton onClick={close} />
     </DialogTitle>
     <DialogContent>
       <Stack

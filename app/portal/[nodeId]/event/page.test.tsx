@@ -111,6 +111,20 @@ describe("EventListPage", () => {
     );
   });
 
+  it("closes the new event dialog with its X and with Escape", async () => {
+    const user = await createEvent("Culto");
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await user.click(
+      await screen.findByRole("button", { name: "Elegir fechas" }),
+    );
+    await screen.findByPlaceholderText("Agregar título");
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
   it("creates an event with only its basics and leaves the rest for its own screen", async () => {
     const user = await createEvent("Culto");
 

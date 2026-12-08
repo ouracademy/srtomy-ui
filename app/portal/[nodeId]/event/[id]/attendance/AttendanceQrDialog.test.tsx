@@ -46,6 +46,17 @@ describe("AttendanceQrView", () => {
     expect(screen.getByText(/No hace falta tener cuenta/)).toBeTruthy();
   });
 
+  it("closes with the shared X, once", async () => {
+    const close = vi.fn();
+    render(<AttendanceQrView title="Culto" token="abc.1.def" close={close} />);
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(close).toHaveBeenCalledOnce();
+  });
+
   it("says it is getting the code while it has none", () => {
     render(<AttendanceQrView title="Culto" token={null} close={vi.fn()} />);
 
