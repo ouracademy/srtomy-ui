@@ -1,6 +1,6 @@
 "use client";
 
-import { postEvents, putEventsByIdRegistration } from "@/app/(api)/generated";
+import { postEvents } from "@/app/(api)/generated";
 import { EventForm } from "@/app/(components)/EventForm";
 import { eventRange } from "@/app/(components)/eventRange";
 import {
@@ -9,10 +9,7 @@ import {
 } from "@/app/(components)/recurrence";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
-import {
-  noRegistration,
-  toSetupRequest,
-} from "@/app/(components)/registration";
+import { noRegistration } from "@/app/(components)/registration";
 import CloseIcon from "@mui/icons-material/Close";
 import { Dialog, IconButton, Stack, Typography } from "@mui/material";
 import React, { useContext, useState } from "react";
@@ -117,7 +114,7 @@ export default function EventListPage(props: {
               speakers: [],
               registration: noRegistration(),
             }}
-            showRegistration={can("registrations.configure")}
+            basic
             submit={async (values) => {
               const { start, end } = eventRange(values);
               const data = {
@@ -137,21 +134,9 @@ export default function EventListPage(props: {
               const eventId = await postEvents(data);
               close();
               setEventsVersion((version) => version + 1);
-              const registration = toSetupRequest(values.registration);
-              let configured = true;
-              if (registration && values.recurrence.frequency === "NONE") {
-                try {
-                  await putEventsByIdRegistration(eventId, registration);
-                } catch {
-                  configured = false;
-                  alert.showMessage(
-                    "El evento se guardó, pero no se pudo configurar la inscripción. Configúrela desde el evento.",
-                  );
-                }
-              }
-              if (configured) alert.showMessage("Guardado exitosamente");
-              // The new event opens on its own screen, where its program
-              // (sub-events and courses) can be added if wanted.
+              alert.showMessage("Guardado exitosamente");
+              // The new event opens on its own screen, where its place,
+              // speakers, registration and program can be added if wanted.
               router.push(`/portal/${nodeId}/event/${eventId}/attendance`);
             }}
             editable={true}

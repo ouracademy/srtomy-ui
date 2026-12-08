@@ -7,13 +7,11 @@ import type {
 import { putEventsById, useGetEventsById } from "@/app/(api)/generated";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { EventDetailFormData, EventForm } from "@/app/(components)/EventForm";
-import { fromRecurrenceResponse } from "@/app/(components)/recurrence";
-import { noRegistration } from "@/app/(components)/registration";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { Alert, Box } from "@mui/material";
 import { useContext, useMemo, useState } from "react";
-import { fullName } from "../../../person/PersonTable";
 import { EditEventDialog } from "./EditEventDialog";
+import { eventFormValues } from "./eventFormValues";
 import {
   describeChange,
   STOP_REPEATING_MESSAGE,
@@ -69,33 +67,7 @@ export const EditableEventForm = ({
     swr: { enabled: Boolean(parentId) },
   });
 
-  const initialValues = useMemo<EventDetailFormData>(
-    () => ({
-      name: event.title ?? "",
-      date: event.start ?? new Date(),
-      endDate: event.end ?? event.start ?? new Date(),
-      startTime: event.start ?? new Date(),
-      endTime: event.end ?? new Date(),
-      recurrence: fromRecurrenceResponse(event.recurrence),
-      type: event.isACourse ? 1 : 0,
-      address: event.address,
-      speakers: (event.speakers ?? []).map((speaker) => ({
-        id: speaker.id ?? "",
-        label: fullName(speaker),
-      })),
-      description: event.description,
-      // How a sub-event is entered; an event on its own has no such thing.
-      requiresContainerRegistration: parentId
-        ? Boolean(event.requiresContainerRegistration)
-        : undefined,
-      registrationMode: parentId
-        ? (event.registrationMode ?? "INHERIT")
-        : undefined,
-      // Shown and changed in its own panel, not in this form.
-      registration: noRegistration(),
-    }),
-    [event, parentId],
-  );
+  const initialValues = useMemo(() => eventFormValues(event), [event]);
 
   const save = async (values: EventDetailFormData, option: EditOption) => {
     try {

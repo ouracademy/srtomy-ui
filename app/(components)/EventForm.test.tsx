@@ -156,85 +156,38 @@ describe("EventForm", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("does not offer registration unless the screen asks for it", () => {
-    renderForm(vi.fn());
-
-    expect(
-      screen.queryByRole("switch", { name: "Pedir inscripción" }),
-    ).toBeNull();
-  });
-
-  it("saves a new event without registration by default", async () => {
-    const user = userEvent.setup();
-    const submit = vi.fn();
-    renderForm(submit, true);
-
-    await user.type(screen.getByPlaceholderText("Agregar título"), "Culto");
-    expect(
-      screen.getByRole("switch", { name: "Pedir inscripción" }),
-    ).not.toBeChecked();
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
-    expect(submit.mock.calls[0]?.[0]?.registration.enabled).toBe(false);
-  });
-
-  it("saves a course asking for registration with just the seats", async () => {
-    const user = userEvent.setup();
-    const submit = vi.fn();
-    renderForm(submit, true);
-
-    await user.type(
-      screen.getByPlaceholderText("Agregar título"),
-      "Discipulado",
-    );
-    await user.click(screen.getByRole("switch", { name: "Pedir inscripción" }));
-    await user.type(screen.getByLabelText("Cupos"), "25");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
-    expect(submit.mock.calls[0]?.[0]?.registration).toMatchObject({
-      enabled: true,
-      tickets: [{ name: "General", quantity: "25" }],
-    });
-  });
-
-  it("does not save a ticket without a name and says why", async () => {
-    const user = userEvent.setup();
-    const submit = vi.fn();
-    renderForm(submit, true);
-
-    await user.type(screen.getByPlaceholderText("Agregar título"), "Curso");
-    await user.click(screen.getByRole("switch", { name: "Pedir inscripción" }));
-    await user.click(
-      screen.getByRole("button", { name: "Agregar otro tipo de ticket" }),
-    );
-    await user.clear(
-      within(screen.getByRole("group", { name: "Ticket 2" })).getByLabelText(
-        "Nombre",
-      ),
-    );
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    expect(
-      await screen.findByText("Ticket 2: ingrese el nombre"),
-    ).toBeInTheDocument();
-    expect(submit).not.toHaveBeenCalled();
-  });
-
-  it("does not offer registration for a repeating event: each date is its own event", async () => {
-    const user = userEvent.setup();
+  it("does not offer registration on an event of its own: it is set up from its screen", () => {
     renderForm(vi.fn(), true);
 
     expect(
-      screen.getByRole("switch", { name: "Pedir inscripción" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("combobox", { name: "Se repite" }));
-    await user.click(screen.getByRole("option", { name: "Todos los días" }));
-
-    expect(
       screen.queryByRole("switch", { name: "Pedir inscripción" }),
     ).toBeNull();
+    expect(screen.queryByText("Inscripción", { selector: "p" })).toBeNull();
+  });
+
+  it("asks only for the basics of a new event: no place and no speakers", async () => {
+    const user = userEvent.setup();
+    const submit = vi.fn();
+    renderWith({ basic: true, submit });
+
+    expect(screen.getByPlaceholderText("Agregar título")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Curso" })).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Agregar descripción"),
+    ).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/Agregar lugar/)).toBeNull();
+    expect(screen.queryByPlaceholderText(/Agregar ponente/)).toBeNull();
+    expect(screen.queryByText("Dónde y quién", { selector: "p" })).toBeNull();
+
+    await user.type(screen.getByPlaceholderText("Agregar título"), "Culto");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+    expect(submit.mock.calls[0]?.[0]).toMatchObject({
+      name: "Culto",
+      address: "",
+      speakers: [],
+    });
   });
 
   it("sends the day an event of several days ends", async () => {
@@ -422,13 +375,7 @@ describe("EventForm", () => {
   it("titles the sections of the form", () => {
     renderForm(vi.fn(), true);
 
-    for (const name of [
-      "Tipo",
-      "Cuándo",
-      "Dónde y quién",
-      "Descripción",
-      "Inscripción",
-    ]) {
+    for (const name of ["Tipo", "Cuándo", "Dónde y quién", "Descripción"]) {
       expect(screen.getByText(name, { selector: "p" })).toBeInTheDocument();
     }
   });
@@ -525,6 +472,48 @@ describe("EventForm", () => {
 
       await waitFor(() => expect(submit).toHaveBeenCalledOnce());
       expect(submit.mock.calls[0]?.[0].registrationMode).toBe("OWN");
+    });
+
+    it("saves the sign-up it sets up with just the seats", async () => {
+      const user = userEvent.setup();
+      const submit = vi.fn();
+      renderSubEvent(submit, { registrationMode: "OWN" });
+
+      await user.click(
+        screen.getByRole("switch", { name: "Pedir inscripción" }),
+      );
+      await user.type(screen.getByLabelText("Cupos"), "25");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+      expect(submit.mock.calls[0]?.[0]?.registration).toMatchObject({
+        enabled: true,
+        tickets: [{ name: "General", quantity: "25" }],
+      });
+    });
+
+    it("does not save a ticket without a name and says why", async () => {
+      const user = userEvent.setup();
+      const submit = vi.fn();
+      renderSubEvent(submit, { registrationMode: "OWN" });
+
+      await user.click(
+        screen.getByRole("switch", { name: "Pedir inscripción" }),
+      );
+      await user.click(
+        screen.getByRole("button", { name: "Agregar otro tipo de ticket" }),
+      );
+      await user.clear(
+        within(screen.getByRole("group", { name: "Ticket 2" })).getByLabelText(
+          "Nombre",
+        ),
+      );
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      expect(
+        await screen.findByText("Ticket 2: ingrese el nombre"),
+      ).toBeInTheDocument();
+      expect(submit).not.toHaveBeenCalled();
     });
 
     it("sets up the sign-up only when it has its own", () => {
