@@ -3,6 +3,7 @@
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { Grid, Paper, Stack, Typography } from "@mui/material";
+import { CompleteEventCard } from "./CompleteEventCard";
 import { ContainerNotice } from "./ContainerNotice";
 import { InheritedRegistrationsPanel } from "./InheritedRegistrationsPanel";
 import { NoticesPanel } from "./NoticesPanel";
@@ -60,6 +61,18 @@ export const DetailTab = ({
     >
       <Grid size={{ xs: 12, md: 8 }}>
         <Stack spacing={3}>
+          {can("events.write") && (
+            <CompleteEventCard
+              nodeId={nodeId}
+              eventId={eventId}
+              event={event}
+              canEdit
+              canSetUpRegistration={
+                can("registrations.configure") && hasOwnRegistration
+              }
+              onChanged={onChanged}
+            />
+          )}
           {event.description && (
             <Paper variant="outlined" sx={{ p: 3, borderRadius: 4 }}>
               <Typography sx={{ whiteSpace: "pre-line" }}>
