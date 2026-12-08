@@ -1,6 +1,8 @@
 ## Qué cambia y por qué
 
-<!-- Qué problema resuelve este PR, en una o dos frases. Enlaza el issue si existe. -->
+<!-- Qué problema resuelve este PR, en una o dos frases. -->
+<!-- Ticket: escribe `Closes owner/repo#<n>` si este PR lo termina, o `Part of owner/repo#<n>` si no.
+     Nunca pongas close, fix o resolve antes de un número en otro caso, ni para negarlo: GitHub cierra el issue. -->
 
 ## Cómo se probó
 
