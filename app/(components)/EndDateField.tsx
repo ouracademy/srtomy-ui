@@ -17,11 +17,15 @@ type EndDateFieldProps = Readonly<{
   maxDate?: Date;
   // Keeps the end following the start without showing the day.
   hidden?: boolean;
+  // Shown but not editable: the day follows the start. Not `disabled`, which
+  // would take the value out of the form.
+  readOnly?: boolean;
 }>;
 
 export const EndDateField = ({
   maxDate,
   hidden = false,
+  readOnly = false,
 }: EndDateFieldProps) => {
   const form = useFormContext<EventDetailFormData>();
   const date = form.watch("date");
@@ -31,36 +35,36 @@ export const EndDateField = ({
   const previousDate = useRef(date);
 
   // The end follows the start while the event is of one day, and is never
-  // before it.
+  // before it. An event that lasts days does not also repeat, but one that
+  // only moved its start is not one that lasts days: its end follows first.
   useEffect(() => {
     const previous = previousDate.current;
     previousDate.current = date;
-    if (previous.getTime() === date.getTime()) return;
+    const moved = previous.getTime() !== date.getTime();
     if (
-      isSameDay(previous, endDate) ||
-      isBefore(startOfDay(endDate), startOfDay(date))
+      moved &&
+      (isSameDay(previous, endDate) ||
+        isBefore(startOfDay(endDate), startOfDay(date)))
     ) {
       form.setValue("endDate", date, { shouldDirty: true });
+      return;
     }
-  }, [date, endDate, form]);
-
-  // An event that lasts days does not also repeat.
-  useEffect(() => {
     if (severalDays && repeats) {
       form.setValue("recurrence", noRecurrence(), { shouldDirty: true });
     }
-  }, [severalDays, repeats, form]);
+  }, [date, endDate, severalDays, repeats, form]);
 
   if (hidden) return null;
 
   return (
     <DatePickerElement
-      sx={filledPickerSx}
+      sx={readOnly ? { ...filledPickerSx, opacity: 0.6 } : filledPickerSx}
       inputProps={filledPickerField}
       label="Hasta"
       name="endDate"
       minDate={date}
       maxDate={maxDate}
+      readOnly={readOnly}
       required
     />
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Popover, Stack, Typography } from "@mui/material";
+import { Grid, Popover, Stack, Typography } from "@mui/material";
 import { useContext, useMemo, useState } from "react";
 import { FormContainer, useForm } from "react-hook-form-mui";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
@@ -8,16 +8,23 @@ import { putEventsById, useGetEventsById } from "@/app/(api)/generated";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { EndDateField } from "@/app/(components)/EndDateField";
 import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import { RecurrenceFields } from "@/app/(components)/RecurrenceFields";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
+import { lastsSeveralDays } from "@/app/(components)/eventRange";
 import {
   filledPickerField,
   filledPickerSx,
 } from "@/app/(components)/filledField";
 import { EditEventDialog } from "./EditEventDialog";
 import { savedMessage } from "./EditableEventForm";
-import { describeChange, toEditRequest, type EditOption } from "./eventChange";
+import {
+  describeChange,
+  STOP_REPEATING_MESSAGE,
+  toEditRequest,
+  type EditOption,
+} from "./eventChange";
 import { eventFormValues } from "./eventFormValues";
 
 type EventDatePopoverProps = Readonly<{
@@ -31,9 +38,10 @@ type EventDatePopoverProps = Readonly<{
   saved: () => void;
 }>;
 
-// Moves the day of an event from its date in the header, without opening the
-// whole form: the day it starts and, unless it repeats, the day it ends. The
-// hours, the repetition and the rest are changed from "Editar".
+// The dates of an event from its date in the header, without opening the whole
+// form: the day it starts, the day it ends and how it repeats. An event that
+// repeats lasts one day, so its end is shown but follows the start. The hours,
+// the place and the rest are changed from their own chips.
 export const EventDatePopover = ({
   nodeId,
   eventId,
@@ -46,6 +54,10 @@ export const EventDatePopover = ({
   const initial = useMemo(() => eventFormValues(event), [event]);
   const formContext = useForm({ defaultValues: initial });
   const repeats = Boolean(event.recurrence);
+  const severalDays = lastsSeveralDays({
+    date: formContext.watch("date"),
+    endDate: formContext.watch("endDate"),
+  });
   // A series asks which of its events the new day reaches.
   const [pending, setPending] = useState<EventDetailFormData | null>(null);
   // A sub-event stays inside the dates of the event it is part of.
@@ -82,8 +94,17 @@ export const EventDatePopover = ({
   };
 
   const submit = async (values: EventDetailFormData) => {
-    if (!describeChange(initial, values).scheduleMoved) {
+    const change = describeChange(initial, values);
+    if (!change.scheduleMoved && !change.ruleChanged) {
       close();
+      return;
+    }
+    if (
+      repeats &&
+      change.ruleChanged &&
+      values.recurrence.frequency === "NONE"
+    ) {
+      alert.showMessage(STOP_REPEATING_MESSAGE);
       return;
     }
     if (repeats) {
@@ -104,27 +125,39 @@ export const EventDatePopover = ({
           paper: {
             role: "dialog",
             "aria-label": "Cambiar la fecha",
-            sx: { width: 290, maxWidth: "calc(100% - 32px)", borderRadius: 4 },
+            sx: { width: 340, maxWidth: "calc(100% - 32px)", borderRadius: 4 },
           },
         }}
         sx={{ mt: 1 }}
       >
         <FormContainer formContext={formContext} onSuccess={submit}>
           <Stack spacing={1.5} sx={{ p: 2 }}>
-            <DatePickerElement
-              sx={filledPickerSx}
-              label="Fecha"
-              name="date"
-              minDate={parent?.start}
-              maxDate={parent?.end}
-              required
-              inputProps={filledPickerField}
-            />
-            {/* An event that repeats lasts one day: its end follows its start. */}
-            <EndDateField hidden={repeats} maxDate={parent?.end} />
+            <Grid container spacing={1}>
+              <Grid size={6}>
+                <DatePickerElement
+                  sx={filledPickerSx}
+                  label="Fecha"
+                  name="date"
+                  minDate={parent?.start}
+                  maxDate={parent?.end}
+                  required
+                  inputProps={filledPickerField}
+                />
+              </Grid>
+              <Grid size={6}>
+                <EndDateField maxDate={parent?.end} readOnly={repeats} />
+              </Grid>
+            </Grid>
+            {/* A sub-event does not repeat, nor does one of several days. */}
+            {!parentId && !severalDays && (
+              <Stack sx={{ alignItems: "flex-start" }}>
+                <RecurrenceFields compact />
+              </Stack>
+            )}
             {repeats && (
               <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                Se repite: al guardar eliges a cuáles eventos aplica.
+                Una serie dura un día. Al guardar eliges a cuáles eventos
+                aplica.
               </Typography>
             )}
             <SaveButton
