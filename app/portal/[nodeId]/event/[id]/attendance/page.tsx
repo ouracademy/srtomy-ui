@@ -22,6 +22,7 @@ import {
 } from "./DeleteRecurrentEventDialog";
 import { DetailTab } from "./DetailTab";
 import { EditableEventForm } from "./EditableEventForm";
+import { EventDatePopover } from "./EventDatePopover";
 import { EventHero } from "./EventHero";
 import { ShareEventButton } from "./ShareEventButton";
 import { deleteMessage } from "./program";
@@ -50,6 +51,8 @@ export default function AttendanceEvent(props: {
 
   const [tab, setTab] = React.useState<"detail" | "attendance">("detail");
   const [editing, setEditing] = React.useState(false);
+  // The date of the header, while the card to move the day hangs from it.
+  const [dateAnchor, setDateAnchor] = React.useState<HTMLElement | null>(null);
   const [openDeleteDialog, setOpenDeleteDialog] = React.useState(false);
   const [openConfirmDeleteDialog, setOpenConfirmDeleteDialog] =
     React.useState(false);
@@ -97,6 +100,7 @@ export default function AttendanceEvent(props: {
         canEdit={can("events.write")}
         canDelete={can("events.write")}
         onEdit={() => setEditing(true)}
+        onEditDate={setDateAnchor}
         onDelete={startDelete}
         share={
           can("events.write") ? (
@@ -151,6 +155,19 @@ export default function AttendanceEvent(props: {
           />
         )}
       </Box>
+      {dateAnchor && (
+        <EventDatePopover
+          nodeId={nodeId}
+          eventId={id}
+          event={event}
+          anchor={dateAnchor}
+          close={() => setDateAnchor(null)}
+          saved={() => {
+            setDateAnchor(null);
+            void mutateEvent();
+          }}
+        />
+      )}
       {editing && (
         <Dialog
           open

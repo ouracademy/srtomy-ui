@@ -93,6 +93,18 @@ describe("EndDateField", () => {
     expect(values()?.recurrence.frequency).toBe("NONE");
   });
 
+  it("keeps the repetition of an event of one day when it moves to another day", async () => {
+    const { values, chooseDate } = renderField(FRIDAY, "DAILY");
+
+    await chooseDate(new Date(2026, 9, 28, 18, 0));
+    expect(values()?.endDate).toEqual(new Date(2026, 9, 28, 18, 0));
+    expect(values()?.recurrence.frequency).toBe("DAILY");
+
+    await chooseDate(new Date(2026, 9, 20, 18, 0));
+    expect(values()?.endDate).toEqual(new Date(2026, 9, 20, 18, 0));
+    expect(values()?.recurrence.frequency).toBe("DAILY");
+  });
+
   it("keeps the end following the start without showing the day", async () => {
     const { values, chooseDate } = renderField(FRIDAY, "NONE", true);
 
