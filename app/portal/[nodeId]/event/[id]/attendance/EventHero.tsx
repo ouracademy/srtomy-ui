@@ -27,6 +27,8 @@ type EventHeroProps = Readonly<{
   canEdit: boolean;
   canDelete: boolean;
   onEdit: () => void;
+  // The date opens a small card hanging from it, to move the day.
+  onEditDate: (chip: HTMLElement) => void;
   onDelete: () => void;
   // The "Compartir" button, which brings its own dialog.
   share?: ReactNode;
@@ -41,25 +43,35 @@ const pillSx = {
 } as const;
 
 // The top of the event: a colored band with its name, when and where it is,
-// and what can be done with it. The date, the hours and the place open the
-// form to change them.
+// and what can be done with it. The date opens a small card to move the day;
+// the hours and the place open the form to change them.
 export const EventHero = ({
   event,
   generalAccess,
   canEdit,
   canDelete,
   onEdit,
+  onEditDate,
   onDelete,
   share,
 }: EventHeroProps) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const access = accessLabel(generalAccess);
-  const pill = (icon: ReactNode, label: string) => (
+  const pill = (
+    icon: ReactNode,
+    label: string,
+    open: (chip: HTMLElement) => void = onEdit,
+  ) => (
     <Chip
       icon={icon as React.ReactElement}
       label={label}
       sx={pillSx}
-      {...(canEdit ? { onClick: onEdit } : {})}
+      {...(canEdit
+        ? {
+            onClick: (click: React.MouseEvent<HTMLElement>) =>
+              open(click.currentTarget),
+          }
+        : {})}
     />
   );
 
@@ -169,7 +181,11 @@ export const EventHero = ({
             flexWrap: "wrap",
           }}
         >
-          {pill(<CalendarMonthIcon />, dateRangeLabel(event.start, event.end))}
+          {pill(
+            <CalendarMonthIcon />,
+            dateRangeLabel(event.start, event.end),
+            onEditDate,
+          )}
           {/* The hours say something only for an event of one day. */}
           {event.start &&
             event.end &&
