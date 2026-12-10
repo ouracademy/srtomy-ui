@@ -4,28 +4,26 @@ import { Grid, Popover, Stack, Typography } from "@mui/material";
 import { useContext, useMemo, useState } from "react";
 import { FormContainer, useForm } from "react-hook-form-mui";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
-import { putEventsById, useGetEventsById } from "@/app/(api)/generated";
+import { useGetEventsById } from "@/app/(api)/generated";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { EndDateField } from "@/app/(components)/EndDateField";
 import type { EventDetailFormData } from "@/app/(components)/EventForm";
 import { RecurrenceFields } from "@/app/(components)/RecurrenceFields";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
-import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { lastsSeveralDays } from "@/app/(components)/eventRange";
 import {
   filledPickerField,
   filledPickerSx,
 } from "@/app/(components)/filledField";
 import { EditEventDialog } from "./EditEventDialog";
-import { savedMessage } from "./EditableEventForm";
 import {
   describeChange,
   STOP_REPEATING_MESSAGE,
-  toEditRequest,
   type EditOption,
 } from "./eventChange";
 import { eventFormValues } from "./eventFormValues";
+import { useSaveEvent } from "./useSaveEvent";
 
 type EventDatePopoverProps = Readonly<{
   nodeId: string;
@@ -66,31 +64,10 @@ export const EventDatePopover = ({
     swr: { enabled: Boolean(parentId) },
   });
 
+  const saveEvent = useSaveEvent({ nodeId, eventId, initial, repeats, saved });
   const save = async (values: EventDetailFormData, option: EditOption) => {
-    try {
-      const result = await putEventsById(
-        eventId,
-        toEditRequest({
-          nodeId,
-          initial,
-          values,
-          option,
-          repeats,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        }),
-      );
-      alert.showMessage(savedMessage(result));
-      saved();
-    } catch (error) {
-      alert.showMessage(
-        apiErrorMessage(
-          error,
-          "No se pudo guardar el evento. Intenta de nuevo.",
-        ),
-      );
-    } finally {
-      setPending(null);
-    }
+    await saveEvent(values, option);
+    setPending(null);
   };
 
   const submit = async (values: EventDetailFormData) => {
