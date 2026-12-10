@@ -1,7 +1,13 @@
 "use client";
 
 import RepeatIcon from "@mui/icons-material/Repeat";
-import { InputAdornment, MenuItem, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  InputAdornment,
+  MenuItem,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form-mui";
 import { CustomRecurrenceDialog } from "./CustomRecurrenceDialog";
@@ -9,11 +15,21 @@ import type { EventDetailFormData } from "./EventForm";
 import { filledTextFieldSx } from "./filledField";
 import {
   describeRecurrence,
+  describeRecurrenceParts,
   noRecurrence,
   recurrencePreset,
   type RecurrenceFormData,
   type RecurrencePreset,
 } from "./recurrence";
+
+// Read by a screen reader and by tests, not seen.
+const visuallyHidden = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+} as const;
 
 // "CUSTOM" is the current custom rule (shown as its description); "PERSONALIZE"
 // is the action that opens the dialog to edit it.
@@ -77,6 +93,36 @@ export const RecurrenceFields = ({
     }
   };
 
+  // A custom rule is long: in the small pill it takes two lines, the rule and
+  // when it stops. The comma between them is there for those who read it aloud.
+  const { rule, end } = describeRecurrenceParts(recurrence, date);
+  const choiceLabels: Record<string, string> = {
+    NONE: "No se repite",
+    DAILY: "Todos los días",
+    WEEKLY: "Todas las semanas",
+  };
+  const renderChoice = (value: unknown) =>
+    value === "CUSTOM" && end ? (
+      <>
+        <Box component="span" sx={{ display: "block" }}>
+          {rule}
+          <Box component="span" sx={visuallyHidden}>
+            ,{" "}
+          </Box>
+        </Box>
+        <Box
+          component="span"
+          sx={{ display: "block", fontSize: 12, color: "text.secondary" }}
+        >
+          {end}
+        </Box>
+      </>
+    ) : value === "CUSTOM" ? (
+      rule
+    ) : (
+      (choiceLabels[String(value)] ?? "")
+    );
+
   return (
     <>
       <TextField
@@ -89,7 +135,12 @@ export const RecurrenceFields = ({
           compact
             ? {
                 minWidth: 220,
-                "& .MuiOutlinedInput-root": { borderRadius: 999 },
+                maxWidth: "100%",
+                "& .MuiOutlinedInput-root": { borderRadius: "20px" },
+                "& .MuiSelect-select": {
+                  whiteSpace: "normal",
+                  lineHeight: 1.35,
+                },
               }
             : filledTextFieldSx
         }
@@ -101,6 +152,7 @@ export const RecurrenceFields = ({
               </InputAdornment>
             ),
           },
+          select: compact ? { renderValue: renderChoice } : undefined,
         }}
         value={preset}
         onChange={(event) => choose(event.target.value as Choice)}

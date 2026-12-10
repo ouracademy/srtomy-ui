@@ -149,11 +149,7 @@ export const EventDatePopover = ({
               </Grid>
             </Grid>
             {/* A sub-event does not repeat, nor does one of several days. */}
-            {!parentId && !severalDays && (
-              <Stack sx={{ alignItems: "flex-start" }}>
-                <RecurrenceFields compact />
-              </Stack>
-            )}
+            {!parentId && !severalDays && <RecurrenceFields compact />}
             {repeats && (
               <Typography variant="caption" sx={{ color: "text.secondary" }}>
                 Una serie dura un día. Al guardar eliges a cuáles eventos

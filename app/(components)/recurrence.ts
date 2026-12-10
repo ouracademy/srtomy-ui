@@ -114,14 +114,15 @@ const joinWithY = (items: string[]): string =>
     ? (items[0] ?? "")
     : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
 
-// A sentence like Google Calendar's: "Semanalmente el lunes y miércoles, hasta
-// el 14 de enero de 2026". `date` is the day of the first occurrence.
-export const describeRecurrence = (
+// How an event repeats and, apart, when that stops: "Semanalmente el lunes y
+// miércoles" and "hasta el 14 de enero de 2026". `date` is the day of the first
+// occurrence.
+export const describeRecurrenceParts = (
   recurrence: RecurrenceFormData,
   date: Date,
-): string => {
+): { rule: string; end?: string } => {
   const { frequency, interval } = recurrence;
-  if (frequency === "NONE") return "No se repite";
+  if (frequency === "NONE") return { rule: "No se repite" };
 
   const every = interval === 1 ? undefined : interval;
   let sentence: string;
@@ -154,14 +155,30 @@ export const describeRecurrence = (
 
   switch (recurrence.endType) {
     case "UNTIL":
-      return recurrence.until
-        ? `${sentence}, hasta el ${format(recurrence.until, "d 'de' MMMM 'de' yyyy", { locale: es })}`
-        : sentence;
+      return {
+        rule: sentence,
+        end: recurrence.until
+          ? `hasta el ${format(recurrence.until, "d 'de' MMMM 'de' yyyy", { locale: es })}`
+          : undefined,
+      };
     case "COUNT":
-      return `${sentence}, ${recurrence.count} ${recurrence.count === 1 ? "vez" : "veces"}`;
+      return {
+        rule: sentence,
+        end: `${recurrence.count} ${recurrence.count === 1 ? "vez" : "veces"}`,
+      };
     case "NEVER":
-      return sentence;
+      return { rule: sentence };
   }
+};
+
+// A sentence like Google Calendar's: "Semanalmente el lunes y miércoles, hasta
+// el 14 de enero de 2026".
+export const describeRecurrence = (
+  recurrence: RecurrenceFormData,
+  date: Date,
+): string => {
+  const { rule, end } = describeRecurrenceParts(recurrence, date);
+  return end ? `${rule}, ${end}` : rule;
 };
 
 // The body of POST /events for the recurrence; undefined for a single event.
