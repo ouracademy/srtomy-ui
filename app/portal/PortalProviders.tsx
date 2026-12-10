@@ -7,7 +7,7 @@ import React from "react";
 import { SWRConfig } from "swr";
 import { agentUrl } from "../(api)/assistant";
 import { apiClient } from "../(api)/client";
-import { AxiosRequestConfig } from "axios";
+import type { ApiRequestConfig } from "../(api)/errors";
 import { SnackbarContext } from "../(components)/SnackbarContext";
 import { AssistantButton } from "./assistant/AssistantButton";
 import { RequireAuth } from "./RequireAuth";
@@ -19,7 +19,7 @@ export const PortalProviders = ({
 }) => {
   const alert = React.useContext(SnackbarContext);
 
-  const fetcher = async (key: string | [string, AxiosRequestConfig]) => {
+  const fetcher = async (key: string | [string, ApiRequestConfig]) => {
     const [url, config] = typeof key === "string" ? [key] : key;
 
     const res = await apiClient.get(url, config);
