@@ -24,6 +24,7 @@ import { DetailTab } from "./DetailTab";
 import { EditableEventForm } from "./EditableEventForm";
 import { EventDatePopover } from "./EventDatePopover";
 import { EventHero } from "./EventHero";
+import { EventHoursPopover } from "./EventHoursPopover";
 import { ShareEventButton } from "./ShareEventButton";
 import { deleteMessage } from "./program";
 
@@ -51,8 +52,12 @@ export default function AttendanceEvent(props: {
 
   const [tab, setTab] = React.useState<"detail" | "attendance">("detail");
   const [editing, setEditing] = React.useState(false);
-  // The date of the header, while the card to move the day hangs from it.
-  const [dateAnchor, setDateAnchor] = React.useState<HTMLElement | null>(null);
+  // The date or the hours of the header, while the card to change them hangs
+  // from their chip.
+  const [chipCard, setChipCard] = React.useState<{
+    field: "date" | "hours";
+    chip: HTMLElement;
+  } | null>(null);
   const [openDeleteDialog, setOpenDeleteDialog] = React.useState(false);
   const [openConfirmDeleteDialog, setOpenConfirmDeleteDialog] =
     React.useState(false);
@@ -92,6 +97,9 @@ export default function AttendanceEvent(props: {
     router.push(`/portal/${nodeId}/event`);
   };
 
+  const ChipCard =
+    chipCard?.field === "hours" ? EventHoursPopover : EventDatePopover;
+
   return (
     <Stack spacing={3} sx={{ maxWidth: 1320 }}>
       <EventHero
@@ -100,7 +108,8 @@ export default function AttendanceEvent(props: {
         canEdit={can("events.write")}
         canDelete={can("events.write")}
         onEdit={() => setEditing(true)}
-        onEditDate={setDateAnchor}
+        onEditDate={(chip) => setChipCard({ field: "date", chip })}
+        onEditHours={(chip) => setChipCard({ field: "hours", chip })}
         onDelete={startDelete}
         share={
           can("events.write") ? (
@@ -155,15 +164,15 @@ export default function AttendanceEvent(props: {
           />
         )}
       </Box>
-      {dateAnchor && (
-        <EventDatePopover
+      {chipCard && (
+        <ChipCard
           nodeId={nodeId}
           eventId={id}
           event={event}
-          anchor={dateAnchor}
-          close={() => setDateAnchor(null)}
+          anchor={chipCard.chip}
+          close={() => setChipCard(null)}
           saved={() => {
-            setDateAnchor(null);
+            setChipCard(null);
             void mutateEvent();
           }}
         />
