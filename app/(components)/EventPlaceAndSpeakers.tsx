@@ -33,17 +33,11 @@ const FieldLabel = ({
   </Typography>
 );
 
-// The place of an event, with the address of the sede one click away. It lives
-// inside a form that has an `address` field: the one of the event, or the small
-// one that adds only the place afterwards.
-export const EventPlaceField = ({
-  nodeId,
-  editable = true,
-}: FieldProps & Readonly<{ editable?: boolean }>) => {
-  const { setValue, watch } = useFormContext<{ address?: string }>();
+// The label and the box of the place: free text, with the address of the sede
+// among the options. It lives inside a form that has an `address` field.
+export const PlaceAutocomplete = ({ nodeId }: FieldProps) => {
+  const { setValue } = useFormContext<{ address?: string }>();
   const { data: location } = useGetOrganizationsById(nodeId);
-  const address = watch("address");
-  const savedAddress = location?.address;
 
   return (
     <>
@@ -68,6 +62,25 @@ export const EventPlaceField = ({
         name="address"
         options={[location?.address]}
       />
+    </>
+  );
+};
+
+// The place of an event, with the address of the sede one click away. It lives
+// inside a form that has an `address` field: the one of the event, or the small
+// one that adds only the place afterwards.
+export const EventPlaceField = ({
+  nodeId,
+  editable = true,
+}: FieldProps & Readonly<{ editable?: boolean }>) => {
+  const { setValue, watch } = useFormContext<{ address?: string }>();
+  const { data: location } = useGetOrganizationsById(nodeId);
+  const address = watch("address");
+  const savedAddress = location?.address;
+
+  return (
+    <>
+      <PlaceAutocomplete nodeId={nodeId} />
       {editable && savedAddress && address !== savedAddress && (
         <Chip
           label={`Usar la dirección de la sede: ${savedAddress}`}

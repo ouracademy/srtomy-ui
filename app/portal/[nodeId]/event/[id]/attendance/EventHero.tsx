@@ -29,6 +29,7 @@ type EventHeroProps = Readonly<{
   // The date and the hours open a small card hanging from them, to change them.
   onEditDate: (chip: HTMLElement) => void;
   onEditHours: (chip: HTMLElement) => void;
+  onEditPlace: (chip: HTMLElement) => void;
   onDelete: () => void;
   // The "Compartir" button, which brings its own dialog.
   share?: ReactNode;
@@ -43,8 +44,8 @@ const pillSx = {
 } as const;
 
 // The top of the event: a colored band with its name, when and where it is,
-// and what can be done with it. The date and the hours open a small card to
-// change them; the place opens the form.
+// and what can be done with it. The date, the hours and the place open a small
+// card to change them.
 export const EventHero = ({
   event,
   generalAccess,
@@ -53,6 +54,7 @@ export const EventHero = ({
   onEdit,
   onEditDate,
   onEditHours,
+  onEditPlace,
   onDelete,
   share,
 }: EventHeroProps) => {
@@ -194,7 +196,8 @@ export const EventHero = ({
               hoursLabel(event.start, event.end),
               onEditHours,
             )}
-          {event.address && pill(<PlaceOutlinedIcon />, event.address)}
+          {event.address &&
+            pill(<PlaceOutlinedIcon />, event.address, onEditPlace)}
         </Stack>
       </Stack>
     </Box>
