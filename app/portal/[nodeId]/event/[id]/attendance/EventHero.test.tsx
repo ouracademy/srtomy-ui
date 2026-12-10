@@ -17,6 +17,7 @@ const event: EventResponse = {
 const setup = (props: Partial<React.ComponentProps<typeof EventHero>> = {}) => {
   const onEdit = vi.fn();
   const onEditDate = vi.fn();
+  const onEditHours = vi.fn();
   const onDelete = vi.fn();
   render(
     <EventHero
@@ -26,12 +27,13 @@ const setup = (props: Partial<React.ComponentProps<typeof EventHero>> = {}) => {
       canDelete
       onEdit={onEdit}
       onEditDate={onEditDate}
+      onEditHours={onEditHours}
       onDelete={onDelete}
       share={<button type="button">Compartir</button>}
       {...props}
     />,
   );
-  return { onEdit, onEditDate, onDelete, user: userEvent.setup() };
+  return { onEdit, onEditDate, onEditHours, onDelete, user: userEvent.setup() };
 };
 
 describe("EventHero", () => {
@@ -45,35 +47,32 @@ describe("EventHero", () => {
       screen.getByText("Público: cualquiera con el enlace"),
     ).toBeInTheDocument();
     expect(screen.getByText("vie 13 nov a dom 15 nov")).toBeInTheDocument();
-    // An event of several days does not say its hours.
-    expect(screen.queryByText(/ a \d\d:\d\d$/)).toBeNull();
+    expect(screen.getByText("09:00 a 20:00")).toBeInTheDocument();
     expect(screen.getByText("Sede Central, Lima")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Compartir" }),
     ).toBeInTheDocument();
   });
 
-  it("edits from the button, the hours and the place, and moves the day from the date", async () => {
-    const { onEdit, onEditDate, user } = setup({
-      event: {
-        ...event,
-        start: new Date(2026, 10, 13, 9, 0),
-        end: new Date(2026, 10, 13, 20, 0),
-      },
-    });
+  it("edits from the button and the place, and changes the day and the hours from their own chips", async () => {
+    const { onEdit, onEditDate, onEditHours, user } = setup();
 
     await user.click(screen.getByRole("button", { name: "Editar" }));
-    await user.click(screen.getByText("09:00 a 20:00"));
     await user.click(screen.getByText("Sede Central, Lima"));
-    expect(onEdit).toHaveBeenCalledTimes(3);
-    expect(onEditDate).not.toHaveBeenCalled();
+    expect(onEdit).toHaveBeenCalledTimes(2);
 
-    await user.click(screen.getByText("vie 13 nov"));
-    expect(onEdit).toHaveBeenCalledTimes(3);
+    await user.click(screen.getByText("vie 13 nov a dom 15 nov"));
     expect(onEditDate).toHaveBeenCalledOnce();
     expect(onEditDate.mock.calls[0]?.[0]).toBe(
-      screen.getByText("vie 13 nov").closest(".MuiChip-root"),
+      screen.getByText("vie 13 nov a dom 15 nov").closest(".MuiChip-root"),
     );
+
+    await user.click(screen.getByText("09:00 a 20:00"));
+    expect(onEditHours).toHaveBeenCalledOnce();
+    expect(onEditHours.mock.calls[0]?.[0]).toBe(
+      screen.getByText("09:00 a 20:00").closest(".MuiChip-root"),
+    );
+    expect(onEdit).toHaveBeenCalledTimes(2);
   });
 
   it("deletes from the menu of more actions", async () => {
