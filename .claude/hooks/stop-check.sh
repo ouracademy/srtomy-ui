@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Stop hook: before the agent may finish a turn with uncommitted changes, the
 # whole project must pass types, lint, architecture and the levels of the e2e
-# tests, and the changed code must come with a changed test. On failure it exits 2,
+# tests, the unit tests of what changed must pass, and the changed code must come with a changed
+# test. On failure it exits 2,
 # which keeps the agent working with the report in front of it. CI runs the
 # same three commands, so whatever slips past here is stopped there.
 set -uo pipefail
@@ -51,6 +52,8 @@ run_check "niveles de las pruebas e2e (check:tests)" node scripts/test-levels.mt
 run_check "prueba acompañante" node scripts/test-levels.mts --changed
 # Changing a @story or @journey changes what users get: the person is told, once per change.
 run_check "pruebas @story o @journey cambiadas" node scripts/story-changes.mts --uncommitted
+
+run_check "pruebas de lo cambiado" node node_modules/vitest/vitest.mjs run --changed --passWithNoTests
 
 [ "$failed" -eq 0 ] && exit 0
 
