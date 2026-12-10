@@ -18,6 +18,7 @@ const setup = (props: Partial<React.ComponentProps<typeof EventHero>> = {}) => {
   const onEdit = vi.fn();
   const onEditDate = vi.fn();
   const onEditHours = vi.fn();
+  const onEditPlace = vi.fn();
   const onDelete = vi.fn();
   render(
     <EventHero
@@ -28,12 +29,20 @@ const setup = (props: Partial<React.ComponentProps<typeof EventHero>> = {}) => {
       onEdit={onEdit}
       onEditDate={onEditDate}
       onEditHours={onEditHours}
+      onEditPlace={onEditPlace}
       onDelete={onDelete}
       share={<button type="button">Compartir</button>}
       {...props}
     />,
   );
-  return { onEdit, onEditDate, onEditHours, onDelete, user: userEvent.setup() };
+  return {
+    onEdit,
+    onEditDate,
+    onEditHours,
+    onEditPlace,
+    onDelete,
+    user: userEvent.setup(),
+  };
 };
 
 describe("EventHero", () => {
@@ -54,12 +63,16 @@ describe("EventHero", () => {
     ).toBeInTheDocument();
   });
 
-  it("edits from the button and the place, and changes the day and the hours from their own chips", async () => {
-    const { onEdit, onEditDate, onEditHours, user } = setup();
+  it("edits from the button, and changes the day, the hours and the place from their own chips", async () => {
+    const { onEdit, onEditDate, onEditHours, onEditPlace, user } = setup();
 
     await user.click(screen.getByRole("button", { name: "Editar" }));
+
     await user.click(screen.getByText("Sede Central, Lima"));
-    expect(onEdit).toHaveBeenCalledTimes(2);
+    expect(onEditPlace).toHaveBeenCalledOnce();
+    expect(onEditPlace.mock.calls[0]?.[0]).toBe(
+      screen.getByText("Sede Central, Lima").closest(".MuiChip-root"),
+    );
 
     await user.click(screen.getByText("vie 13 nov a dom 15 nov"));
     expect(onEditDate).toHaveBeenCalledOnce();
@@ -72,7 +85,7 @@ describe("EventHero", () => {
     expect(onEditHours.mock.calls[0]?.[0]).toBe(
       screen.getByText("09:00 a 20:00").closest(".MuiChip-root"),
     );
-    expect(onEdit).toHaveBeenCalledTimes(2);
+    expect(onEdit).toHaveBeenCalledOnce();
   });
 
   it("deletes from the menu of more actions", async () => {
