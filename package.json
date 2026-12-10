@@ -36,7 +36,7 @@
     "@emotion/styled": "^11.14.1",
     "@flags-sdk/posthog": "^1.1.0",
     "@fullcalendar/react": "^7.1.5",
-    "@hookform/resolvers": "^6.0.2",
+    "@hookform/resolvers": "^7.0.13",
     "@mui/icons-material": "^9.6.0",
     "@mui/lab": "9.0.0-beta.10",
     "@mui/material": "^9.6.0",
