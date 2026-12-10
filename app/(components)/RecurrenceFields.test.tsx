@@ -16,7 +16,7 @@ const FRIDAY = new Date(2026, 9, 23, 18, 0);
 
 type FormSnapshot = { getValues: () => EventDetailFormData } | null;
 
-const renderFields = (readOnly = false) => {
+const renderFields = (readOnly = false, compact = false) => {
   const snapshot: { current: FormSnapshot } = { current: null };
 
   const Harness = () => {
@@ -37,7 +37,7 @@ const renderFields = (readOnly = false) => {
 
     return (
       <FormContainer formContext={formContext} onSuccess={() => undefined}>
-        <RecurrenceFields readOnly={readOnly} />
+        <RecurrenceFields readOnly={readOnly} compact={compact} />
       </FormContainer>
     );
   };
@@ -145,6 +145,25 @@ describe("RecurrenceFields", () => {
     expect(
       screen.getByRole("combobox", { name: "Se repite" }),
     ).toHaveTextContent("Cada 2 semanas el viernes, 5 veces");
+  });
+
+  it("shows a custom rule in the small version on two lines: the rule and when it stops, still read as one sentence", async () => {
+    const { user } = renderFields(false, true);
+
+    await choose(user, "Se repite", "Personalizar…");
+    const every = screen.getByLabelText("Repetir cada");
+    await user.clear(every);
+    await user.type(every, "2");
+    await user.click(screen.getByRole("radio", { name: "Después de" }));
+    const times = screen.getByLabelText("Repeticiones");
+    await user.clear(times);
+    await user.type(times, "5");
+    await user.click(screen.getByRole("button", { name: "Listo" }));
+
+    const field = screen.getByRole("combobox", { name: "Se repite" });
+    expect(field).toHaveTextContent("Cada 2 semanas el viernes, 5 veces");
+    expect(screen.getByText("5 veces")).toBeInTheDocument();
+    expect(screen.getByText("Cada 2 semanas el viernes")).toBeInTheDocument();
   });
 
   it("keeps the previous rule when the dialog is cancelled", async () => {

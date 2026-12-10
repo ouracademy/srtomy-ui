@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   describeRecurrence,
+  describeRecurrenceParts,
   fromRecurrenceResponse,
   noRecurrence,
   nthWeekdayLabel,
@@ -64,6 +65,38 @@ describe("describeRecurrence", () => {
         FRIDAY,
       ),
     ).toBe("Todos los días, 1 vez");
+  });
+});
+
+describe("describeRecurrenceParts", () => {
+  it("tells the rule apart from when it stops", () => {
+    const daily = { frequency: "DAILY" as const };
+
+    expect(describeRecurrenceParts(recurrence({}), FRIDAY)).toEqual({
+      rule: "No se repite",
+    });
+    expect(describeRecurrenceParts(recurrence(daily), FRIDAY)).toEqual({
+      rule: "Todos los días",
+    });
+    expect(
+      describeRecurrenceParts(
+        recurrence({
+          ...daily,
+          endType: "UNTIL",
+          until: new Date(2026, 11, 23),
+        }),
+        FRIDAY,
+      ),
+    ).toEqual({
+      rule: "Todos los días",
+      end: "hasta el 23 de diciembre de 2026",
+    });
+    expect(
+      describeRecurrenceParts(
+        recurrence({ ...daily, endType: "COUNT", count: 5 }),
+        FRIDAY,
+      ),
+    ).toEqual({ rule: "Todos los días", end: "5 veces" });
   });
 });
 
