@@ -34,6 +34,27 @@ test.describe("Eventos › Creación", story, () => {
         }
       });
 
+      //Al guardar se abre la pantalla del evento. Si no cargara, su aviso de
+      //error taparía el de «Guardado exitosamente» casi al instante.
+      await page.route(`**/events/${eventId}**`, async (route) => {
+        if (route.request().url().endsWith("/attendance")) {
+          await route.fulfill({ status: 204 });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            id: eventId,
+            title: "Evento nuevo",
+            start: "2030-01-05T15:00:00Z",
+            end: "2030-01-05T17:00:00Z",
+            isACourse: caso.esCurso,
+            speakers: [],
+          }),
+        });
+      });
+
       //2 Navegación
       await page.goto(`/portal/${nodeId}/event`);
 

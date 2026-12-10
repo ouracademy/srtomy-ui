@@ -17,7 +17,6 @@ import {
   Typography,
 } from "@mui/material";
 import { useState, type ReactNode } from "react";
-import { isSameDay } from "date-fns";
 import { accessLabel, dateRangeLabel, hoursLabel } from "./eventSummary";
 
 type EventHeroProps = Readonly<{
@@ -27,8 +26,9 @@ type EventHeroProps = Readonly<{
   canEdit: boolean;
   canDelete: boolean;
   onEdit: () => void;
-  // The date opens a small card hanging from it, to move the day.
+  // The date and the hours open a small card hanging from them, to change them.
   onEditDate: (chip: HTMLElement) => void;
+  onEditHours: (chip: HTMLElement) => void;
   onDelete: () => void;
   // The "Compartir" button, which brings its own dialog.
   share?: ReactNode;
@@ -43,8 +43,8 @@ const pillSx = {
 } as const;
 
 // The top of the event: a colored band with its name, when and where it is,
-// and what can be done with it. The date opens a small card to move the day;
-// the hours and the place open the form to change them.
+// and what can be done with it. The date and the hours open a small card to
+// change them; the place opens the form.
 export const EventHero = ({
   event,
   generalAccess,
@@ -52,6 +52,7 @@ export const EventHero = ({
   canDelete,
   onEdit,
   onEditDate,
+  onEditHours,
   onDelete,
   share,
 }: EventHeroProps) => {
@@ -186,11 +187,13 @@ export const EventHero = ({
             dateRangeLabel(event.start, event.end),
             onEditDate,
           )}
-          {/* The hours say something only for an event of one day. */}
           {event.start &&
             event.end &&
-            isSameDay(event.start, event.end) &&
-            pill(<AccessTimeIcon />, hoursLabel(event.start, event.end))}
+            pill(
+              <AccessTimeIcon />,
+              hoursLabel(event.start, event.end),
+              onEditHours,
+            )}
           {event.address && pill(<PlaceOutlinedIcon />, event.address)}
         </Stack>
       </Stack>
