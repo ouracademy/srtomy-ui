@@ -4,7 +4,7 @@
 # installed by `prepare`) would not exist.
 set -euo pipefail
 
-[ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
+[[ "${CLAUDE_CODE_REMOTE:-}" = "true" ]] || exit 0
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
 command -v pnpm >/dev/null || corepack enable
