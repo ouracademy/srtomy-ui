@@ -1,6 +1,6 @@
 "use client";
 
-import { Popover, Stack, Typography } from "@mui/material";
+import { Box, Popover, Stack, Typography } from "@mui/material";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   FormContainer,
@@ -45,6 +45,9 @@ type EventCardProps = EventCardPlace &
       form: UseFormReturn<EventDetailFormData>,
       change: EventChange,
     ) => boolean;
+    // What goes at the left of the save button (an action that only changes
+    // the fields, such as clearing one).
+    footer?: (form: UseFormReturn<EventDetailFormData>) => ReactNode;
     // The fields, which read the form to follow each other.
     children: (form: UseFormReturn<EventDetailFormData>) => ReactNode;
   }>;
@@ -63,6 +66,7 @@ export const EventCard = ({
   seriesNote,
   isForThisCard,
   canSave,
+  footer,
   children,
 }: EventCardProps) => {
   const initial = useMemo(() => eventFormValues(event), [event]);
@@ -114,7 +118,24 @@ export const EventCard = ({
                 {seriesNote}
               </Typography>
             )}
-            <SaveButton name="Guardar" loading={form.formState.isSubmitting} />
+            {footer ? (
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: "center", justifyContent: "flex-end" }}
+              >
+                <Box sx={{ mr: "auto" }}>{footer(form)}</Box>
+                <SaveButton
+                  name="Guardar"
+                  loading={form.formState.isSubmitting}
+                />
+              </Stack>
+            ) : (
+              <SaveButton
+                name="Guardar"
+                loading={form.formState.isSubmitting}
+              />
+            )}
           </Stack>
         </FormContainer>
       </Popover>
