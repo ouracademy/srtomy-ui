@@ -1,49 +1,5 @@
 [
   {
-    "type": "dependency",
-    "from": "app/(components)/apiErrorMessage.ts",
-    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
-    "unresolvedTo": "axios",
-    "dependencyTypes": ["npm", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "axios-only-in-api-layer"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "app/(components)/ResourceError.tsx",
-    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
-    "unresolvedTo": "axios",
-    "dependencyTypes": ["npm", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "axios-only-in-api-layer"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "app/portal/[nodeId]/person/DeletePersonDialog.tsx",
-    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
-    "unresolvedTo": "axios",
-    "dependencyTypes": ["npm", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "axios-only-in-api-layer"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "app/portal/PortalProviders.tsx",
-    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
-    "unresolvedTo": "axios",
-    "dependencyTypes": ["npm", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "axios-only-in-api-layer"
-    }
-  },
-  {
     "type": "cycle",
     "from": "app/(components)/EndDateField.tsx",
     "to": "app/(components)/EventForm.tsx",
