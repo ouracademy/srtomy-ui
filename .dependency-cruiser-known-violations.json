@@ -2,7 +2,7 @@
   {
     "type": "dependency",
     "from": "app/(components)/apiErrorMessage.ts",
-    "to": "node_modules/.pnpm/axios@1.21.0/node_modules/axios/index.d.cts",
+    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
     "unresolvedTo": "axios",
     "dependencyTypes": ["npm", "import"],
     "rule": {
@@ -13,7 +13,7 @@
   {
     "type": "dependency",
     "from": "app/(components)/ResourceError.tsx",
-    "to": "node_modules/.pnpm/axios@1.21.0/node_modules/axios/index.d.cts",
+    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
     "unresolvedTo": "axios",
     "dependencyTypes": ["npm", "import"],
     "rule": {
@@ -24,7 +24,7 @@
   {
     "type": "dependency",
     "from": "app/portal/[nodeId]/person/DeletePersonDialog.tsx",
-    "to": "node_modules/.pnpm/axios@1.21.0/node_modules/axios/index.d.cts",
+    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
     "unresolvedTo": "axios",
     "dependencyTypes": ["npm", "import"],
     "rule": {
@@ -35,7 +35,7 @@
   {
     "type": "dependency",
     "from": "app/portal/PortalProviders.tsx",
-    "to": "node_modules/.pnpm/axios@1.21.0/node_modules/axios/index.d.cts",
+    "to": "node_modules/.pnpm/axios@1.22.0/node_modules/axios/index.d.cts",
     "unresolvedTo": "axios",
     "dependencyTypes": ["npm", "import"],
     "rule": {
