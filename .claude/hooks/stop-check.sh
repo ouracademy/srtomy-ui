@@ -22,10 +22,10 @@ process.stdin.on("end", () => {
   }
 });
 ')"
-[ "$stop_hook_active" = "true" ] && exit 0
+[[ "$stop_hook_active" = "true" ]] && exit 0
 
 # Nothing changed: nothing to check.
-[ -z "$(git status --porcelain 2>/dev/null)" ] && exit 0
+[[ -z "$(git status --porcelain 2>/dev/null)" ]] && exit 0
 
 report=""
 failed=0
@@ -55,7 +55,7 @@ run_check "pruebas @story o @journey cambiadas" node scripts/story-changes.mts -
 
 run_check "pruebas de lo cambiado" node node_modules/vitest/vitest.mjs run --changed --passWithNoTests
 
-[ "$failed" -eq 0 ] && exit 0
+[[ "$failed" -eq 0 ]] && exit 0
 
 {
   echo "No termines todavía: la comprobación de cierre encontró errores."
