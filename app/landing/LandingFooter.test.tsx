@@ -29,9 +29,11 @@ describe("LandingFooter", () => {
   });
 
   it("has a black background and renders without the landing theme around it", () => {
+    // next/font defines this variable on <html> in production; jsdom resolves var() now.
+    document.documentElement.style.setProperty("--font-roboto", "RobotoStub");
     render(<LandingFooter />);
     const footer = screen.getByRole("contentinfo");
     expect(getComputedStyle(footer).backgroundColor).toBe("rgb(0, 0, 0)");
-    expect(getComputedStyle(footer).fontFamily).toContain("--font-roboto");
+    expect(getComputedStyle(footer).fontFamily).toContain("RobotoStub");
   });
 });

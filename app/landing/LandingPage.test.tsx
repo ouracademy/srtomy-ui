@@ -79,9 +79,11 @@ describe("LandingPage", () => {
   });
 
   it("sets the Roboto font at the root so plain text does not fall back to serif", () => {
+    // next/font defines this variable on <html> in production; jsdom resolves var() now.
+    document.documentElement.style.setProperty("--font-roboto", "RobotoStub");
     render(<LandingPage />);
     const root = screen.getByRole("main").parentElement!;
-    expect(getComputedStyle(root).fontFamily).toContain("--font-roboto");
+    expect(getComputedStyle(root).fontFamily).toContain("RobotoStub");
   });
 
   it("hides the product illustration from assistive technology", () => {
