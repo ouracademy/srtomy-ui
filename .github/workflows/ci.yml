@@ -243,3 +243,107 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
+
+  # One or two pictures of what the PR adds, from its own new or changed @story and @journey
+  # tests, posted as a comment (which tests: the header of scripts/evidence.mts). The pictures go
+  # to the branch `evidence`, which never merges and which Vercel does not deploy (its vercel.json).
+  capturas:
+    name: capturas de lo principal
+    needs: e2e
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    environment: dev
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: pruebas cambiadas
+        id: files
+        run: echo "files=$(node scripts/evidence.mts files --base "$BASE")" >> "$GITHUB_OUTPUT"
+      - if: steps.files.outputs.files != ''
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.files.outputs.files != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - if: steps.files.outputs.files != ''
+        run: pnpm install --frozen-lockfile
+      - name: versión de Playwright
+        if: steps.files.outputs.files != ''
+        id: playwright-version
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: caché de los navegadores
+        if: steps.files.outputs.files != ''
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+      - name: instalar Chromium
+        if: steps.files.outputs.files != '' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: dependencias del sistema de Chromium
+        if: steps.files.outputs.files != '' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - name: capturar
+        if: steps.files.outputs.files != ''
+        env:
+          FILES: ${{ steps.files.outputs.files }}
+          CAPTURAS: "1"
+        run: |
+          # shellcheck disable=SC2086 # FILES and TESTS are lists of paths without spaces
+          pnpm exec playwright test --list --reporter=json --project=chromium $FILES > lista.json
+          TESTS=$(node scripts/evidence.mts pick lista.json)
+          # shellcheck disable=SC2086
+          PLAYWRIGHT_JSON_OUTPUT_NAME=capturas.json pnpm exec playwright test --reporter=json --project=chromium $TESTS
+      - name: publicar las capturas
+        if: steps.files.outputs.files != ''
+        run: |
+          dir="$RUNNER_TEMP/evidence"
+          if git ls-remote --exit-code --heads origin evidence > /dev/null; then
+            git fetch --depth=1 origin evidence
+            git worktree add --detach "$dir" FETCH_HEAD
+          else
+            git worktree add --detach "$dir"
+            git -C "$dir" checkout --orphan evidence
+            git -C "$dir" rm -rfq .
+            echo '{ "git": { "deploymentEnabled": false } }' > "$dir/vercel.json"
+          fi
+          sub="pr-$PR/${SHA:0:7}"
+          node scripts/evidence.mts comment capturas.json "$dir/$sub" \
+            "https://raw.githubusercontent.com/$REPO/evidence/$sub" > comentario.md
+          if [ ! -s comentario.md ]; then
+            echo "::warning::Las pruebas no dejaron capturas."
+            exit 0
+          fi
+          git -C "$dir" add -A
+          git -C "$dir" -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "chore: capturas del pr $PR"
+          # Two PRs may push at once: their folders differ, so a rebase never conflicts.
+          for _ in 1 2 3; do
+            git -C "$dir" push -q origin HEAD:evidence && break
+            git -C "$dir" fetch -q origin evidence
+            git -C "$dir" rebase -q FETCH_HEAD
+          done
+          id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- capturas -->"))) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comentario.md > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@comentario.md > /dev/null
+          fi

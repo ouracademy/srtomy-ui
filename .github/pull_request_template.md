@@ -10,7 +10,11 @@
 - [ ] `pnpm test:smoke` y `pnpm test:e2e` pasan, si toca flujos de usuario
 - [ ] Probado a mano en el navegador, si toca la interfaz
 
-<!-- Para cambios visuales, agrega capturas de antes y después. -->
+## Evidencia
+
+<!-- Si cambia lo que ve el usuario, el job «capturas» del CI comenta una o dos capturas de las pruebas
+     @story o @journey de este PR; marca con `@captura` la prueba que muestra lo principal
+     (scripts/evidence.mts). Si no, escribe `Sin evidencia visual: <motivo>`. -->
 
 ## Revisión
 
