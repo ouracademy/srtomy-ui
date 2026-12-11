@@ -4,16 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DetailTab } from "./DetailTab";
 
 vi.mock("./CompleteEventCard", () => ({
-  CompleteEventCard: ({
-    canSetUpRegistration,
-  }: {
-    canSetUpRegistration: boolean;
-  }) => (
-    <div
-      data-testid="complete"
-      data-registration={String(canSetUpRegistration)}
-    />
-  ),
+  CompleteEventCard: () => <div data-testid="complete" />,
 }));
 vi.mock("./ProgramSection", () => ({
   ProgramSection: () => <div data-testid="program" />,
@@ -118,33 +109,9 @@ describe("DetailTab", () => {
   });
 
   it("offers to complete the event to whoever can change it", () => {
-    setup(base, ["events.write", "registrations.configure"]);
-
-    expect(screen.getByTestId("complete")).toHaveAttribute(
-      "data-registration",
-      "true",
-    );
-  });
-
-  it("does not offer to set up the registration without its permission", () => {
     setup(base, ["events.write"]);
 
-    expect(screen.getByTestId("complete")).toHaveAttribute(
-      "data-registration",
-      "false",
-    );
-  });
-
-  it("does not offer to set up the registration of a sub-event that has none of its own", () => {
-    setup({ ...base, parentEventId: "mega", registrationMode: "INHERIT" }, [
-      "events.write",
-      "registrations.configure",
-    ]);
-
-    expect(screen.getByTestId("complete")).toHaveAttribute(
-      "data-registration",
-      "false",
-    );
+    expect(screen.getByTestId("complete")).toBeInTheDocument();
   });
 
   it("does not offer to complete the event to whoever cannot change it", () => {

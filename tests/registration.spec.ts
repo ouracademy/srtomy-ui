@@ -139,48 +139,6 @@ test.describe("Eventos › Inscripción", story, () => {
     expect(registration).toBeUndefined();
   });
 
-  test("desde la lista de pendientes se configura la inscripción del curso", async ({
-    page,
-  }) => {
-    let saved: unknown;
-    let setup: unknown = { enabled: false, tickets: [] };
-    await mockEvent(page);
-    await page.route(`**/v1/events/${eventId}/registrations`, (route) =>
-      route.fulfill(json([])),
-    );
-    await page.route(`**/v1/events/${eventId}/registration`, async (route) => {
-      if (route.request().method() === "PUT") {
-        saved = route.request().postDataJSON();
-        setup = { ...setupWithTickets, tickets: [] };
-      }
-      await route.fulfill(json(setup));
-    });
-
-    await page.goto(`/portal/${NODE_ID}/event/${eventId}/attendance`);
-    const pendientes = page.getByRole("region", { name: "Completa tu evento" });
-    await expect(pendientes).toContainText("Inscripción · Apagada");
-    await pendientes
-      .getByRole("button", { name: "Configurar inscripción" })
-      .click();
-    const dialog = page.getByRole("dialog", {
-      name: "Inscripción de «Curso de discipulado»",
-    });
-    await dialog.getByRole("switch", { name: "Pedir inscripción" }).click();
-    await dialog.getByLabel("Cupos").fill("25");
-    await dialog.getByRole("button", { name: "Guardar" }).click();
-
-    await expect(page.getByText("Inscripción guardada")).toBeVisible();
-    expect(saved).toMatchObject({
-      requiresAccount: false,
-      tickets: [{ name: "General", priceCents: 0, quantity: 25 }],
-    });
-    // Only what is still offered is sent.
-    expect(saved).not.toHaveProperty("capacity");
-    expect(saved).not.toHaveProperty("waitlistEnabled");
-    expect(saved).not.toHaveProperty("open");
-    await expect(pendientes).toContainText("Inscripción · Activa");
-  });
-
   test("los organizadores configuran la inscripción de un evento que ya existe", async ({
     page,
   }) => {
@@ -230,6 +188,10 @@ test.describe("Eventos › Inscripción", story, () => {
         { name: "VIP", priceCents: 2500, quantity: 10 },
       ],
     });
+    // Only what is still offered is sent.
+    expect(saved).not.toHaveProperty("capacity");
+    expect(saved).not.toHaveProperty("waitlistEnabled");
+    expect(saved).not.toHaveProperty("open");
   });
 
   test("se ve quién se inscribió y se marca el ingreso", async ({ page }) => {

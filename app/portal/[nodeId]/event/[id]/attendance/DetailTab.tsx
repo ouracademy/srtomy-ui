@@ -67,9 +67,6 @@ export const DetailTab = ({
               eventId={eventId}
               event={event}
               canEdit
-              canSetUpRegistration={
-                can("registrations.configure") && hasOwnRegistration
-              }
               onChanged={onChanged}
             />
           )}
