@@ -25,6 +25,9 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: "on-first-retry",
+    /* The `capturas` job of CI (scripts/evidence.mts) keeps the screen as each test ends. Only
+       the visible part: a full-page picture draws the fixed menu and bar in the middle. */
+    screenshot: process.env.CAPTURAS ? "on" : "off",
     /* Fail a click or fill that is blocked (e.g. by an overlay) in 10s. */
     actionTimeout: 10 * 1000,
   },

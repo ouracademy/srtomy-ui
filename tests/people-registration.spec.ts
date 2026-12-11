@@ -9,7 +9,7 @@ const story = {
 test.describe("Personas › Registro", story, () => {
   const mLocId = "11111111-1111-1111-1111-111111111111";
 
-  test("registra a una persona con sus datos personales y sus cargos", async ({
+  test("registra a una persona con sus datos personales y sus cargos @captura", async ({
     page,
   }) => {
     //Importación dinámica de faker
