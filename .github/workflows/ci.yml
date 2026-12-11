@@ -272,7 +272,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: pruebas cambiadas
         id: files
-        run: echo "files=$(node scripts/evidence.mts files --base "$BASE")" >> "$GITHUB_OUTPUT"
+        run: |
+          git diff --name-only --diff-filter=AMR "$BASE...HEAD" -- tests > cambiados.txt
+          echo "files=$(xargs -r node scripts/evidence.mts files < cambiados.txt)" >> "$GITHUB_OUTPUT"
       - if: steps.files.outputs.files != ''
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - if: steps.files.outputs.files != ''
