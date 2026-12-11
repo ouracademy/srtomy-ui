@@ -160,13 +160,13 @@ test.describe("Eventos › Creación", story, () => {
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
 
     const lista = page.getByRole("region", { name: "Completa tu evento" });
-    await expect(lista).toContainText("0 de 3");
+    await expect(lista).toContainText("0 de 2");
     await lista.getByRole("button", { name: "Agregar lugar" }).click();
     const dialog = page.getByRole("dialog", { name: "Agregar lugar" });
     await dialog.getByPlaceholder(/Agregar lugar/i).fill("Sede central");
     await dialog.getByRole("button", { name: "Guardar" }).click();
 
-    await expect(lista).toContainText("1 de 3");
+    await expect(lista).toContainText("1 de 2");
     await expect(lista).toContainText("Lugar · Sede central");
     expect(enviado).toMatchObject({
       name: "Culto dominical",
