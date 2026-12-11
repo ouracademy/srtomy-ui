@@ -92,14 +92,22 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/story-changes.mts --base "$BASE" > story-changes.md
           if [ -s story-changes.md ]; then
             cat story-changes.md >> "$GITHUB_STEP_SUMMARY"
+            # Its own comment, found by the heading of prComment in scripts/story-changes.mts: the
+            # bot also writes the captures comment, so `gh pr comment --edit-last` could edit that.
+            id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+              --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("### ⚠️ Este PR cambia pruebas"))) | .id' | tail -n 1) || id=""
             # A PR from a fork gets a read-only token: the summary above still shows the warning.
-            gh pr comment "$PR" --body-file story-changes.md --edit-last --create-if-none \
-              || echo "::warning::No se pudo comentar en el PR; el aviso está en el resumen del job."
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@story-changes.md > /dev/null
+            else
+              gh api "repos/$REPO/issues/$PR/comments" -F body=@story-changes.md > /dev/null
+            fi || echo "::warning::No se pudo comentar en el PR; el aviso está en el resumen del job."
           fi
 
   verify:
