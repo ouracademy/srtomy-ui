@@ -103,8 +103,7 @@ function uncommitted(): ChangedFile[] {
     .map((path) => read(path, "HEAD"));
 }
 
-/** The e2e files changed since `base`; a deleted one is read as it was. */
-export function sinceBase(base: string): ChangedFile[] {
+function sinceBase(base: string): ChangedFile[] {
   return git("diff", "--name-only", `${base}...HEAD`)
     .split("\n")
     .filter((path) => E2E.test(path))

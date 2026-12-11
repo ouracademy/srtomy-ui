@@ -7,7 +7,8 @@
  * `@captura` the test that ends on the screen that shows the main thing. The picture is the page
  * when the test ends, with the fixtures' fictional data. Runs with Node's own TypeScript support:
  *
- *   node scripts/evidence.mts files --base <sha>        the changed files, separated by spaces
+ *   node scripts/evidence.mts files <path>...           the @story and @journey files among the given
+ *                                                       ones (CI gives those the PR adds or changes)
  *   node scripts/evidence.mts pick <list.json>          the tests to capture, as tests/<file>:<line>,
  *                                                       from `playwright test --list --reporter=json`
  *   node scripts/evidence.mts comment <results.json> <dir> <url>
@@ -15,10 +16,10 @@
  *                                                       to <dir> and prints the PR comment, with
  *                                                       the pictures served from <url>
  */
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
-import { sinceBase, storyChanges } from "./story-changes.mts";
+import { storyChanges } from "./story-changes.mts";
 
 export const MAX_CAPTURES = 2;
 export const TAG = "captura";
@@ -53,7 +54,11 @@ const specsOf = (suites: Suite[]): Spec[] =>
   ]);
 
 /** The title of a test without the tags Playwright also reads from it. */
-const scenario = (title: string) => title.replace(/\s*@\w+/g, "").trim();
+const scenario = (title: string) =>
+  title
+    .split(/\s+/)
+    .filter((word) => word !== "" && !word.startsWith("@"))
+    .join(" ");
 
 /** The tests to capture, as `tests/<file>:<line>`: the tagged ones, or the first of each file. */
 export function pick(suites: Suite[], max = MAX_CAPTURES): string[] {
@@ -82,9 +87,7 @@ export function shots(suites: Suite[]): Shot[] {
       (attachment) =>
         attachment.name === "screenshot" && attachment.path !== undefined,
     );
-    return shot?.path
-      ? [{ title: scenario(spec.title), path: shot.path }]
-      : [];
+    return shot?.path ? [{ title: scenario(spec.title), path: shot.path }] : [];
   });
 }
 
@@ -118,10 +121,15 @@ function readSuites(path: string): Suite[] {
 function main(args: string[]): number {
   const [command, ...rest] = args;
   if (command === "files") {
-    const base = rest[rest.indexOf("--base") + 1] ?? "origin/main";
-    const files = storyChanges(sinceBase(base))
-      .filter((change) => !change.deleted)
-      .map((change) => change.path);
+    const files = storyChanges(
+      rest
+        .filter((path) => existsSync(path))
+        .map((path) => ({
+          path,
+          content: readFileSync(path, "utf8"),
+          deleted: false,
+        })),
+    ).map((change) => change.path);
     process.stdout.write(files.join(" "));
     return 0;
   }
@@ -143,7 +151,7 @@ function main(args: string[]): number {
     return 0;
   }
   process.stderr.write(
-    "Uso: evidence.mts files --base <sha> | pick <list.json> | comment <results.json> <dir> <url>\n",
+    "Uso: evidence.mts files <path>... | pick <list.json> | comment <results.json> <dir> <url>\n",
   );
   return 2;
 }
