@@ -137,6 +137,10 @@ The assistant panel (`app/portal/assistant/`, a floating button mounted in `Port
 - Actions that change data: the agent asks for approval and the UI shows `ApprovalCard` (only `approval.requestReason`, which the server builds with the whole action, a line per datum; deletions in red). `useAssistant` uses `sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses`; typing a message while an action is pending answers it «no» first. When a tool that writes finishes, a global `mutate` revalidates SWR and `notifyDataChanged` (`app/(hooks)/dataChanged.ts`) reloads what does not use SWR, such as the events calendar.
 - Answers are plain text (no markdown library). The tests fake the UI message stream; none calls the network.
 
+## Tracking scripts and consent
+
+Google Tag Manager, the only script that tracks visitors, loads only after the visitor accepts (`AGENTS.md`, «Privacy»). `app/(components)/CookieConsent.tsx`, mounted in the root layout, shows the banner until there is a choice and mounts the tag only for «accepted»; `app/(components)/cookieConsent.ts` keeps the choice and its date in `localStorage`, on that device only, and the «Cookies» button of `LandingFooter` shows the banner again. The e2e fixtures store a choice before each page loads, so the banner covers nothing in other tests.
+
 ## Authentication
 
 1. `app/Providers.tsx` mounts `Auth0Provider` and `AuthTokenBridge`, which hands `client.ts` the function that gets the token.
