@@ -41,7 +41,6 @@ Lo que el código hoy **no** hace y lo que haría falta si el proyecto crece; sa
 
 - **Guardar la edición de un grupo no hace nada**: el formulario existe, pero su _handler_ está vacío (con un comentario). La API aún no está conectada para esa acción.
 - **El pago con Culqi** (`ProfileForm`) abre el checkout pero no envía el token a la API.
-- **Google Tag Manager se carga sin pedir consentimiento** (`app/layout.tsx`), aunque `AGENTS.md` lo prohíbe («Privacy»).
 - **Solo hay una Content-Security-Policy mínima** (`frame-ancestors 'none'`) y `X-Frame-Options`; falta una CSP completa de scripts y estilos.
 - **No hay reporte de errores en producción** (Sentry u otro); los límites de error solo hacen `console.error`.
 - **Colocar más cerca**: varios componentes de `(components)/` los usa una sola pantalla (`EventForm` y `RecurrenceFields`, solo eventos). Moverlos junto a esa pantalla refuerza la regla de cercanía.

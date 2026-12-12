@@ -5,6 +5,7 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { ThemeProvider } from "@mui/material/styles";
 import NextLink from "next/link";
+import { reopenConsent } from "@/app/(components)/cookieConsent";
 import { brandName, contact, legalLinks } from "./content";
 import { Wrap } from "./Section";
 import { landingColors, landingTheme } from "./theme";
@@ -65,6 +66,15 @@ export function LandingFooter() {
                   {text}
                 </Link>
               ))}
+              {/* A button, not a link: it shows the cookie banner again and goes nowhere. */}
+              <Link
+                component="button"
+                type="button"
+                onClick={reopenConsent}
+                sx={{ ...linkSx, font: "inherit" }}
+              >
+                Cookies
+              </Link>
             </Box>
             <Box component="section" aria-labelledby="footer-contact-title">
               <Typography
