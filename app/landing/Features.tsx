@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { features, type Feature } from "./content";
-import { Section, SectionTitle } from "./Section";
+import { Section, SectionTitle } from "@/app/(components)/Section";
 import { landingColors } from "./theme";
 
 const toneStyles = {
