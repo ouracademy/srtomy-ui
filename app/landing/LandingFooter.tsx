@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import { ThemeProvider } from "@mui/material/styles";
 import NextLink from "next/link";
 import { brandName, contact, legalLinks } from "./content";
-import { Wrap } from "./Section";
+import { Wrap } from "@/app/(components)/Section";
 import { landingColors, landingTheme } from "./theme";
 
 const linkSx = {

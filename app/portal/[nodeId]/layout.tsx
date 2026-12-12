@@ -14,7 +14,7 @@ import MenuDrawer from "../MenuDrawer";
 import { PortalMenu } from "../PortalMenu";
 import { useGetOrganizationsById } from "@/app/(api)/generated";
 import { usePermissions, type Permission } from "@/app/(hooks)/usePermissions";
-import { nodeTypeLabels } from "../organizationTree";
+import { nodeTypeLabels } from "@/app/(components)/organizationTree";
 import { childrenLabels } from "@/app/(components)/childrenLabels";
 
 // `needs` hides an item unless the user holds one of those permissions on this
