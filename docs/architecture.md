@@ -154,7 +154,7 @@ Access works like GCP's IAM, but **comes from positions**: each position of the 
 One screen, **Cargos y accesos** (`positions/`), with tabs:
 
 - **Cargos**: the table of positions, with how many permissions each grants and how many people hold it. Each row opens to its permissions by module (`PermissionPicker`, in `app/(components)/`, the same one as when creating a church) and the people who hold it, with their email or «sin cuenta». It warns before changing the permissions of, or deleting, a position that gives access to people with an account. A new position can start from a suggested name (it brings its usual permissions, as a copy) or copy the permissions of another.
-- **Personas con acceso** (`access/AccessManager.tsx`, `AccessList`): read-only, with a filter, and the origin of each access (position and node, group leadership or Owner). It needs `iam.read`.
+- **Personas con acceso** (`AccessManager.tsx`, `AccessList`): read-only, with a filter, and the origin of each access (position and node, group leadership or Owner). It needs `iam.read`.
 - **Propietarios** (`OwnersPanel`): only in the church; added and removed by email.
 
 The person form shows, when a position is chosen, how many permissions it grants.

@@ -27,7 +27,7 @@ import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { churchOf, withIds } from "../../organizationTree";
-import { AccessList, OwnersPanel } from "../access/AccessManager";
+import { AccessList, OwnersPanel } from "./AccessManager";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { PositionsManager } from "./PositionsManager";
 

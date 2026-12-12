@@ -1,39 +1,6 @@
 [
   {
     "type": "dependency",
-    "from": "app/portal/[nodeId]/groups/page.tsx",
-    "to": "app/portal/[nodeId]/location/groups/Groups.tsx",
-    "unresolvedTo": "../location/groups/Groups",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "portal-sections-do-not-import-each-other"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "app/portal/[nodeId]/location/groups/Groups.tsx",
-    "to": "app/portal/[nodeId]/person/searchQuery.ts",
-    "unresolvedTo": "../../person/searchQuery",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "portal-sections-do-not-import-each-other"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "app/portal/[nodeId]/positions/page.tsx",
-    "to": "app/portal/[nodeId]/access/AccessManager.tsx",
-    "unresolvedTo": "../access/AccessManager",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "portal-sections-do-not-import-each-other"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "app/g/[slug]/PublicPage.tsx",
     "to": "app/portal/organizationTree.ts",
     "unresolvedTo": "@/app/portal/organizationTree",
