@@ -26,6 +26,7 @@ app/
     person.ts                  The zod schema of a person (birth date as Date)
   (components)/                Shared by 2+ screens: Loading, ErrorMessage,
                                NotFoundMessage, ResourceError, SaveButton, ...
+    organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
   (hooks)/                     Shared UI hooks: useDebounce, usePagination, ...
   landing/                     Public landing (/): sections, content (`content.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
   e/[slug]/                    The page of an event's or course's link (see it and sign up)
@@ -37,7 +38,6 @@ app/
     flags/                     Feature flags: `registry.ts` (the one list), `flagValues.ts` (server evaluation), `FlagsProvider` / `useFlag` / `FlagGate` (client)
     MenuDrawer.tsx             The frame: top bar, side menu and content
     OrganizationPicker.tsx     Switch church, location or group (MenuDrawer uses it)
-    organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
     CreateChurchForm.tsx       Create a church with its first location, its positions with their level and the user's own position (page /portal)
     UserMenu.tsx               Profile and sign out (MenuDrawer uses it)
     [nodeId]/                  A node: church, location, group or ministry (nestable)
@@ -154,7 +154,7 @@ Access works like GCP's IAM, but **comes from positions**: each position of the 
 One screen, **Cargos y accesos** (`positions/`), with tabs:
 
 - **Cargos**: the table of positions, with how many permissions each grants and how many people hold it. Each row opens to its permissions by module (`PermissionPicker`, in `app/(components)/`, the same one as when creating a church) and the people who hold it, with their email or «sin cuenta». It warns before changing the permissions of, or deleting, a position that gives access to people with an account. A new position can start from a suggested name (it brings its usual permissions, as a copy) or copy the permissions of another.
-- **Personas con acceso** (`access/AccessManager.tsx`, `AccessList`): read-only, with a filter, and the origin of each access (position and node, group leadership or Owner). It needs `iam.read`.
+- **Personas con acceso** (`AccessManager.tsx`, `AccessList`): read-only, with a filter, and the origin of each access (position and node, group leadership or Owner). It needs `iam.read`.
 - **Propietarios** (`OwnersPanel`): only in the church; added and removed by email.
 
 The person form shows, when a position is chosen, how many permissions it grants.
@@ -194,7 +194,7 @@ There is only one person per church; what changes is where they are and how they
 
 ## Import rules
 
-`pnpm check:arch` checks the `import`s with [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) against the rules of this doc. They are in `.dependency-cruiser.cjs`, each with its reason. The violations that existed when the rules were added are in `.dependency-cruiser-known-violations.json` and do not fail; new ones do (item 35 of [tech-debt-and-future-work.md](tech-debt-and-future-work.md)). If you change a rule of this doc, change `.dependency-cruiser.cjs` in the same PR.
+`pnpm check:arch` checks the `import`s with [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) against the rules of this doc. They are in `.dependency-cruiser.cjs`, each with its reason. `.dependency-cruiser-known-violations.json`, the list of violations that do not fail, is empty: every violation fails. If you change a rule of this doc, change `.dependency-cruiser.cjs` in the same PR.
 
 ## Forms
 

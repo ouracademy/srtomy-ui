@@ -4,7 +4,7 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { afterEach, describe, expect, it } from "vitest";
 import { FormContainer, useForm } from "react-hook-form-mui";
 import { EndDateField } from "./EndDateField";
-import type { EventDetailFormData } from "./EventForm";
+import type { EventDetailFormData } from "./eventFormSchema";
 import { noRecurrence } from "./recurrence";
 
 afterEach(cleanup);
