@@ -110,6 +110,15 @@ describe("CookieConsent", () => {
     expect(readConsent()).toBe("rejected");
   });
 
+  it("explains the choice in plain words, without naming the tool", () => {
+    render(<CookieConsent />);
+
+    expect(banner()).toHaveTextContent(
+      "Usamos cookies de medición para saber cómo se usa el sitio y mejorarlo, solo si lo aceptas.",
+    );
+    expect(banner()).not.toHaveTextContent("Google Tag Manager");
+  });
+
   it("links to the privacy policy", () => {
     render(<CookieConsent />);
 
