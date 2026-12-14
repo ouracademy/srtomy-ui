@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { CompleteEventCard } from "./CompleteEventCard";
 
@@ -18,7 +18,6 @@ vi.mock("./QuickEventDialog", () => ({
   ),
 }));
 
-beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 const bare: EventResponse = {
@@ -88,7 +87,7 @@ describe("CompleteEventCard", () => {
     expect(card()).toHaveTextContent("Lugar · Sin lugar");
   });
 
-  it("goes away when nothing is left", () => {
+  it("stays when nothing is left, showing both as done", () => {
     show({
       event: {
         ...bare,
@@ -97,8 +96,16 @@ describe("CompleteEventCard", () => {
       },
     });
 
+    expect(card()).toHaveTextContent("2 de 2");
+    expect(within(card()).getAllByTitle("Listo")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Agregar lugar" })).toBeNull();
+  });
+
+  it("cannot be closed", () => {
+    show();
+
     expect(
-      screen.queryByRole("region", { name: "Completa tu evento" }),
+      screen.queryByRole("button", { name: "Cerrar la lista" }),
     ).toBeNull();
   });
 
@@ -126,41 +133,5 @@ describe("CompleteEventCard", () => {
     expect(
       screen.getByRole("dialog", { name: "Agregar speakers" }),
     ).toBeInTheDocument();
-  });
-
-  it("can be closed, and stays closed for that event in this browser", async () => {
-    const { user, view } = show();
-
-    await user.click(screen.getByRole("button", { name: "Cerrar la lista" }));
-    expect(
-      screen.queryByRole("region", { name: "Completa tu evento" }),
-    ).toBeNull();
-    view.unmount();
-
-    show();
-    expect(
-      screen.queryByRole("region", { name: "Completa tu evento" }),
-    ).toBeNull();
-  });
-
-  it("works without storage: it closes, and shows again the next time", async () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("blocked");
-    });
-    const { user, view } = show();
-    expect(card()).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Cerrar la lista" }));
-    expect(
-      screen.queryByRole("region", { name: "Completa tu evento" }),
-    ).toBeNull();
-    view.unmount();
-
-    show();
-    expect(card()).toBeInTheDocument();
-    vi.restoreAllMocks();
   });
 });
