@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneToSend } from "@/app/(components)/phoneToSend";
 import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import ExpandMore from "@mui/icons-material/ExpandMore";
@@ -90,7 +91,7 @@ export const toPersonPayload = (
 ): CreatePersonRequest => ({
   firstName: data.firstName,
   lastName: data.lastName,
-  phoneNumber: data.phoneNumber,
+  phoneNumber: phoneToSend(data.phoneNumber),
   email: data.email.trim() || undefined,
   age: data.age,
   birthdate: data.birthdate

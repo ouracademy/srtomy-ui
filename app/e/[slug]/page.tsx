@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneToSend } from "@/app/(components)/phoneToSend";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Alert, Button, Container, Stack } from "@mui/material";
 import React from "react";
@@ -72,7 +73,7 @@ export default function SharedEventRoute(props: {
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         email: values.email.trim(),
-        phoneNumber: values.phoneNumber.trim() || undefined,
+        phoneNumber: phoneToSend(values.phoneNumber) || undefined,
       });
     } catch (failure) {
       return apiErrorMessage(

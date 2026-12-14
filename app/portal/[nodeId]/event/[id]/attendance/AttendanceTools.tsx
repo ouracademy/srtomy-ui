@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneToSend } from "@/app/(components)/phoneToSend";
 import { Stack } from "@mui/material";
 import React from "react";
 import { useSWRConfig } from "swr";
@@ -52,7 +53,7 @@ export const AttendanceTools = ({
       await postEventsByIdAttendanceVisitors(eventId, {
         firstName: visitor.firstName.trim(),
         lastName: visitor.lastName.trim() || undefined,
-        phoneNumber: visitor.phoneNumber.trim() || undefined,
+        phoneNumber: phoneToSend(visitor.phoneNumber) || undefined,
         email: visitor.email.trim() || undefined,
       });
       onChanged();
