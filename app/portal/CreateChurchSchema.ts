@@ -1,3 +1,4 @@
+import { phoneToSend } from "@/app/(components)/phoneToSend";
 import { z } from "zod";
 import type {
   CreateChurchRequest,
@@ -70,10 +71,6 @@ export const initialCreateChurchForm = (
   creator: { ...creatorName, positionName: "Pastor" },
 });
 
-// "+51" alone is the country prefix the phone field starts with, not a number.
-const phoneOrUndefined = (phone: string) =>
-  /^\+\d{1,3}$/.test(phone.trim()) || phone.trim() === "" ? undefined : phone;
-
 export const toCreateChurchRequest = (
   values: CreateChurchForm,
 ): CreateChurchRequest => ({
@@ -82,7 +79,7 @@ export const toCreateChurchRequest = (
   location: {
     name: values.location.name.trim(),
     address: values.location.address.trim() || undefined,
-    phoneNumber: phoneOrUndefined(values.location.phoneNumber),
+    phoneNumber: phoneToSend(values.location.phoneNumber) || undefined,
   },
   positions: values.positions
     .map(({ name, permissions }) => ({ name: name.trim(), permissions }))
