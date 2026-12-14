@@ -4,7 +4,7 @@ import NextLink from "next/link";
 import { BowTieIcon } from "./BowTieIcon";
 import { brandName } from "./content";
 import { LinkButton } from "./LinkButton";
-import { Wrap } from "./Section";
+import { Wrap } from "@/app/(components)/Section";
 
 export function LandingHeader() {
   const { isAuthenticated, isLoading } = useAuth0();

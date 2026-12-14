@@ -22,7 +22,7 @@ import {
   flatten,
   nodeTypeLabels,
   type OrganizationNode,
-} from "./organizationTree";
+} from "@/app/(components)/organizationTree";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 
 type OrganizationPickerProps = Readonly<{

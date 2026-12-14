@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import WhatsApp from "@mui/icons-material/WhatsApp";
 import { brandName, contact, whatsappLink } from "./content";
 import { LinkButton } from "./LinkButton";
-import { Section } from "./Section";
+import { Section } from "@/app/(components)/Section";
 import { landingColors } from "./theme";
 
 export function FinalCta() {

@@ -34,7 +34,7 @@ vi.mock("@/app/(hooks)/usePermissions", () => ({
 // Each panel has its own tests; here only the tabs matter.
 vi.mock("./PositionsManager", () => ({ PositionsManager: () => null }));
 vi.mock("./InvitationsPanel", () => ({ InvitationsPanel: () => null }));
-vi.mock("../access/AccessManager", () => ({
+vi.mock("./AccessManager", () => ({
   AccessList: () => null,
   OwnersPanel: () => null,
 }));

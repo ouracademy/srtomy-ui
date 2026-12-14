@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { LinkButton } from "./LinkButton";
 import { ProductPreview } from "./ProductPreview";
-import { Wrap } from "./Section";
+import { Wrap } from "@/app/(components)/Section";
 
 export function Hero() {
   return (

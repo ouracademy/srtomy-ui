@@ -7,7 +7,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import NextLink from "next/link";
 import { reopenConsent } from "@/app/(components)/cookieConsent";
 import { brandName, contact, legalLinks } from "./content";
-import { Wrap } from "./Section";
+import { Wrap } from "@/app/(components)/Section";
 import { landingColors, landingTheme } from "./theme";
 
 const linkSx = {

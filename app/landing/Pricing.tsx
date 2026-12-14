@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import { CheckBadge } from "./CheckBadge";
 import { contact, formatPrice, plans, type Plan } from "./content";
 import { LinkButton } from "./LinkButton";
-import { Section, SectionTitle } from "./Section";
+import { Section, SectionTitle } from "@/app/(components)/Section";
 import { landingColors } from "./theme";
 
 function PlanCard({ plan }: Readonly<{ plan: Plan }>) {

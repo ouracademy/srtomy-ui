@@ -4,7 +4,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { afterEach, describe, expect, it } from "vitest";
 import { FormContainer, useForm } from "react-hook-form-mui";
-import type { EventDetailFormData } from "./EventForm";
+import type { EventDetailFormData } from "./eventFormSchema";
 import { RecurrenceFields } from "./RecurrenceFields";
 import { noRecurrence } from "./recurrence";
 

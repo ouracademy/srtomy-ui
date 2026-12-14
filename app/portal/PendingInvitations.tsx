@@ -21,7 +21,7 @@ import {
   sendsRequest,
   type AcceptEvent,
 } from "@/app/(components)/acceptFlow";
-import type { PersonName } from "@/app/portal/userNames";
+import type { PersonName } from "@/app/(components)/userNames";
 import type { InvitationResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 
 type PendingInvitationsProps = Readonly<{
