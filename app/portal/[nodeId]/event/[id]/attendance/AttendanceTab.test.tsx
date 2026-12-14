@@ -1,18 +1,20 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SnackbarProvider } from "@/app/(components)/SnackbarContext";
 import { AttendanceTab } from "./AttendanceTab";
 
 const api = vi.hoisted(() => ({
-  put: vi.fn(),
+  patch: vi.fn(),
   mutate: vi.fn(),
   attendance: vi.fn(),
   registrations: vi.fn(),
   shown: vi.fn(),
 }));
 vi.mock("@/app/(api)/generated", () => ({
-  putEventsByIdAttendance: (...args: unknown[]) => api.put(...args),
-  useGetEventsByIdAttendance: (id: string) => api.attendance(id),
+  patchEventsByIdAttendance: (...args: unknown[]) => api.patch(...args),
+  useGetEventsByIdAttendance: (id: string, options?: unknown) =>
+    api.attendance(id, options),
   useGetEventsByIdRegistrations: (id: string) => api.registrations(id),
 }));
 vi.mock("./AttendanceTotal", () => ({
@@ -45,18 +47,26 @@ vi.mock("./AttendanceTools", () => ({
 }));
 vi.mock("./AttendanceList", () => ({
   AttendanceList: ({
-    onSave,
+    onChange,
   }: {
-    onSave: (ids: string[]) => Promise<void>;
+    onChange: (change: {
+      present?: string[];
+      absent?: string[];
+    }) => Promise<void>;
   }) => (
-    <button type="button" onClick={() => void onSave(["p1", "p2"])}>
-      guardar lista
-    </button>
+    <>
+      <button type="button" onClick={() => void onChange({ present: ["p3"] })}>
+        marcar a p3
+      </button>
+      <button type="button" onClick={() => void onChange({ absent: ["p1"] })}>
+        quitar a p1
+      </button>
+    </>
   ),
 }));
 
 beforeEach(() => {
-  api.put.mockReset();
+  api.patch.mockReset();
   api.mutate.mockReset();
   api.attendance.mockReturnValue({
     data: { marks: [], guestCount: 3 },
@@ -74,12 +84,14 @@ const setup = (
   } = {},
 ) => {
   render(
-    <AttendanceTab
-      nodeId="n1"
-      eventId="e1"
-      event={{ id: "e1", title: "Congreso", children: props.children }}
-      canTake={props.canTake ?? true}
-    />,
+    <SnackbarProvider>
+      <AttendanceTab
+        nodeId="n1"
+        eventId="e1"
+        event={{ id: "e1", title: "Congreso", children: props.children }}
+        canTake={props.canTake ?? true}
+      />
+    </SnackbarProvider>,
   );
   return userEvent.setup();
 };
@@ -93,7 +105,7 @@ describe("AttendanceTab", () => {
       "e1 Congreso 3 visitantes",
     );
     expect(
-      screen.getByRole("button", { name: "guardar lista" }),
+      screen.getByRole("button", { name: "marcar a p3" }),
     ).toBeInTheDocument();
   });
 
@@ -116,14 +128,46 @@ describe("AttendanceTab", () => {
     expect(screen.getByTestId("total")).toHaveTextContent("e1 2");
   });
 
-  it("saves the list and refreshes it", async () => {
-    api.put.mockResolvedValue(undefined);
+  // A QR check-in made while the screen is open is not in its list: sending
+  // only who changed keeps it (srtomy-ui#241).
+  it("sends only who the leader marked, and reads the list again", async () => {
+    api.patch.mockResolvedValue(undefined);
     const user = setup();
 
-    await user.click(screen.getByRole("button", { name: "guardar lista" }));
+    await user.click(screen.getByRole("button", { name: "marcar a p3" }));
 
-    expect(api.put).toHaveBeenCalledWith("e1", { personIds: ["p1", "p2"] });
+    expect(api.patch).toHaveBeenCalledWith("e1", { present: ["p3"] });
     expect(api.mutate).toHaveBeenCalled();
+  });
+
+  it("sends only who the leader took out", async () => {
+    api.patch.mockResolvedValue(undefined);
+    const user = setup();
+
+    await user.click(screen.getByRole("button", { name: "quitar a p1" }));
+
+    expect(api.patch).toHaveBeenCalledWith("e1", { absent: ["p1"] });
+  });
+
+  it("says when the change could not be saved", async () => {
+    api.patch.mockRejectedValue(new Error("caída"));
+    const user = setup();
+
+    await user.click(screen.getByRole("button", { name: "marcar a p3" }));
+
+    expect(
+      await screen.findByText("No se pudo guardar la asistencia"),
+    ).toBeVisible();
+    expect(api.mutate).not.toHaveBeenCalled();
+  });
+
+  // So the leader sees the people who check in by QR without touching anything.
+  it("reads the list again every 10 seconds", () => {
+    setup();
+
+    expect(api.attendance).toHaveBeenCalledWith("e1", {
+      swr: { refreshInterval: 10_000 },
+    });
   });
 
   it("shows the whole event as chosen at first", async () => {
