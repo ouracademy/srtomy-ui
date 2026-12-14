@@ -5,8 +5,14 @@
 
 export type SheetRows = readonly (readonly string[])[];
 
+// XML 1.0 forbids most control characters and U+FFFE/U+FFFF: one of them in a
+// name would leave the whole file unreadable, so they are dropped.
+const FORBIDDEN_IN_XML =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+
 const escape = (text: string) =>
   text
+    .replace(FORBIDDEN_IN_XML, "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -15,7 +21,7 @@ const escape = (text: string) =>
 // A, B, ..., Z, AA, AB, ...
 const column = (index: number): string =>
   (index >= 26 ? column(Math.floor(index / 26) - 1) : "") +
-  String.fromCharCode(65 + (index % 26));
+  String.fromCodePoint(65 + (index % 26));
 
 // Excel refuses []:*?/\ in a sheet name and more than 31 characters.
 const sheetTitle = (name: string) =>
