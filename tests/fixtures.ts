@@ -193,12 +193,35 @@ async function mockCurrentUser(page: import("@playwright/test").Page) {
   );
 }
 
+// The cookie choice stored before each page loads, so the banner of
+// app/(components)/CookieConsent.tsx does not cover what other tests press. Only
+// when nothing is stored yet: a choice the test makes survives a reload. A test of
+// the banner itself sets `cookieConsent: null`.
+async function storeCookieConsent(
+  page: import("@playwright/test").Page,
+  choice: "accepted" | "rejected",
+) {
+  await page.addInitScript((value) => {
+    const key = "srtomy.cookie-consent";
+    if (localStorage.getItem(key) === null) {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ choice: value, date: new Date().toISOString() }),
+      );
+    }
+  }, choice);
+}
+
 // Every test starts logged in. Register API mocks after this fixture runs so
 // they take precedence (Playwright matches the most recent route first).
-export const test = base.extend({
-  page: async ({ page }, use) => {
+export const test = base.extend<{
+  cookieConsent: "accepted" | "rejected" | null;
+}>({
+  cookieConsent: ["rejected", { option: true }],
+  page: async ({ page, cookieConsent }, use) => {
     await mockAuth0(page);
     await mockCurrentUser(page);
+    if (cookieConsent) await storeCookieConsent(page, cookieConsent);
     await use(page);
   },
 });

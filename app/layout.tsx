@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { GoogleTagManager } from "@next/third-parties/google";
+import { CookieConsent } from "./(components)/CookieConsent";
 import { Providers } from "./Providers";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
@@ -58,9 +58,9 @@ export default function RootLayout({
         <ThemeProvider theme={theme}>
           <AppRouterCacheProvider>
             <Providers>{children}</Providers>
+            <CookieConsent />
           </AppRouterCacheProvider>
         </ThemeProvider>
-        <GoogleTagManager gtmId="GTM-KHZ22MM9" />
       </body>
     </html>
   );
