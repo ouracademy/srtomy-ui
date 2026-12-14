@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { firstCalendarSlot } from "./calendar";
 import { CHAT_URL, eventsThisWeek, fulfillChat } from "./chatStream";
 import { test, expect } from "./fixtures";
 
@@ -310,6 +311,14 @@ const eventsStory = {
   annotation: { type: "issue", description: "#252" },
 };
 
+// axe reads the colours as painted: a button that has just been enabled is
+// still fading from grey, so the event screens are checked with no transitions.
+const stopTransitions = (page: Page) =>
+  page.addStyleTag({
+    content:
+      "*, *::before, *::after { transition: none !important; animation: none !important; }",
+  });
+
 test.describe("Eventos › Accesibilidad", eventsStory, () => {
   const eventId = "77777777-7777-7777-7777-777777777777";
   // Today, so the event shows in the week the calendar opens on.
@@ -334,9 +343,19 @@ test.describe("Eventos › Accesibilidad", eventsStory, () => {
   test("la lista de eventos no tiene violaciones graves", async ({ page }) => {
     await page.route("**/v1/events?*", (route) => route.fulfill(json([event])));
     await page.goto(`/portal/${nodeId}/event`);
+    await stopTransitions(page);
     await expect(page.getByText("Curso de discipulado").first()).toBeVisible();
+    const list = await seriousViolations(page);
 
-    expect(await seriousViolations(page)).toEqual([]);
+    // The dialog to add an event, with its «Evento» or «Curso» choice.
+    await firstCalendarSlot(page).click({ force: true });
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("checkbox", { name: "Curso", exact: true }),
+    ).toBeVisible();
+    const creation = await seriousViolations(page);
+
+    expect({ list, creation }).toEqual({ list: [], creation: [] });
   });
 
   test("la pantalla de un evento con inscritos y asistencia no tiene violaciones graves en Detalle ni en Asistencia", async ({
@@ -435,6 +454,7 @@ test.describe("Eventos › Accesibilidad", eventsStory, () => {
     );
 
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
+    await stopTransitions(page);
     await expect(
       page.getByRole("tab", { name: "Detalle", selected: true }),
     ).toBeVisible();
@@ -443,6 +463,9 @@ test.describe("Eventos › Accesibilidad", eventsStory, () => {
 
     await page.getByRole("tab", { name: /Asistencia/ }).click();
     await expect(page.getByText("Rosa Quispe")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Pantalla completa" }),
+    ).toBeEnabled();
     const attendance = await seriousViolations(page);
 
     expect({ detail, attendance }).toEqual({ detail: [], attendance: [] });
