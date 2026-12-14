@@ -36,7 +36,6 @@ El diseño original del rediseño (IAM, jerarquía, invitaciones, visibilidad, c
 
 Lo que el código hoy **no** hace y lo que haría falta si el proyecto crece; salió de `docs/architecture.md`.
 
-- **Guardar la edición de un grupo no hace nada**: el formulario existe, pero su _handler_ está vacío (con un comentario). La API aún no está conectada para esa acción.
 - **El pago con Culqi** (`ProfileForm`) abre el checkout pero no envía el token a la API.
 - **Solo hay una Content-Security-Policy mínima** (`frame-ancestors 'none'`) y `X-Frame-Options`; falta una CSP completa de scripts y estilos.
 - **No hay reporte de errores en producción** (Sentry u otro); los límites de error solo hacen `console.error`.
