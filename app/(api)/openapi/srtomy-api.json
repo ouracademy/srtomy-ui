@@ -135,8 +135,8 @@
         "tags": [
           "positions"
         ],
-        "summary": "Deletes a position (cargo); whoever held it loses the access it gave.",
-        "description": "Deletes a position (cargo); whoever held it loses the access it gave. Needs `positions.manage` on its church.",
+        "summary": "Deletes a position (cargo): it is no longer offered and whoever held it loses the access it gave, but who held it is kept as history.",
+        "description": "Deletes a position (cargo): it is no longer offered and whoever held it loses the access it gave, but who held it is kept as history. Needs `positions.manage` on its church.",
         "operationId": "delete",
         "parameters": [
           {
@@ -1020,7 +1020,7 @@
           "events"
         ],
         "summary": "Saves the attendance list of an event, replacing the previous one.",
-        "description": "Saves the attendance list of an event, replacing the previous one. The people in `personIds` are present and nobody else is, so send the complete list. Needs `attendance.write` on the node of the event.",
+        "description": "Saves the attendance list of an event, replacing the previous one. The people in `personIds` are present and nobody else is, so send the complete list: a mark made by QR after the list was read is lost. To mark or take off only some people, use `PATCH` on the same path. Needs `attendance.write` on the node of the event.",
         "operationId": "registerAttendance",
         "parameters": [
           {
@@ -1047,6 +1047,41 @@
         "responses": {
           "201": {
             "description": "Created"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Marks some people present and takes others off the attendance list of an event, in one call, without touching anybody else: marks made by QR in the meantime are kept.",
+        "description": "Marks some people present and takes others off the attendance list of an event, in one call, without touching anybody else: marks made by QR in the meantime are kept. Marking someone already present, or taking off someone who is not on the list, changes nothing. Answers 204; 400 when both lists are empty or a person is in both. Needs `attendance.write` on the node of the event.",
+        "operationId": "changeAttendance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the event or course.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendanceChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -5433,6 +5468,28 @@
           "lastModifiedDate": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "AttendanceChangeRequest": {
+        "type": "object",
+        "description": "Who to mark and who to take off, leaving everybody else as they are. At least one person in total, and nobody in both lists. A missing list counts as empty.",
+        "properties": {
+          "present": {
+            "type": "array",
+            "description": "Ids of the people to mark present; someone already present stays as they were.",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "absent": {
+            "type": "array",
+            "description": "Ids of the people to take off the list; someone not on it is ignored.",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },

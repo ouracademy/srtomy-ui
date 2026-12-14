@@ -33,16 +33,16 @@ const marks = [
 ] as const;
 
 const setup = (canTake = true) => {
-  const onSave = vi.fn(() => Promise.resolve());
+  const onChange = vi.fn(() => Promise.resolve());
   render(
     <AttendanceList
       nodeId="n1"
       marks={marks}
       canTake={canTake}
-      onSave={onSave}
+      onChange={onChange}
     />,
   );
-  return { onSave, user: userEvent.setup() };
+  return { onChange, user: userEvent.setup() };
 };
 
 const rowOf = (name: string) =>
@@ -58,22 +58,22 @@ describe("AttendanceList", () => {
     expect(within(rowOf("Luis Mora")).getByText("Sin hora")).toBeVisible();
   });
 
-  it("marks someone who has not come, keeping the others", async () => {
-    const { onSave, user } = setup();
+  it("marks only the person who has not come", async () => {
+    const { onChange, user } = setup();
 
     await user.click(
       screen.getByRole("button", { name: "Marcar ingreso de Luis Mora" }),
     );
 
-    expect(onSave).toHaveBeenCalledWith(["p1", "p2", "p3"]);
+    expect(onChange).toHaveBeenCalledWith({ present: ["p3"] });
   });
 
-  it("takes out someone who was marked", async () => {
-    const { onSave, user } = setup();
+  it("takes out only the person who was marked", async () => {
+    const { onChange, user } = setup();
 
     await user.click(screen.getByRole("button", { name: "Quitar Ana Paz" }));
 
-    expect(onSave).toHaveBeenCalledWith(["p2"]);
+    expect(onChange).toHaveBeenCalledWith({ absent: ["p1"] });
   });
 
   it("has no buttons for who cannot take attendance", () => {
