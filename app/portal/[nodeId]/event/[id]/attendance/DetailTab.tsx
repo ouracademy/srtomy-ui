@@ -5,6 +5,7 @@ import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { Grid, Paper, Stack, Typography } from "@mui/material";
 import { CompleteEventCard } from "./CompleteEventCard";
 import { ContainerNotice } from "./ContainerNotice";
+import { EventDescriptionCard } from "./EventDescriptionCard";
 import { InheritedRegistrationsPanel } from "./InheritedRegistrationsPanel";
 import { NoticesPanel } from "./NoticesPanel";
 import { ProgramSection } from "./ProgramSection";
@@ -70,13 +71,13 @@ export const DetailTab = ({
               onChanged={onChanged}
             />
           )}
-          {event.description && (
-            <Paper variant="outlined" sx={{ p: 3, borderRadius: 4 }}>
-              <Typography sx={{ whiteSpace: "pre-line" }}>
-                {event.description}
-              </Typography>
-            </Paper>
-          )}
+          <EventDescriptionCard
+            nodeId={nodeId}
+            eventId={eventId}
+            event={event}
+            canEdit={can("events.write")}
+            onChanged={onChanged}
+          />
           {event.parentEventId ? (
             <ContainerNotice nodeId={nodeId} event={event} />
           ) : (
