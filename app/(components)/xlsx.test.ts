@@ -72,6 +72,19 @@ describe("xlsxFile", () => {
     expect(sheet).not.toContain("<f>");
   });
 
+  it("drops the characters XML 1.0 forbids, so the file still opens", () => {
+    const file = entries(
+      xlsxFile("Hoja\u0002 1", [
+        ["Ana\u0001Díaz", "a\u0000b\u000bc\ufffe", "x\ty\nz"],
+      ]),
+    );
+
+    expect(file.get("xl/worksheets/sheet1.xml")).toContain(
+      '<t>AnaDíaz</t></is></c><c r="B1" t="inlineStr"><is><t>abc</t></is></c><c r="C1" t="inlineStr"><is><t>x\ty\nz</t>',
+    );
+    expect(file.get("xl/workbook.xml")).toContain('<sheet name="Hoja 1"');
+  });
+
   it("names columns past Z like Excel does", () => {
     const row = Array.from({ length: 28 }, (_, index) => String(index));
     const sheet = entries(xlsxFile("Hoja", [row])).get(
