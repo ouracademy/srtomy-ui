@@ -75,8 +75,8 @@ export function CookieConsent() {
           })}
         >
           <Typography variant="body2">
-            Usamos Google Tag Manager para medir cómo se usa el sitio, solo si
-            lo aceptas. Lee la{" "}
+            Usamos cookies de medición para saber cómo se usa el sitio y
+            mejorarlo, solo si lo aceptas. Lee la{" "}
             <Link component={NextLink} href="/privacy-policy">
               Política de privacidad
             </Link>
