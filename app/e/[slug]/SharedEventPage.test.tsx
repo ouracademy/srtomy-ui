@@ -164,6 +164,17 @@ describe("SharedEventPage", () => {
     expect(screen.queryByRole("form", { name: "Inscripción" })).toBeNull();
   });
 
+  it("signs up without a phone when the phone field was not touched", async () => {
+    const { onRegister, user } = setup();
+
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Inscribirme" }));
+
+    expect(onRegister).toHaveBeenCalledWith(
+      expect.objectContaining({ phoneNumber: "" }),
+    );
+  });
+
   it("gives the link to cancel and copies it", async () => {
     const { onCopy, user } = setup();
 

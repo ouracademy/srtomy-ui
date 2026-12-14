@@ -1,3 +1,4 @@
+import { phoneToSend } from "@/app/(components)/phoneToSend";
 import { z } from "zod";
 import type {
   OrganizationRequest,
@@ -45,7 +46,7 @@ export const toOrganizationPayload = (
   name: values.name.trim(),
   description: description ?? "",
   address: values.address,
-  phoneNumber: values.phoneNumber,
+  phoneNumber: phoneToSend(values.phoneNumber),
   socialLinks: toSocialLinksRequest(values.socialLinks),
   ...toVisibilityRequest(values),
   parentId,
