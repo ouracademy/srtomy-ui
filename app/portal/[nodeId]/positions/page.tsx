@@ -30,15 +30,14 @@ import { churchOf, withIds } from "@/app/(components)/organizationTree";
 import { AccessList, OwnersPanel } from "./AccessManager";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { PositionsManager } from "./PositionsManager";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 type TabName = "positions" | "access" | "owners" | "invitations";
 
 // Positions belong to the church, so every node of a church shows the same
 // list. The screen has everything about who can do what: the positions and
 // their permissions, the people who have access and why, and the Owners.
-export default function PositionsPage(props: {
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function PositionsPage(props: RouteProps<"nodeId">) {
   const { nodeId } = React.use(props.params);
   const alert = React.useContext(SnackbarContext);
   // Coming back from registering a person to invite: ?tab=invitaciones&persona=id.

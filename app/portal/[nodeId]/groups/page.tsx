@@ -6,12 +6,11 @@ import Loading from "@/app/(components)/Loading";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { Groups } from "./Groups";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // The nodes under the current one: the locations of a church, the groups and
 // ministries of a location or of another group.
-export default function NodeChildren(props: {
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function NodeChildren(props: RouteProps<"nodeId">) {
   const { nodeId } = React.use(props.params);
   const { data: node, error, isLoading } = useGetOrganizationsById(nodeId);
   const { can } = usePermissions(nodeId);
