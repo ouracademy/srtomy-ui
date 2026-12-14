@@ -140,8 +140,8 @@ test.describe("Eventos › Asistencia", story, () => {
       content:
         "*, *::before, *::after { transition: none !important; animation: none !important; }",
     });
-    // Only the dialog: the page behind it has contrast problems of its own
-    // (see the technical debt table).
+    // Only the dialog: the page behind it lies under the backdrop, and
+    // tests/a11y.spec.ts checks it on its own.
     const { violations } = await new AxeBuilder({ page })
       .include('[role="dialog"]')
       .withTags(["wcag2a", "wcag2aa"])
