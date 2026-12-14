@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from "react";
 import { useGetPeople } from "@/app/(api)/generated";
 import type {
+  AttendanceChangeRequest,
   Mark,
   MarkSource,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
@@ -32,8 +33,8 @@ type AttendanceListProps = Readonly<{
   marks: readonly Mark[];
   // Whoever takes attendance can mark and unmark people.
   canTake: boolean;
-  // Saves the whole list of people present.
-  onSave: (personIds: string[]) => Promise<void>;
+  // Saves who was marked or taken out, leaving everybody else as they are.
+  onChange: (change: AttendanceChangeRequest) => Promise<void>;
 }>;
 
 const howTheyCame: Record<
@@ -71,7 +72,7 @@ export const AttendanceList = ({
   nodeId,
   marks,
   canTake,
-  onSave,
+  onChange,
 }: AttendanceListProps) => {
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
@@ -96,12 +97,11 @@ export const AttendanceList = ({
   const marked = new Map(marks.map((mark) => [mark.personId, mark]));
 
   const toggle = async (personId: string) => {
-    const ids = new Set(marks.map((mark) => mark.personId ?? ""));
-    if (ids.has(personId)) ids.delete(personId);
-    else ids.add(personId);
     setSaving(personId);
     try {
-      await onSave([...ids]);
+      await onChange(
+        marked.has(personId) ? { absent: [personId] } : { present: [personId] },
+      );
     } finally {
       setSaving(null);
     }

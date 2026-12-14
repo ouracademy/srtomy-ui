@@ -1,11 +1,14 @@
 "use client";
 
 import {
-  putEventsByIdAttendance,
+  patchEventsByIdAttendance,
   useGetEventsByIdAttendance,
   useGetEventsByIdRegistrations,
 } from "@/app/(api)/generated";
-import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import type {
+  AttendanceChangeRequest,
+  EventResponse,
+} from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import Loading from "@/app/(components)/Loading";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
@@ -24,6 +27,9 @@ type AttendanceTabProps = Readonly<{
 }>;
 
 const WHOLE_EVENT = "all";
+
+// How often the list is read again, so marks made by QR show up by themselves.
+const REFRESH_MS = 10_000;
 
 const sessionLabel = (start?: Date) =>
   start
@@ -102,7 +108,9 @@ const SessionAttendance = ({
     data: attendance,
     isLoading,
     mutate,
-  } = useGetEventsByIdAttendance(eventId);
+  } = useGetEventsByIdAttendance(eventId, {
+    swr: { refreshInterval: REFRESH_MS },
+  });
   // Who signed up to come, to say how many were expected. An event without
   // sign-up has no one expected.
   const { data: registrations } = useGetEventsByIdRegistrations(eventId);
@@ -110,9 +118,10 @@ const SessionAttendance = ({
     (item) => item.status !== "CANCELLED",
   ).length;
 
-  const save = async (personIds: string[]) => {
+  // Sends only who changed, so a QR mark made after the list was read is kept.
+  const save = async (change: AttendanceChangeRequest) => {
     try {
-      await putEventsByIdAttendance(eventId, { personIds });
+      await patchEventsByIdAttendance(eventId, change);
       await mutate();
     } catch (failure) {
       alert.showMessage(
@@ -139,7 +148,7 @@ const SessionAttendance = ({
           nodeId={nodeId}
           marks={attendance?.marks ?? []}
           canTake={canTake}
-          onSave={save}
+          onChange={save}
         />
       </Stack>
       {canTake && (
