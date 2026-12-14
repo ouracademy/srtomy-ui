@@ -304,3 +304,147 @@ test.describe("Portal › Accesibilidad", story, () => {
     }
   });
 });
+
+const eventsStory = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#252" },
+};
+
+test.describe("Eventos › Accesibilidad", eventsStory, () => {
+  const eventId = "77777777-7777-7777-7777-777777777777";
+  // Today, so the event shows in the week the calendar opens on.
+  const today = new Date().toISOString().slice(0, 10);
+  const event = {
+    id: eventId,
+    title: "Curso de discipulado",
+    start: `${today}T15:00:00Z`,
+    end: `${today}T17:00:00Z`,
+    isACourse: true,
+    speakers: [],
+  };
+
+  test.beforeEach(async ({ page }) => {
+    await page.route(`**/organizations/${nodeId}`, (route) =>
+      route.fulfill(
+        json({ id: nodeId, name: "Sede Central", type: "LOCATION" }),
+      ),
+    );
+  });
+
+  test("la lista de eventos no tiene violaciones graves", async ({ page }) => {
+    await page.route("**/v1/events?*", (route) => route.fulfill(json([event])));
+    await page.goto(`/portal/${nodeId}/event`);
+    await expect(page.getByText("Curso de discipulado").first()).toBeVisible();
+
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("la pantalla de un evento con inscritos y asistencia no tiene violaciones graves en Detalle ni en Asistencia", async ({
+    page,
+  }) => {
+    await page.route(`**/v1/events/${eventId}`, (route) =>
+      route.fulfill(json(event)),
+    );
+    await page.route(`**/v1/events/${eventId}/registration`, (route) =>
+      route.fulfill(
+        json({
+          enabled: true,
+          open: true,
+          requiresAccount: false,
+          confirmed: 2,
+          checkedIn: 1,
+          tickets: [
+            { id: "t1", name: "General", priceCents: 0, quantity: 30, sold: 2 },
+          ],
+        }),
+      ),
+    );
+    await page.route(`**/v1/events/${eventId}/registrations`, (route) =>
+      route.fulfill(
+        json([
+          {
+            id: "r1",
+            firstName: "Lucía",
+            lastName: "Mora",
+            email: "lucia@example.com",
+            ticketName: "General",
+            status: "CONFIRMED",
+            checkedInAt: `${today}T15:10:00Z`,
+          },
+          {
+            id: "r2",
+            firstName: "Ana",
+            lastName: "Paz",
+            email: "ana@example.com",
+            ticketName: "General",
+            status: "CONFIRMED",
+          },
+        ]),
+      ),
+    );
+    await page.route(`**/v1/events/${eventId}/attendance`, (route) =>
+      route.fulfill(
+        json({
+          personIds: ["p1"],
+          guestCount: 3,
+          marks: [
+            {
+              personId: "p1",
+              source: "MANUAL",
+              markedAt: `${today}T15:05:00Z`,
+            },
+          ],
+        }),
+      ),
+    );
+    await page.route(`**/v1/events/${eventId}/attendance/summary`, (route) =>
+      route.fulfill(json({ people: 1, ticketOnly: 1, guests: 3, total: 5 })),
+    );
+    await page.route(`**/v1/events/${eventId}/attendance/qr`, (route) =>
+      route.fulfill(
+        json({
+          token: "abc.1.def",
+          refreshAt: new Date(Date.now() + 300_000).toISOString(),
+        }),
+      ),
+    );
+    await page.route(`**/v1/events/${eventId}/notices`, (route) =>
+      route.fulfill(json([])),
+    );
+    await page.route(`**/v1/events/${eventId}/sharing`, (route) =>
+      route.fulfill(
+        json({
+          generalAccess: "RESTRICTED",
+          slug: "curso",
+          isACourse: true,
+          shares: [],
+          registrations: 2,
+        }),
+      ),
+    );
+    await page.route("**/people?*", (route) =>
+      route.fulfill(
+        json({
+          content: [
+            { id: "p1", fullName: "Rosa Quispe", memberState: "MEMBER" },
+            { id: "p2", fullName: "Beto Ruiz", memberState: "VISITOR" },
+          ],
+          totalElements: 2,
+        }),
+      ),
+    );
+
+    await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
+    await expect(
+      page.getByRole("tab", { name: "Detalle", selected: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Lucía Mora").first()).toBeVisible();
+    const detail = await seriousViolations(page);
+
+    await page.getByRole("tab", { name: /Asistencia/ }).click();
+    await expect(page.getByText("Rosa Quispe")).toBeVisible();
+    const attendance = await seriousViolations(page);
+
+    expect({ detail, attendance }).toEqual({ detail: [], attendance: [] });
+  });
+});
