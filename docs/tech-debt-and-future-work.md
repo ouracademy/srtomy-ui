@@ -43,7 +43,6 @@ Lo que el código hoy **no** hace y lo que haría falta si el proyecto crece; sa
 - **Colocar más cerca**: varios componentes de `(components)/` los usa una sola pantalla (`EventForm` y `RecurrenceFields`, solo eventos). Moverlos junto a esa pantalla refuerza la regla de cercanía.
 - **Claves de SWR con una fábrica por recurso** (`peopleKeys.detail(id)`), si empieza a haber invalidaciones cruzadas. Hoy cada clave se repite en un solo hook.
 - **Componentes de servidor donde se pueda**: casi todo el portal es `"use client"` por el token de Auth0 en el navegador; las páginas públicas (landing, legales, libro de reclamaciones) y el marco del portal sí podrían ser de servidor.
-- **Tipos de `params`**: cada `page.tsx` declara sus parámetros de ruta aunque en ejecución son texto; un tipo compartido con conversión explícita evitaría la confusión.
 
 ## Trabajo futuro: pirámide de pruebas
 

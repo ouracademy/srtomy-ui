@@ -22,6 +22,7 @@ import { initialRange } from "./selectionDefaults";
 import { ProgramPrompt } from "./ProgramPrompt";
 import { SubEventDialog } from "./[id]/attendance/SubEventDialog";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // FullCalendar and its plugins are heavy and only this page uses them.
 const Calendar = dynamic(() => import("./Calendar"), {
@@ -29,9 +30,7 @@ const Calendar = dynamic(() => import("./Calendar"), {
   loading: () => <Loading />,
 });
 
-export default function EventListPage(props: {
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function EventListPage(props: RouteProps<"nodeId">) {
   const params = React.use(props.params);
   const { nodeId } = params;
   const alert = useContext(SnackbarContext);
