@@ -6,6 +6,19 @@ import { DetailTab } from "./DetailTab";
 vi.mock("./CompleteEventCard", () => ({
   CompleteEventCard: () => <div data-testid="complete" />,
 }));
+vi.mock("./EventDescriptionCard", () => ({
+  EventDescriptionCard: ({
+    canEdit,
+    event,
+  }: {
+    canEdit: boolean;
+    event: EventResponse;
+  }) => (
+    <div data-testid="description" data-can-edit={String(canEdit)}>
+      {event.description}
+    </div>
+  ),
+}));
 vi.mock("./ProgramSection", () => ({
   ProgramSection: () => <div data-testid="program" />,
 }));
@@ -58,6 +71,21 @@ describe("DetailTab", () => {
     expect(screen.getByTestId("registration-summary")).toBeInTheDocument();
     expect(screen.getByTestId("notices")).toBeInTheDocument();
     expect(screen.queryByTestId("expected")).toBeNull();
+  });
+
+  it("lets whoever can change the event edit its description, and others only read it", () => {
+    setup({ ...base, description: "Tres días" }, ["events.write"]);
+    expect(screen.getByTestId("description")).toHaveAttribute(
+      "data-can-edit",
+      "true",
+    );
+    cleanup();
+
+    setup({ ...base, description: "Tres días" }, ["registrations.read"]);
+    expect(screen.getByTestId("description")).toHaveAttribute(
+      "data-can-edit",
+      "false",
+    );
   });
 
   it("lists the speakers when there are some", () => {
