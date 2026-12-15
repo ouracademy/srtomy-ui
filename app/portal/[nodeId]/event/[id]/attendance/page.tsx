@@ -28,10 +28,9 @@ import { EventHoursPopover } from "./EventHoursPopover";
 import { EventPlacePopover } from "./EventPlacePopover";
 import { ShareEventButton } from "./ShareEventButton";
 import { deleteMessage } from "./program";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
-export default function AttendanceEvent(props: {
-  params: Promise<{ id: string; nodeId: string }>;
-}) {
+export default function AttendanceEvent(props: RouteProps<"id" | "nodeId">) {
   const params = React.use(props.params);
   const { id, nodeId } = params;
 

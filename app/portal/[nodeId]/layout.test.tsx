@@ -52,4 +52,19 @@ describe("menu of a node", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Personas" })).toBeInTheDocument();
   });
+
+  it("hides the administration from who can only read the node and its events", async () => {
+    await renderMenu(["org.read", "events.read"]);
+
+    expect(
+      screen.queryByRole("link", { name: "Personas" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Cargos y accesos" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sede" })).toHaveAttribute(
+      "href",
+      "/portal/s/location",
+    );
+  });
 });

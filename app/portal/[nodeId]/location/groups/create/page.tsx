@@ -18,11 +18,10 @@ import {
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { nodeTypeLabels } from "@/app/(components)/organizationTree";
 import { GroupForm } from "../GroupForm";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // A group or ministry under the current node (a location, group or ministry).
-export default function GroupCreatePage(props: {
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function GroupCreatePage(props: RouteProps<"nodeId">) {
   const { nodeId } = React.use(props.params);
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);

@@ -75,24 +75,6 @@ test.describe("Iglesia › Sedes", story, () => {
     await expect(page.getByText(/Guardado exitosamente/i)).toBeVisible();
   });
 
-  test("sin permiso de edición no se muestra Guardar", async ({ page }) => {
-    await page.route("**/v1/me/permissions**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(["org.read", "events.read"]),
-      }),
-    );
-
-    await page.goto(`/portal/${nodeId}/location`);
-
-    await expect(
-      page.getByRole("textbox", { name: "Nombre", exact: true }),
-    ).toHaveValue("Sede Central Antigua");
-    await expect(page.getByRole("button", { name: /Guardar/i })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Personas" })).toHaveCount(0);
-  });
-
   test("registrar una sede no cambia de nodo: avisa y ofrece ir a ella", async ({
     page,
   }) => {

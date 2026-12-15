@@ -12,14 +12,21 @@ const node = vi.hoisted(() => ({
   },
 }));
 
+const permissions = vi.hoisted(() => ({ held: [] as string[] }));
+
 vi.mock("@/app/(api)/generated", () => ({
   useGetOrganizationsById: () => ({ ...node.current, mutate: vi.fn() }),
 }));
 vi.mock("@/app/(hooks)/usePermissions", () => ({
-  usePermissions: () => ({ can: () => true }),
+  usePermissions: () => ({
+    can: (permission: string) => permissions.held.includes(permission),
+  }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  permissions.held = [];
+});
 
 // The page reads its params with `React.use`, so it renders once the promise resolves.
 const renderPage = () =>
@@ -57,5 +64,40 @@ describe("the details of a node", () => {
     expect(
       await screen.findByRole("heading", { name: "No encontrado" }),
     ).toBeInTheDocument();
+  });
+
+  describe("of a location", () => {
+    const location = {
+      isLoading: false,
+      data: {
+        id: "999",
+        name: "Sede Central Antigua",
+        address: "Av. Siempre Viva 123",
+        type: "LOCATION",
+      },
+    };
+
+    it("shows the data without «Guardar» to who cannot edit it", async () => {
+      node.current = location;
+      permissions.held = ["org.read", "events.read"];
+      await renderPage();
+
+      expect(
+        await screen.findByRole("textbox", { name: "Nombre" }),
+      ).toHaveValue("Sede Central Antigua");
+      expect(
+        screen.queryByRole("button", { name: /Guardar/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("offers «Guardar» to who can edit it", async () => {
+      node.current = location;
+      permissions.held = ["org.read", "org.update"];
+      await renderPage();
+
+      expect(
+        await screen.findByRole("button", { name: /Guardar/i }),
+      ).toBeInTheDocument();
+    });
   });
 });

@@ -1,15 +1,7 @@
 "use client";
 
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  Box,
-  Button,
-  IconButton,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { QuickEventDialog } from "./QuickEventDialog";
@@ -32,25 +24,6 @@ type Task = Readonly<{
   done: boolean;
   action: string;
 }>;
-
-const closedKey = (eventId: string) => `event-checklist-closed:${eventId}`;
-
-// Closing the list is a convenience of this browser, so it is only remembered
-// here; without storage (a private window) it shows again.
-const wasClosed = (eventId: string) => {
-  try {
-    return localStorage.getItem(closedKey(eventId)) === "1";
-  } catch {
-    return false;
-  }
-};
-const remember = (eventId: string) => {
-  try {
-    localStorage.setItem(closedKey(eventId), "1");
-  } catch {
-    // Not remembered: it shows again next time.
-  }
-};
 
 // The place and the speakers are in the event itself. The registration is not
 // here: it has its own panel on the screen.
@@ -77,8 +50,8 @@ const tasksOf = (event: EventResponse, canEdit: boolean): Task[] => {
 };
 
 // What is left to complete in an event that was created with only its basics:
-// the place and the speakers. Each one opens its own small box, and the card
-// goes away when nothing is left (or when it is closed).
+// the place and the speakers. Each one opens its own small box. The card stays
+// when everything is done, showing it, and cannot be closed.
 export const CompleteEventCard = ({
   nodeId,
   eventId,
@@ -86,12 +59,11 @@ export const CompleteEventCard = ({
   canEdit,
   onChanged,
 }: CompleteEventCardProps) => {
-  const [closed, setClosed] = useState(() => wasClosed(eventId));
   const [open, setOpen] = useState<Task["key"] | null>(null);
   const tasks = tasksOf(event, canEdit);
   const done = tasks.filter((task) => task.done).length;
 
-  if (closed || tasks.length === 0 || done === tasks.length) return null;
+  if (tasks.length === 0) return null;
 
   return (
     <Paper
@@ -101,30 +73,12 @@ export const CompleteEventCard = ({
       sx={{ p: 2.5, borderRadius: 4 }}
     >
       <Stack spacing={1}>
-        <Stack
-          direction="row"
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
-        >
-          <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-            Completa tu evento
-            <Typography
-              component="span"
-              sx={{ color: "text.secondary", ml: 1 }}
-            >
-              · {done} de {tasks.length}
-            </Typography>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
+          Completa tu evento
+          <Typography component="span" sx={{ color: "text.secondary", ml: 1 }}>
+            · {done} de {tasks.length}
           </Typography>
-          <IconButton
-            aria-label="Cerrar la lista"
-            size="small"
-            onClick={() => {
-              remember(eventId);
-              setClosed(true);
-            }}
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
+        </Typography>
         {tasks.map((task) => (
           <Box
             key={task.key}
