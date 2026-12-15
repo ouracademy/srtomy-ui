@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
 import { NODE_ID } from "./e2e-env";
 
@@ -34,12 +35,19 @@ test.describe(
 
       await page.goto(`/portal/${NODE_ID}/person`);
       await expect(page.getByText("Beto Ruiz")).toBeVisible();
-      const download = page.waitForEvent("download");
-      await page.getByRole("button", { name: "Exportar a Excel" }).click();
+      const button = page.getByRole("button", { name: "Exportar a Excel" });
+      const downloading = page.waitForEvent("download");
+      await button.click();
+      const download = await downloading;
 
-      expect((await download).suggestedFilename()).toMatch(
+      expect(download.suggestedFilename()).toMatch(
         /^personas-sede-central-\d{4}-\d{2}-\d{2}\.xlsx$/,
       );
+      // A real .xlsx is a zip file: it starts with "PK".
+      const file = readFileSync(await download.path());
+      expect(file.subarray(0, 2).toString()).toBe("PK");
+      // Ready for another download once this one ends.
+      await expect(button).toBeEnabled();
     });
   },
 );
