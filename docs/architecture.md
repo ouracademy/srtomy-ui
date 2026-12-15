@@ -194,6 +194,7 @@ There is only one person per church; what changes is where they are and how they
 - **Person → «Pertenece a»**: the person's church, locations, groups and ministries, each with its status and positions; it is changed or removed there, and the person can be added to another place of the same church.
 - **Leading is a position**: there is no leader flag and no `LEADER`. When a church is created, a single position is suggested, «Líder de grupo o ministerio», and a group can have as many as it wants (treasurer, etc.). The directory and the public page show the «Equipo» (whoever holds a position in the node), and «Mis grupos» lists where the person is registered or holds a position.
 - **The node's menu**: «Resumen» (formerly Dashboard), the node's data, a «Sedes» or «Grupos» tab, «Personas», «Eventos y cursos», «Cargos y accesos» and «Directorio».
+- **Exportar a Excel** (flag `release_excel_export`, ouracademy/srtomy-ui#244): `PeopleExportButton` reads every page of the list with the filters on screen and downloads `personas-<nodo>-<fecha>.xlsx`, with the same columns the list shows. The file is built in the browser (`ExcelExportButton`, `xlsx.ts`, [ADR 0003](adr/0003-xlsx-con-write-excel-file.md)); nothing goes to a URL or a log.
 - **Resumen** (`dashboard/`): cards per status and month-by-month growth from `GET /organizations/{id}/growth`. Those with `members.read` on the node see it.
 
 ## Import rules
