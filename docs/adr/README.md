@@ -8,6 +8,6 @@ Formato: `NNNN-titulo-corto.md` con Estado, Contexto, Decisión, Motivo y Consec
 | ---------------------------------------------- | ---------------------------------------------------- |
 | [0001](0001-matt-pocock-skills.md)             | Dejamos spec-kit y addy por el stack de Matt Pocock. |
 | [0002](0002-ocultar-registrar-otra-iglesia.md) | «Registrar otra iglesia» queda oculto.               |
-| [0003](0003-xlsx-sin-dependencia.md)           | Los .xlsx se escriben sin una librería.              |
+| [0003](0003-xlsx-con-write-excel-file.md)      | Los .xlsx se escriben con write-excel-file.          |
 
 Las de srtomy-api están en su propio `docs/adr/`.
