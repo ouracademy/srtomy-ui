@@ -1,7 +1,7 @@
 "use client";
 
 import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
-import { Button } from "@mui/material";
+import { IconButton, Tooltip } from "@mui/material";
 import { useContext, useId } from "react";
 import useSWRMutation from "swr/mutation";
 import { downloadFile } from "./excelExport";
@@ -14,8 +14,9 @@ type ExcelExportButtonProps = Readonly<{
   file: () => Promise<Uint8Array>;
 }>;
 
-// «Exportar a Excel»: builds the screen's file in the browser and downloads
-// it. Busy and disabled while it runs, so one click is one file.
+// «Exportar a Excel»: a download icon with its name in a tooltip. Builds the
+// screen's file in the browser and downloads it. Busy and disabled while it
+// runs, so one click is one file.
 export const ExcelExportButton = ({
   fileName,
   file,
@@ -35,14 +36,18 @@ export const ExcelExportButton = ({
   };
 
   return (
-    <Button
-      variant="outlined"
-      startIcon={<FileDownloadOutlined />}
-      loading={isMutating}
-      onClick={() => void exportFile()}
-      sx={{ borderRadius: "999px", width: { xs: "100%", sm: "auto" } }}
-    >
-      Exportar a Excel
-    </Button>
+    // The span keeps the tooltip working while the button is disabled.
+    <Tooltip title="Exportar a Excel">
+      <span>
+        <IconButton
+          aria-label="Exportar a Excel"
+          color="primary"
+          loading={isMutating}
+          onClick={() => void exportFile()}
+        >
+          <FileDownloadOutlined />
+        </IconButton>
+      </span>
+    </Tooltip>
   );
 };
