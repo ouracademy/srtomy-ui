@@ -53,6 +53,11 @@ test.describe(
       // The icon says what it does in its tooltip.
       await button.hover();
       await expect(page.getByRole("tooltip")).toHaveText("Exportar a Excel");
+      // Fully faded in, so the capture shows it.
+      await expect(page.locator(".MuiTooltip-tooltip")).toHaveCSS(
+        "opacity",
+        "1",
+      );
     });
   },
 );
