@@ -120,6 +120,12 @@ test.describe("Personas › Registro", story, () => {
     await expect(page.getByText("Líder de grupo o ministerio")).toBeVisible();
     await expect(page.getByText("Ujier")).toBeVisible();
 
+    // A step of the flow for the PR's captures (scripts/evidence.mts): the form before saving.
+    await test.info().attach("captura: el formulario lleno, antes de guardar", {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
+
     //8. Envío final
     const saved = page.waitForRequest(
       (request) =>

@@ -93,6 +93,66 @@ describe("shots", () => {
       { title: "registra a una persona", path: "/b.png" },
     ]);
   });
+  it("puts the steps a test attaches before its final screen, in order", () => {
+    const suites = [
+      {
+        specs: [
+          {
+            ...spec("people.spec.ts", 8),
+            title: "exporta a las personas @captura",
+            tests: [
+              {
+                results: [
+                  {
+                    status: "passed",
+                    attachments: [
+                      {
+                        name: "captura: la lista con el botón",
+                        path: "/1.png",
+                      },
+                      { name: "trace", path: "/trace.zip" },
+                      { name: "captura:el archivo bajado", body: "aGk=" },
+                      { name: "screenshot", path: "/fin.png" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    expect(shots(suites)).toEqual([
+      { title: "la lista con el botón", path: "/1.png" },
+      { title: "el archivo bajado", body: "aGk=" },
+      { title: "exporta a las personas", path: "/fin.png" },
+    ]);
+  });
+
+  it("ignores an attached step with no picture", () => {
+    const suites = [
+      {
+        specs: [
+          {
+            ...spec("people.spec.ts", 8),
+            tests: [
+              {
+                results: [
+                  {
+                    status: "passed",
+                    attachments: [{ name: "captura: nada" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    expect(shots(suites)).toEqual([]);
+  });
 });
 
 describe("comment", () => {
