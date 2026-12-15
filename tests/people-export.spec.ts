@@ -47,9 +47,12 @@ test.describe(
       const file = readFileSync(await download.path());
       expect(file.subarray(0, 2).toString()).toBe("PK");
       // Ready for another download once this one ends: while busy MUI fades
-      // the label to transparent, so wait for its color (primary) to return.
+      // the icon to transparent, so wait for its color (primary) to return.
       await expect(button).toBeEnabled();
       await expect(button).toHaveCSS("color", "rgb(25, 118, 210)");
+      // The icon says what it does in its tooltip.
+      await button.hover();
+      await expect(page.getByRole("tooltip")).toHaveText("Exportar a Excel");
     });
   },
 );
