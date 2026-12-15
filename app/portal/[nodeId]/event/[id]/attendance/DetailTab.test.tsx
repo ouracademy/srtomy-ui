@@ -99,6 +99,17 @@ describe("DetailTab", () => {
     );
   });
 
+  it("puts the speakers above the notices", () => {
+    setup({ ...base, speakers: [{ id: "s1", fullName: "Sarah Mitchell" }] });
+
+    const speakers = screen.getByRole("region", { name: "Ponentes" });
+    const notices = screen.getByTestId("notices");
+    expect(
+      speakers.compareDocumentPosition(notices) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("has no speakers card without speakers", () => {
     setup(base);
 
