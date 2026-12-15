@@ -2,14 +2,16 @@
 
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { Grid, Paper, Stack, Typography } from "@mui/material";
+import { Grid, Stack } from "@mui/material";
 import { CompleteEventCard } from "./CompleteEventCard";
 import { ContainerNotice } from "./ContainerNotice";
+import { EventDescriptionCard } from "./EventDescriptionCard";
 import { InheritedRegistrationsPanel } from "./InheritedRegistrationsPanel";
 import { NoticesPanel } from "./NoticesPanel";
 import { ProgramSection } from "./ProgramSection";
 import { RegistrationList } from "./RegistrationList";
 import { RegistrationSummary } from "./RegistrationSummary";
+import { SpeakersCard } from "./SpeakersCard";
 
 type Can = ReturnType<typeof usePermissions>["can"];
 
@@ -70,13 +72,13 @@ export const DetailTab = ({
               onChanged={onChanged}
             />
           )}
-          {event.description && (
-            <Paper variant="outlined" sx={{ p: 3, borderRadius: 4 }}>
-              <Typography sx={{ whiteSpace: "pre-line" }}>
-                {event.description}
-              </Typography>
-            </Paper>
-          )}
+          <EventDescriptionCard
+            nodeId={nodeId}
+            eventId={eventId}
+            event={event}
+            canEdit={can("events.write")}
+            onChanged={onChanged}
+          />
           {event.parentEventId ? (
             <ContainerNotice nodeId={nodeId} event={event} />
           ) : (
@@ -107,6 +109,7 @@ export const DetailTab = ({
       </Grid>
       <Grid size={{ xs: 12, md: 4 }}>
         <Stack spacing={3}>
+          <SpeakersCard speakers={speakers} />
           <NoticesPanel eventId={eventId} canPost={can("events.write")} />
           {can("registrations.read") && hasOwnRegistration && (
             <RegistrationSummary
@@ -115,31 +118,6 @@ export const DetailTab = ({
               subEvents={subEvents}
               can={registrationCan}
             />
-          )}
-          {speakers.length > 0 && (
-            <Paper
-              variant="outlined"
-              component="section"
-              aria-label="Ponentes"
-              sx={{ p: 2.5, borderRadius: 4 }}
-            >
-              <Stack spacing={1.5}>
-                <Typography
-                  variant="h6"
-                  component="h2"
-                  sx={{
-                    fontWeight: 700,
-                  }}
-                >
-                  Ponentes
-                </Typography>
-                {speakers.map((speaker) => (
-                  <Typography key={speaker.id}>
-                    {speaker.fullName ?? speaker.name}
-                  </Typography>
-                ))}
-              </Stack>
-            </Paper>
           )}
         </Stack>
       </Grid>

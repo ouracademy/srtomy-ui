@@ -1,34 +1,18 @@
 "use client";
 
 import { Box, Popover, Stack, Typography } from "@mui/material";
-import { useMemo, useState, type ReactNode } from "react";
-import {
-  FormContainer,
-  useForm,
-  type UseFormReturn,
-} from "react-hook-form-mui";
-import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import type { ReactNode } from "react";
+import { FormContainer, type UseFormReturn } from "react-hook-form-mui";
 import type { EventDetailFormData } from "@/app/(components)/EventForm";
 import { SaveButton } from "@/app/(components)/SaveButton";
-import { EditEventDialog } from "./EditEventDialog";
-import {
-  describeChange,
-  type EditOption,
-  type EventChange,
-} from "./eventChange";
-import { eventFormValues } from "./eventFormValues";
-import { useSaveEvent } from "./useSaveEvent";
+import { type EventChange } from "./eventChange";
+import { useEventEdit, type EventEditTarget } from "./useEventEdit";
 
-export type EventCardPlace = Readonly<{
-  nodeId: string;
-  eventId: string;
-  event: EventResponse;
-  // The chip of the header, which the card hangs from.
-  anchor: HTMLElement;
-  close: () => void;
-  // The event was saved: read it again.
-  saved: () => void;
-}>;
+export type EventCardPlace = EventEditTarget &
+  Readonly<{
+    // The chip of the header, which the card hangs from.
+    anchor: HTMLElement;
+  }>;
 
 type EventCardProps = EventCardPlace &
   Readonly<{
@@ -69,30 +53,15 @@ export const EventCard = ({
   footer,
   children,
 }: EventCardProps) => {
-  const initial = useMemo(() => eventFormValues(event), [event]);
-  const form = useForm({ defaultValues: initial });
-  const repeats = Boolean(event.recurrence);
-  const [pending, setPending] = useState<EventDetailFormData | null>(null);
-
-  const saveEvent = useSaveEvent({ nodeId, eventId, initial, repeats, saved });
-  const save = async (values: EventDetailFormData, option: EditOption) => {
-    await saveEvent(values, option);
-    setPending(null);
-  };
-
-  const submit = async (values: EventDetailFormData) => {
-    const change = describeChange(initial, values);
-    if (!isForThisCard(change)) {
-      close();
-      return;
-    }
-    if (canSave && !canSave(values, form, change)) return;
-    if (repeats) {
-      setPending(values);
-      return;
-    }
-    await save(values, "THIS_EVENT");
-  };
+  const { form, repeats, submit, confirmation } = useEventEdit({
+    nodeId,
+    eventId,
+    event,
+    close,
+    saved,
+    isForThisPart: isForThisCard,
+    canSave,
+  });
 
   return (
     <>
@@ -139,15 +108,7 @@ export const EventCard = ({
           </Stack>
         </FormContainer>
       </Popover>
-      {pending && (
-        <EditEventDialog
-          open
-          repeats={repeats}
-          change={describeChange(initial, pending)}
-          close={() => setPending(null)}
-          onConfirm={(option) => save(pending, option)}
-        />
-      )}
+      {confirmation}
     </>
   );
 };
