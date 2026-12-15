@@ -1,0 +1,45 @@
+import { test, expect } from "./fixtures";
+import { NODE_ID } from "./e2e-env";
+
+const json = (body: unknown) => ({
+  status: 200,
+  contentType: "application/json",
+  body: JSON.stringify(body),
+});
+
+test.describe(
+  "Personas › Exportar a Excel",
+  { tag: "@story", annotation: { type: "issue", description: "#244" } },
+  () => {
+    test("descarga las personas de la lista con el nombre de la sede y la fecha @captura", async ({
+      page,
+    }) => {
+      await page.route(`**/v1/organizations/${NODE_ID}`, (route) =>
+        route.fulfill(
+          json({ id: NODE_ID, name: "Sede Central", type: "LOCATION" }),
+        ),
+      );
+      await page.route("**/v1/people?*", (route) =>
+        route.fulfill(
+          json({
+            content: [
+              { id: "p1", fullName: "Ana Díaz", memberState: "MEMBER" },
+              { id: "p2", fullName: "Beto Ruiz", memberState: "VISITOR" },
+            ],
+            totalElements: 2,
+            totalPages: 1,
+          }),
+        ),
+      );
+
+      await page.goto(`/portal/${NODE_ID}/person`);
+      await expect(page.getByText("Beto Ruiz")).toBeVisible();
+      const download = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Exportar a Excel" }).click();
+
+      expect((await download).suggestedFilename()).toMatch(
+        /^personas-sede-central-\d{4}-\d{2}-\d{2}\.xlsx$/,
+      );
+    });
+  },
+);

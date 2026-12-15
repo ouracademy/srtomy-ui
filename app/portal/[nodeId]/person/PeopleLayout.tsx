@@ -19,6 +19,7 @@ import {
   memberStates,
 } from "@/app/(components)/memberState";
 import { queryWith, searchQueryFor } from "@/app/(components)/searchQuery";
+import { PeopleExportButton } from "./PeopleExportButton";
 
 // The URL parameter that holds the state filter.
 export const STATE_PARAM = "estado";
@@ -77,9 +78,20 @@ export function PeopleLayout({
             Quienes visitan, asisten y son miembros.
           </Typography>
         </Box>
-        <AddButton href={`/portal/${nodeId}/person/create`}>
-          Agregar persona
-        </AddButton>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
+          <PeopleExportButton
+            nodeId={nodeId}
+            searchText={searchParams.get("search") || ""}
+            memberState={state}
+          />
+          <AddButton href={`/portal/${nodeId}/person/create`}>
+            Agregar persona
+          </AddButton>
+        </Stack>
       </Box>
 
       <Paper variant="outlined" sx={{ borderRadius: 5, overflow: "hidden" }}>
