@@ -15,10 +15,9 @@ import { Box } from "@mui/material";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { returnToFrom } from "@/app/returnTo";
 import { withPersonParam } from "./withPersonParam";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
-export default function CreatePerson(props: {
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function CreatePerson(props: RouteProps<"nodeId">) {
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);
   const params = React.use(props.params);

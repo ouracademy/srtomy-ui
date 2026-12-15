@@ -11,13 +11,12 @@ import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import Loading from "@/app/(components)/Loading";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { AttendanceSelfPage } from "./AttendanceSelfPage";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // /a/{token}: the page of the QR of an event. Anyone who scans it can mark that
 // they came; the code only works around the event and is renewed every few
 // minutes, so one that was not made by us answers 404.
-export default function AttendanceSelfRoute(props: {
-  params: Promise<{ token: string }>;
-}) {
+export default function AttendanceSelfRoute(props: RouteProps<"token">) {
   const { token } = React.use(props.params);
   const {
     isAuthenticated,

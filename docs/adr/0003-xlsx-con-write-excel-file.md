@@ -12,7 +12,7 @@ Una primera versión de este PR escribía el `.xlsx` a mano, sin librería. La Q
 
 Tamaños: un ejemplo mínimo de escritura para el navegador, minificado y con gzip.
 
-- **write-excel-file** 4.1.17 (MIT, 20 KB): hecha para escribir `.xlsx` en el navegador. Trae `archiver-node`, que pide `minimatch` `^10.2.2`, y `pnpm audit` marca dos avisos moderados de esa versión (GHSA-g3hv-75wg-m249 y GHSA-c859-jr93-m5j4), corregidos en `minimatch` 11.0.8.
+- **write-excel-file** 4.1.17 (MIT, 20 KB): hecha para escribir `.xlsx` en el navegador. Trae `archiver-node` 8, que pide `minimatch` `^10.2.2`, y `pnpm audit` marca dos avisos moderados de esa versión (GHSA-g3hv-75wg-m249 y GHSA-c859-jr93-m5j4), corregidos en `minimatch` 11.0.8.
 - **write-excel-file** 4.1.1 (junio de 2026): sin avisos, pero sin los arreglos de las versiones 4.1.2 a 4.1.17, entre ellos texto igual a `"constructor"` o `"toString"` (4.1.2), el filtro de caracteres que XML no admite (4.1.4) y el texto con la forma `_xHHHH_` (4.1.10).
 - **exceljs** 4.4.0 (MIT, 263 KB): más funciones, la última versión estable es de 2023, y tiene avisos en `unzipper`, `uuid` y `glob`, de lectura o de Node.
 - **xlsx** (SheetJS): la versión de npm (0.18.5, 92 KB) tiene dos avisos altos al leer archivos; las versiones corregidas solo se publican en el CDN de SheetJS, fuera de npm, de `pnpm audit` y de Dependabot.
@@ -22,7 +22,7 @@ Tamaños: un ejemplo mínimo de escritura para el navegador, minificado y con gz
 
 Usamos write-excel-file, fijada en `4.1.17` sin `^`. `app/(components)/xlsx.ts` la importa con `import()` al exportar, así que no pesa en la carga de ninguna página, y la llama con `worker: false`.
 
-Los dos avisos de `minimatch` se corrigen, no se ignoran: `pnpm.overrides` de `package.json` sube a `^11.0.8` solo el `minimatch` que piden `archiver-node` y `readdir-glob` (la única cadena por la que llega). No hay ningún aviso ignorado, y `pnpm audit --prod` falla con cualquier aviso.
+Los dos avisos de `minimatch` se corrigen, no se ignoran. No se puede actualizar el padre: write-excel-file 4.1.17 es su última versión y pide `archiver-node` 8. Por eso `pnpm.overrides` de `package.json` sube a `^11.0.8` solo el `minimatch` que piden `archiver-node` y `readdir-glob` (la única cadena por la que llega). No hay ningún aviso ignorado, y `pnpm audit --prod` falla con cualquier aviso.
 
 ## Motivo
 
@@ -44,5 +44,5 @@ Sin workers, porque una exportación son unos miles de filas como mucho y un wor
 ## Consecuencias
 
 - `package.json` suma `write-excel-file` y dos entradas en `pnpm.overrides`; `pnpm-lock.yaml` suma sus dependencias.
-- Al subir write-excel-file: correr las pruebas de `xlsx.test.ts` y quitar los overrides de `minimatch` cuando `archiver-node` ya pida una versión sin avisos. Un aviso nuevo se trata igual: primero se busca una versión corregida.
+- Los overrides de `minimatch` se quitan cuando write-excel-file pida `archiver-node` 9 o más: `archiver-node` 9 ya no usa `minimatch` 10, pero write-excel-file 4.1.17, su última versión, sigue pidiendo `archiver-node` 8. Está en la deuda técnica (ítem 38). Al subir write-excel-file se corren las pruebas de `xlsx.test.ts`. Un aviso nuevo se trata igual: primero se actualiza, y si no hay versión que lo corrija se busca un override acotado.
 - Si un día hace falta formato, fechas, fórmulas o varias hojas, write-excel-file ya lo tiene; para leer `.xlsx` se vuelve a pasar por `choose-dependency`.
