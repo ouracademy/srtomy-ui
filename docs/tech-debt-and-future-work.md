@@ -53,7 +53,6 @@ Lo que quedó fuera al ordenar las pruebas de los tres repos por niveles (skill 
 - **Evaluaciones del agente en un workflow propio**: hoy `pnpm eval` (el modelo real con LangSmith) se corre a mano. Un workflow aparte en srtomy-agent, a mano (`workflow_dispatch`) y en los PR que toquen `src/prompt.ts`, `src/tools/search.ts`, `src/tools/describe.ts` u `openapi/`, que falle si las operaciones correctas bajan del 90 % o las confirmaciones del 100 %. Necesita `ANTHROPIC_API_KEY` y `LANGSMITH_API_KEY` como secretos de GitHub del agente, y tiene costo por corrida.
 - **Prueba smoke entre sistemas**: uno o dos flujos (entrar al portal, leer un nodo, una pregunta al asistente) contra el entorno de dev después de cada despliegue, con servicios reales. Necesita credenciales de dev para el CI.
 - **Un recorrido `@journey` de evento con inscripción y asistencia**: hoy solo hay dos (alta de iglesia, aceptar una invitación). Faltaría «se crea un evento con inscripción, alguien se inscribe y se marca su ingreso».
-- **Bajar a component «sin permiso de edición no se muestra Guardar»** (`tests/location.spec.ts`): antes hace falta una prueba de `PortalMenu` de que el menú esconde lo que el permiso no deja ver.
 
 ## Trabajo futuro: asistente de IA (#168)
 
