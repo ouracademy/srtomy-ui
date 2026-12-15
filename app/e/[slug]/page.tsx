@@ -17,14 +17,13 @@ import { copyLink } from "@/app/(components)/copyLink";
 import { sharedEventPath } from "@/app/(components)/eventSharing";
 import { cancelRegistrationPath } from "./cancelRegistrationPath";
 import { SharedEventPage, type SignUp } from "./SharedEventPage";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // Page of the link of an event or course (/e/{slug}). Anyone with an open link
 // can see it and, if the event takes sign-ups, sign up with a ticket (with an
 // account only if the organizers ask for it). One the
 // visitor cannot open answers 404; signing in may be what it needs.
-export default function SharedEventRoute(props: {
-  params: Promise<{ slug: string }>;
-}) {
+export default function SharedEventRoute(props: RouteProps<"slug">) {
   const { slug } = React.use(props.params);
   const alert = React.useContext(SnackbarContext);
   const {

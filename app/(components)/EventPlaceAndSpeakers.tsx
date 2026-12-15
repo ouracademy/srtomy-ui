@@ -5,19 +5,12 @@ import { AutocompleteElement, useFormContext } from "react-hook-form-mui";
 import { useDebounce } from "use-debounce";
 import { useGetOrganizationsById, useGetPeople } from "@/app/(api)/generated";
 import { filledTextFieldSx } from "./filledField";
+import { initials } from "./initials";
 import { DEBOUNCE_WAIT_MS } from "./helpers/debouncing";
 
 type FieldProps = Readonly<{ nodeId: string }>;
 
 type Speaker = { id: string; label: string };
-
-const initials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
 
 const FieldLabel = ({
   htmlFor,
