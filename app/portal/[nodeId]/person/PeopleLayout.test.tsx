@@ -1,7 +1,15 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { PeopleLayout } from "./PeopleLayout";
+
+const getPeople = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(api)/generated", () => ({
+  getPeople,
+  useGetMePermissions: () => ({ data: ["members.read"], isLoading: false }),
+  useGetOrganizationsById: () => ({ data: { name: "Central" } }),
+}));
 
 const replace = vi.fn();
 let search = "";
@@ -95,5 +103,32 @@ describe("PeopleLayout", () => {
     await user.click(screen.getByRole("button", { name: "Todos" }));
 
     expect(replace).toHaveBeenCalledWith("/portal/n1/person?");
+  });
+
+  it("exports the people with the filters of the url", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:local");
+    URL.revokeObjectURL = vi.fn();
+    const save = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
+    getPeople.mockResolvedValue({ content: [], totalPages: 1 });
+    search = "search=ana&estado=MEMBER";
+    render(
+      <FlagsProvider values={{ release_excel_export: true }}>
+        <PeopleLayout nodeId="n1">
+          <p>x</p>
+        </PeopleLayout>
+      </FlagsProvider>,
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Exportar a Excel" }),
+    );
+
+    await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
+    expect(getPeople).toHaveBeenCalledWith(
+      expect.objectContaining({ searchText: "ana", memberState: "MEMBER" }),
+    );
+    save.mockRestore();
   });
 });
