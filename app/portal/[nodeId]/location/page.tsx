@@ -23,12 +23,11 @@ import {
   toGroupInitialValues,
   toUpdateLocationChildRequest,
 } from "./groups/groupEdit";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // Details of the current node, whatever its type. The nodes under it are in
 // the «Sedes» / «Grupos» tab.
-export default function NodeDetails(props: {
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function NodeDetails(props: RouteProps<"nodeId">) {
   const { nodeId } = React.use(props.params);
   const {
     data: node,

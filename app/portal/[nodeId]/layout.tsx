@@ -16,6 +16,7 @@ import { useGetOrganizationsById } from "@/app/(api)/generated";
 import { usePermissions, type Permission } from "@/app/(hooks)/usePermissions";
 import { nodeTypeLabels } from "@/app/(components)/organizationTree";
 import { childrenLabels } from "@/app/(components)/childrenLabels";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // `needs` hides an item unless the user holds one of those permissions on this
 // node (so a plain member sees no administration); the API still rejects the
@@ -70,10 +71,9 @@ const menuItems = (type: string | undefined) => [
   { label: "WhatsApp", path: "/whatsapp", Icon: WhatsAppIcon },
 ];
 
-export default function NodeLayout(props: {
-  children: React.ReactNode;
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function NodeLayout(
+  props: RouteProps<"nodeId"> & Readonly<{ children: React.ReactNode }>,
+) {
   const children = props.children;
   const params = React.use(props.params);
   const nodeId = params.nodeId;
