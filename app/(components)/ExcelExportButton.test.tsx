@@ -48,6 +48,18 @@ describe("ExcelExportButton", () => {
     );
   });
 
+  it("is a download icon whose name shows in a tooltip", async () => {
+    renderButton(async () => new Uint8Array([1]));
+    const button = screen.getByRole("button", { name: "Exportar a Excel" });
+
+    expect(button).not.toHaveTextContent("Exportar a Excel");
+    await userEvent.hover(button);
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Exportar a Excel",
+    );
+  });
+
   it("cannot be pressed again while the export runs", async () => {
     let finish: (bytes: Uint8Array) => void = () => undefined;
     const file = vi.fn(
