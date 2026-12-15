@@ -4,11 +4,12 @@ import React from "react";
 import { deletePublicRegistrationsByCancelCode } from "@/app/(api)/generated";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { CancelRegistrationPage } from "./CancelRegistrationPage";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // /e/{slug}/cancelar/{code}: the link to cancel a sign-up, for whoever kept it.
-export default function CancelRegistrationRoute(props: {
-  params: Promise<{ slug: string; code: string }>;
-}) {
+export default function CancelRegistrationRoute(
+  props: RouteProps<"code" | "slug">,
+) {
   const { slug, code } = React.use(props.params);
 
   return (

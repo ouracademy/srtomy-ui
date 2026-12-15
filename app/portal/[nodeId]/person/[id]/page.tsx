@@ -25,6 +25,7 @@ import { Box, Stack } from "@mui/material";
 import { DeletePersonButton } from "@/app/portal/[nodeId]/person/DeletePersonButton";
 import { useRouter } from "next/navigation";
 import React from "react";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // How the person stands in this node: a visitor who does not lead it when
 // none is recorded.
@@ -45,9 +46,7 @@ const standingIn = (
   } as const;
 };
 
-export default function PersonEdit(props: {
-  params: Promise<{ id: string; nodeId: string }>;
-}) {
+export default function PersonEdit(props: RouteProps<"id" | "nodeId">) {
   const params = React.use(props.params);
   const { id, nodeId } = params;
 
