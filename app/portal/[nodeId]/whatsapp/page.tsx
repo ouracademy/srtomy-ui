@@ -20,6 +20,7 @@ import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { ChurchWhatsAppCard } from "./ChurchWhatsAppCard";
 import { MyWhatsAppCard } from "./MyWhatsAppCard";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // WhatsApp of the church, in two parts: connecting the church's number (whoever
 // can edit the church) and linking one's own WhatsApp to one's account (any
@@ -29,9 +30,7 @@ import { MyWhatsAppCard } from "./MyWhatsAppCard";
 const waitForConfirmation = 60_000;
 const checkEvery = 3000;
 
-export default function WhatsAppPage(props: {
-  params: Promise<{ nodeId: string }>;
-}) {
+export default function WhatsAppPage(props: RouteProps<"nodeId">) {
   const { nodeId } = React.use(props.params);
   const alert = React.useContext(SnackbarContext);
   const { can } = usePermissions(nodeId);

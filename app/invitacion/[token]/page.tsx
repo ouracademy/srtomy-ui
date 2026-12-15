@@ -16,13 +16,12 @@ import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { suggestedNames, type PersonName } from "@/app/(components)/userNames";
 import { InvitationAccept } from "./InvitationAccept";
+import type { RouteProps } from "@/app/(components)/routeParams";
 
 // Public page of an invitation link (/invitacion/{token}). Anyone can read
 // what the invitation is; accepting needs a session, whose verified email the
 // API compares with the invited one.
-export default function InvitationPage(props: {
-  params: Promise<{ token: string }>;
-}) {
+export default function InvitationPage(props: RouteProps<"token">) {
   const { token } = React.use(props.params);
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);

@@ -22,6 +22,7 @@ Prettier, TypeScript (`tsconfig.json`) and ESLint (`eslint.config.mjs`) enforce 
 - The API types come from `app/(api)/generated/`; do not write them by hand or copy them elsewhere. A form's types come from its schema (`z.infer`).
 - Import with `@/` across folders and with a relative path inside the same folder.
 - The id of any srtomy-api entity (person, organization, location, group, event, position) is always a `string` (UUID), never a `number`. Do not convert it with `Number(...)` or `parseInt(...)`, validate it with `z.number()`, or type it `number | string` "just in case". This applies to the frontend types, the zod schemas that validate ids chosen in a form (positions, speakers, members, leaders) and the `params` of an `[id]` or `[nodeId]` route.
+- A page or layout of a dynamic route types its props with `RouteProps<"nodeId" | "id">` (`app/(components)/routeParams.ts`), which types every param as text, as Next passes it; it never declares its own `params` shape. A param needed as another type is converted with a named helper next to that file, with its test.
 
 ## Components
 
