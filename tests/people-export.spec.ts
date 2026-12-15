@@ -46,8 +46,10 @@ test.describe(
       // A real .xlsx is a zip file: it starts with "PK".
       const file = readFileSync(await download.path());
       expect(file.subarray(0, 2).toString()).toBe("PK");
-      // Ready for another download once this one ends.
+      // Ready for another download once this one ends: while busy MUI fades
+      // the label to transparent, so wait for its color (primary) to return.
       await expect(button).toBeEnabled();
+      await expect(button).toHaveCSS("color", "rgb(25, 118, 210)");
     });
   },
 );
