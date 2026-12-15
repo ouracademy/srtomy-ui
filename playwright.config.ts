@@ -66,8 +66,9 @@ export default defineConfig({
       NEXT_PUBLIC_AGENT_URL: AGENT_URL,
       // Playwright cannot intercept calls the Next server makes, so the flag
       // provider is replaced by fixed values (all flags off) and PostHog is
-      // never called. Empty on purpose: a spec that needs a flag on adds it.
-      FLAGS_FIXED_VALUES: "{}",
+      // never called. A spec that needs a flag on adds it here.
+      // release_excel_export: tests/people-export.spec.ts (#244).
+      FLAGS_FIXED_VALUES: '{"release_excel_export":true}',
     },
   },
 });
