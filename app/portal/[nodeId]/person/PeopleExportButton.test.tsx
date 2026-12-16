@@ -2,10 +2,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  itHidesTheExportWithoutFlagOrPermission,
+  itHidesTheExportWithoutPermission,
   trackDownloads,
 } from "@/app/(components)/trackDownloads.test-utils";
-import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { PeopleExportButton } from "./PeopleExportButton";
 
 const api = vi.hoisted(() => ({
@@ -26,20 +25,18 @@ beforeEach(() => {
   api.getPeople.mockReset();
 });
 
-const renderButton = (flagOn: boolean, filters = {}) =>
+const renderButton = (filters = {}) =>
   render(
-    <FlagsProvider values={{ release_excel_export: flagOn }}>
-      <PeopleExportButton
-        nodeId="n1"
-        searchText=""
-        memberState={undefined}
-        {...filters}
-      />
-    </FlagsProvider>,
+    <PeopleExportButton
+      nodeId="n1"
+      searchText=""
+      memberState={undefined}
+      {...filters}
+    />,
   );
 
 describe("PeopleExportButton", () => {
-  itHidesTheExportWithoutFlagOrPermission(renderButton, () => {
+  itHidesTheExportWithoutPermission(renderButton, () => {
     api.permissions = ["events.read"];
   });
 
@@ -49,7 +46,7 @@ describe("PeopleExportButton", () => {
     api.getPeople
       .mockResolvedValueOnce({ content: [{ id: "p1" }], totalPages: 2 })
       .mockResolvedValueOnce({ content: [{ id: "p2" }], totalPages: 2 });
-    renderButton(true, { searchText: "ana", memberState: "MEMBER" });
+    renderButton({ searchText: "ana", memberState: "MEMBER" });
 
     await userEvent.click(
       screen.getByRole("button", { name: "Exportar a Excel" }),

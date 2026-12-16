@@ -6,7 +6,6 @@ import { allPages, exportFileName } from "@/app/(components)/excelExport";
 import { xlsxFile } from "@/app/(components)/xlsx";
 import type { MemberState } from "@/app/(components)/memberState";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
-import { FlagGate } from "@/app/portal/flags/FlagGate";
 import { peopleRows } from "./peopleExport";
 
 type PeopleExportButtonProps = Readonly<{
@@ -16,15 +15,8 @@ type PeopleExportButtonProps = Readonly<{
   memberState: MemberState | undefined;
 }>;
 
-/** «Exportar a Excel» of the people screen, behind `release_excel_export`. */
-export const PeopleExportButton = (props: PeopleExportButtonProps) => (
-  <FlagGate flag="release_excel_export">
-    <PeopleExport {...props} />
-  </FlagGate>
-);
-
-// The whole filtered list, every page of it.
-const PeopleExport = ({
+/** «Exportar a Excel» of the people screen: the whole filtered list, every page of it. */
+export const PeopleExportButton = ({
   nodeId,
   searchText,
   memberState,

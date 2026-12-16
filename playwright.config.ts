@@ -64,12 +64,9 @@ export default defineConfig({
       NEXT_PUBLIC_AUTH0_CLIENT_ID: "e2e-client",
       NEXT_PUBLIC_API_URL: "http://localhost:8080",
       NEXT_PUBLIC_AGENT_URL: AGENT_URL,
-      // Playwright cannot intercept calls the Next server makes, so the flag
-      // provider is replaced by fixed values (all flags off) and PostHog is
-      // never called. A spec that needs a flag on adds it here.
-      // release_excel_export: tests/people-export.spec.ts and
-      // tests/attendance-export.spec.ts (#244).
-      FLAGS_FIXED_VALUES: '{"release_excel_export":true}',
+      // Playwright cannot intercept calls the Next server makes, so PostHog is
+      // never called and every flag is off. A spec that needs a flag on sets
+      // FLAGS_FIXED_VALUES here, e.g. '{"release_<feature>":true}'.
     },
   },
 });
