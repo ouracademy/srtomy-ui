@@ -3,9 +3,11 @@
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { Grid, Stack } from "@mui/material";
+import { useState } from "react";
 import { CompleteEventCard } from "./CompleteEventCard";
 import { ContainerNotice } from "./ContainerNotice";
 import { EventDescriptionCard } from "./EventDescriptionCard";
+import { EventSpeakersPopover } from "./EventSpeakersPopover";
 import { InheritedRegistrationsPanel } from "./InheritedRegistrationsPanel";
 import { NoticesPanel } from "./NoticesPanel";
 import { ProgramSection } from "./ProgramSection";
@@ -33,6 +35,8 @@ export const DetailTab = ({
   can,
   onChanged,
 }: DetailTabProps) => {
+  // The chip of the speakers that the card to change them hangs from.
+  const [speakersChip, setSpeakersChip] = useState<HTMLElement | null>(null);
   const isRecurrent = Boolean(event.recurrence);
   // A sub-event that inherits its registration or has none does not set one up.
   const hasOwnRegistration =
@@ -109,7 +113,10 @@ export const DetailTab = ({
       </Grid>
       <Grid size={{ xs: 12, md: 4 }}>
         <Stack spacing={3}>
-          <SpeakersCard speakers={speakers} />
+          <SpeakersCard
+            speakers={speakers}
+            onEdit={can("events.write") ? setSpeakersChip : undefined}
+          />
           <NoticesPanel eventId={eventId} canPost={can("events.write")} />
           {can("registrations.read") && hasOwnRegistration && (
             <RegistrationSummary
@@ -121,6 +128,19 @@ export const DetailTab = ({
           )}
         </Stack>
       </Grid>
+      {speakersChip && (
+        <EventSpeakersPopover
+          nodeId={nodeId}
+          eventId={eventId}
+          event={event}
+          anchor={speakersChip}
+          close={() => setSpeakersChip(null)}
+          saved={() => {
+            setSpeakersChip(null);
+            onChanged();
+          }}
+        />
+      )}
     </Grid>
   );
 };
