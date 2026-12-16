@@ -1,7 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { PeopleLayout } from "./PeopleLayout";
 
 const getPeople = vi.hoisted(() => vi.fn());
@@ -114,11 +113,9 @@ describe("PeopleLayout", () => {
     getPeople.mockResolvedValue({ content: [], totalPages: 1 });
     search = "search=ana&estado=MEMBER";
     render(
-      <FlagsProvider values={{ release_excel_export: true }}>
-        <PeopleLayout nodeId="n1">
-          <p>x</p>
-        </PeopleLayout>
-      </FlagsProvider>,
+      <PeopleLayout nodeId="n1">
+        <p>x</p>
+      </PeopleLayout>,
     );
 
     await userEvent.click(

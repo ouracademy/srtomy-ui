@@ -2,10 +2,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  itHidesTheExportWithoutFlagOrPermission,
+  itHidesTheExportWithoutPermission,
   trackDownloads,
 } from "@/app/(components)/trackDownloads.test-utils";
-import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { AttendanceExportButton } from "./AttendanceExportButton";
 
 const api = vi.hoisted(() => ({
@@ -39,20 +38,18 @@ beforeEach(() => {
   api.xlsx.mockReset();
 });
 
-const renderButton = (flagOn: boolean, search = "") =>
+const renderButton = (search = "") =>
   render(
-    <FlagsProvider values={{ release_excel_export: flagOn }}>
-      <AttendanceExportButton
-        nodeId="n1"
-        eventId="e1"
-        title="Culto dominical"
-        search={search}
-      />
-    </FlagsProvider>,
+    <AttendanceExportButton
+      nodeId="n1"
+      eventId="e1"
+      title="Culto dominical"
+      search={search}
+    />,
   );
 
 describe("AttendanceExportButton", () => {
-  itHidesTheExportWithoutFlagOrPermission(renderButton, () => {
+  itHidesTheExportWithoutPermission(renderButton, () => {
     api.permissions = ["events.read"];
   });
 
@@ -77,7 +74,7 @@ describe("AttendanceExportButton", () => {
       ticketOnly: 0,
       guests: 3,
     });
-    renderButton(true, "a");
+    renderButton("a");
 
     await userEvent.click(
       screen.getByRole("button", { name: "Exportar a Excel" }),

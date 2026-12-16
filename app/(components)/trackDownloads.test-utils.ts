@@ -25,25 +25,16 @@ export function trackDownloads(): string[] {
   return saved;
 }
 
-/**
- * The two tests every export button shares: it is hidden while the flag is
- * off and for whoever cannot see the people.
- */
-export function itHidesTheExportWithoutFlagOrPermission(
-  renderButton: (flagOn: boolean) => unknown,
+/** The test every export button shares: it is hidden for whoever cannot see the people. */
+export function itHidesTheExportWithoutPermission(
+  renderButton: () => unknown,
   withoutPermission: () => void,
 ) {
-  const button = () =>
-    screen.queryByRole("button", { name: "Exportar a Excel" });
-
-  it("is not there while the flag is off", () => {
-    renderButton(false);
-    expect(button()).not.toBeInTheDocument();
-  });
-
   it("is not there for whoever cannot see the people", () => {
     withoutPermission();
-    renderButton(true);
-    expect(button()).not.toBeInTheDocument();
+    renderButton();
+    expect(
+      screen.queryByRole("button", { name: "Exportar a Excel" }),
+    ).not.toBeInTheDocument();
   });
 }
