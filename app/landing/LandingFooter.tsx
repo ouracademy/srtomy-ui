@@ -5,7 +5,7 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { ThemeProvider } from "@mui/material/styles";
 import NextLink from "next/link";
-import { reopenConsent } from "@/app/(components)/cookieConsent";
+import { reopenConsent } from "@/app/(components)/cookieConsentStorage";
 import { brandName, contact, legalLinks } from "./content";
 import { Wrap } from "@/app/(components)/Section";
 import { landingColors, landingTheme } from "./theme";

@@ -1,6 +1,10 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  itHidesTheExportWithoutFlagOrPermission,
+  trackDownloads,
+} from "@/app/(components)/trackDownloads.test-utils";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { PeopleExportButton } from "./PeopleExportButton";
 
@@ -15,24 +19,11 @@ vi.mock("@/app/(api)/generated", () => ({
   useGetOrganizationsById: () => ({ data: { name: "Iglesia Central" } }),
 }));
 
-let saved: string[] = [];
+const saved = trackDownloads();
 
 beforeEach(() => {
-  saved = [];
   api.permissions = ["members.read"];
   api.getPeople.mockReset();
-  URL.createObjectURL = vi.fn(() => "blob:local");
-  URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-    this: HTMLAnchorElement,
-  ) {
-    saved.push(this.download);
-  });
-});
-
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
 });
 
 const renderButton = (flagOn: boolean, filters = {}) =>
@@ -48,19 +39,8 @@ const renderButton = (flagOn: boolean, filters = {}) =>
   );
 
 describe("PeopleExportButton", () => {
-  it("is not there while the flag is off", () => {
-    renderButton(false);
-    expect(
-      screen.queryByRole("button", { name: "Exportar a Excel" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("is not there for whoever cannot see the people", () => {
+  itHidesTheExportWithoutFlagOrPermission(renderButton, () => {
     api.permissions = ["events.read"];
-    renderButton(true);
-    expect(
-      screen.queryByRole("button", { name: "Exportar a Excel" }),
-    ).not.toBeInTheDocument();
   });
 
   it("exports every page of the filtered list under the node's name", async () => {

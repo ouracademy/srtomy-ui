@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   isConsentReopened,
   saveConsent,
-} from "@/app/(components)/cookieConsent";
+} from "@/app/(components)/cookieConsentStorage";
 import { LandingFooter } from "./LandingFooter";
 
 afterEach(() => {

@@ -139,7 +139,7 @@ The assistant panel (`app/portal/assistant/`, a floating button mounted in `Port
 
 ## Tracking scripts and consent
 
-Google Tag Manager, the only script that tracks visitors, loads only after the visitor accepts (`AGENTS.md`, «Privacy»). `app/(components)/CookieConsent.tsx`, mounted in the root layout, shows the banner until there is a choice and mounts the tag only for «accepted»; `app/(components)/cookieConsent.ts` keeps the choice and its date in `localStorage`, on that device only, and the «Cookies» button of `LandingFooter` shows the banner again. The e2e fixtures store a choice before each page loads, so the banner covers nothing in other tests.
+Google Tag Manager, the only script that tracks visitors, loads only after the visitor accepts (`AGENTS.md`, «Privacy»). `app/(components)/CookieConsent.tsx`, mounted in the root layout, shows the banner until there is a choice and mounts the tag only for «accepted»; `app/(components)/cookieConsentStorage.ts` keeps the choice and its date in `localStorage`, on that device only, and the «Cookies» button of `LandingFooter` shows the banner again. The e2e fixtures store a choice before each page loads, so the banner covers nothing in other tests.
 
 ## Authentication
 
@@ -194,7 +194,7 @@ There is only one person per church; what changes is where they are and how they
 - **Person → «Pertenece a»**: the person's church, locations, groups and ministries, each with its status and positions; it is changed or removed there, and the person can be added to another place of the same church.
 - **Leading is a position**: there is no leader flag and no `LEADER`. When a church is created, a single position is suggested, «Líder de grupo o ministerio», and a group can have as many as it wants (treasurer, etc.). The directory and the public page show the «Equipo» (whoever holds a position in the node), and «Mis grupos» lists where the person is registered or holds a position.
 - **The node's menu**: «Resumen» (formerly Dashboard), the node's data, a «Sedes» or «Grupos» tab, «Personas», «Eventos y cursos», «Cargos y accesos» and «Directorio».
-- **Exportar a Excel** (flag `release_excel_export`, ouracademy/srtomy-ui#244): `PeopleExportButton` reads every page of the list with the filters on screen and downloads `personas-<nodo>-<fecha>.xlsx`, with the same columns the list shows. The file is built in the browser (`ExcelExportButton`, `xlsx.ts`, [ADR 0003](adr/0003-xlsx-con-write-excel-file.md)); nothing goes to a URL or a log.
+- **Exportar a Excel** (flag `release_excel_export`, ouracademy/srtomy-ui#244): `PeopleExportButton` reads every page of the list with the filters on screen and downloads `personas-<nodo>-<fecha>.xlsx`, with the same columns the list shows. `AttendanceExportButton`, in the list of the attendance tab, does the same for the event or session on screen: every page of the list with its search, how and when each person came in, and the totals of `AttendanceTotal`, in `asistencia-<evento>-<fecha>.xlsx`. The file is built in the browser (`ExcelExportButton`, `xlsx.ts`, [ADR 0003](adr/0003-xlsx-con-write-excel-file.md)); nothing goes to a URL or a log.
 - **Resumen** (`dashboard/`): cards per status and month-by-month growth from `GET /organizations/{id}/growth`. Those with `members.read` on the node see it.
 
 ## Import rules

@@ -3,7 +3,11 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CookieConsent } from "./CookieConsent";
-import { CONSENT_KEY, readConsent, reopenConsent } from "./cookieConsent";
+import {
+  CONSENT_KEY,
+  readConsent,
+  reopenConsent,
+} from "./cookieConsentStorage";
 
 // The real component adds <script> tags through next/script; the test only needs to know
 // whether it was mounted and with which container id.
