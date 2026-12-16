@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -45,16 +46,34 @@ vi.mock("./AttendanceTools", () => ({
     </div>
   ),
 }));
+vi.mock("./AttendanceExportButton", () => ({
+  AttendanceExportButton: ({
+    eventId,
+    title,
+    search,
+  }: {
+    eventId: string;
+    title: string;
+    search: string;
+  }) => (
+    <div data-testid="export">
+      {eventId} {title} «{search}»
+    </div>
+  ),
+}));
 vi.mock("./AttendanceList", () => ({
   AttendanceList: ({
     onChange,
+    exportButton,
   }: {
     onChange: (change: {
       present?: string[];
       absent?: string[];
     }) => Promise<void>;
+    exportButton?: (search: string) => ReactNode;
   }) => (
     <>
+      {exportButton?.("ana")}
       <button type="button" onClick={() => void onChange({ present: ["p3"] })}>
         marcar a p3
       </button>
@@ -200,5 +219,12 @@ describe("AttendanceTab", () => {
 
     expect(screen.getByTestId("total")).toHaveTextContent("c1");
     expect(screen.getByTestId("tools")).toHaveTextContent("c1 Apertura");
+    expect(screen.getByTestId("export")).toHaveTextContent("c1 Apertura «ana»");
+  });
+
+  it("exports the attendance of the event with the list's search", () => {
+    setup();
+
+    expect(screen.getByTestId("export")).toHaveTextContent("e1 Congreso «ana»");
   });
 });

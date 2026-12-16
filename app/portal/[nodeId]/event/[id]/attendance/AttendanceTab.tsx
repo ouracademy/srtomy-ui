@@ -14,6 +14,7 @@ import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { MenuItem, Stack, TextField } from "@mui/material";
 import { useContext, useId, useState } from "react";
+import { AttendanceExportButton } from "./AttendanceExportButton";
 import { AttendanceList } from "./AttendanceList";
 import { AttendanceTools } from "./AttendanceTools";
 import { AttendanceTotal } from "./AttendanceTotal";
@@ -149,6 +150,14 @@ const SessionAttendance = ({
           marks={attendance?.marks ?? []}
           canTake={canTake}
           onChange={save}
+          exportButton={(search) => (
+            <AttendanceExportButton
+              nodeId={nodeId}
+              eventId={eventId}
+              title={title}
+              search={search}
+            />
+          )}
         />
       </Stack>
       {canTake && (
