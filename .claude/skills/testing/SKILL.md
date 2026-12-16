@@ -126,6 +126,8 @@ Cambiar o borrar un `@story` o un `@journey` es cambiar lo que la app hace para 
 - **Ninguna prueba llama a la red.** Si un componente llama a la API, reemplaza `@/app/(api)/generated` con `vi.mock`. Para la capa HTTP se reemplaza el _adapter_ de axios (ver `client.test.ts`). El código generado no se prueba; sí el mutator de `client.ts`.
 - **Los e2e** corren contra el servidor de desarrollo: `tests/fixtures.ts` simula el login de Auth0 y cada prueba intercepta las llamadas a la API con `page.route`. `tests/a11y.spec.ts` corre axe (WCAG A y AA, impacto serio o crítico); si agregas una pantalla de formulario, agrégala allí. Si cambia un endpoint, cambian la especificación (`pnpm api:sync`) y los `page.route` que lo simulan.
 
+- **Evita duplicar entre pruebas** (SonarCloud exige ≤ 3 % de duplicación en código nuevo, y cuenta también las pruebas). Antes de copiar un archivo de prueba de otra pantalla, busca la hermana (`PeopleExportButton.test.tsx` para `AttendanceExportButton.test.tsx`, `people-export.spec.ts` para `attendance-export.spec.ts`) y saca lo común a un helper: `*.test-utils.ts(x)` para Vitest (ver `app/(components)/trackDownloads.test-utils.ts`) o un módulo en `tests/` para Playwright (ver `tests/excel-export.ts`). Se comparte el montaje (`beforeEach`/`afterEach`), los casos que todas las pantallas repiten y los pasos del flujo; los datos y las aserciones propias de cada pantalla se quedan en su prueba. Los helpers de prueba deben llamarse `.test-utils.ts`: así la regla de dependency-cruiser los trata como código de prueba.
+
 ### Comandos
 
 ```sh
