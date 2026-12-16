@@ -1,7 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { trackDownloads } from "@/app/(components)/trackDownloads.testing";
+import { trackDownloads } from "@/app/(components)/trackDownloads.test-utils";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { AttendanceExportButton } from "./AttendanceExportButton";
 

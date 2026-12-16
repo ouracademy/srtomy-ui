@@ -139,7 +139,7 @@ The assistant panel (`app/portal/assistant/`, a floating button mounted in `Port
 
 ## Tracking scripts and consent
 
-Google Tag Manager, the only script that tracks visitors, loads only after the visitor accepts (`AGENTS.md`, «Privacy»). `app/(components)/CookieConsent.tsx`, mounted in the root layout, shows the banner until there is a choice and mounts the tag only for «accepted»; `app/(components)/cookieConsent.ts` keeps the choice and its date in `localStorage`, on that device only, and the «Cookies» button of `LandingFooter` shows the banner again. The e2e fixtures store a choice before each page loads, so the banner covers nothing in other tests.
+Google Tag Manager, the only script that tracks visitors, loads only after the visitor accepts (`AGENTS.md`, «Privacy»). `app/(components)/CookieConsent.tsx`, mounted in the root layout, shows the banner until there is a choice and mounts the tag only for «accepted»; `app/(components)/cookieConsentStorage.ts` keeps the choice and its date in `localStorage`, on that device only, and the «Cookies» button of `LandingFooter` shows the banner again. The e2e fixtures store a choice before each page loads, so the banner covers nothing in other tests.
 
 ## Authentication
 

@@ -6,7 +6,7 @@ import {
   reopenConsent,
   saveConsent,
   subscribeConsent,
-} from "./cookieConsent";
+} from "./cookieConsentStorage";
 
 afterEach(() => {
   localStorage.clear();
