@@ -1,5 +1,6 @@
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DetailTab } from "./DetailTab";
 
@@ -17,6 +18,11 @@ vi.mock("./EventDescriptionCard", () => ({
     <div data-testid="description" data-can-edit={String(canEdit)}>
       {event.description}
     </div>
+  ),
+}));
+vi.mock("./EventSpeakersPopover", () => ({
+  EventSpeakersPopover: () => (
+    <div role="dialog" aria-label="Cambiar los ponentes" />
   ),
 }));
 vi.mock("./ProgramSection", () => ({
@@ -97,6 +103,30 @@ describe("DetailTab", () => {
     expect(screen.getByRole("region", { name: "Ponentes" })).toHaveTextContent(
       "Sarah Mitchell",
     );
+  });
+
+  it("opens the card to change the speakers from their chips, for whoever can change the event", async () => {
+    const event = {
+      ...base,
+      speakers: [{ id: "s1", fullName: "Sarah Mitchell" }],
+    };
+    setup(event, ["events.write"]);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Sarah Mitchell/ }),
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: "Cambiar los ponentes" }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not open it for whoever cannot change the event", () => {
+    setup({ ...base, speakers: [{ id: "s1", fullName: "Sarah Mitchell" }] }, [
+      "registrations.read",
+    ]);
+
+    expect(screen.queryByRole("button", { name: /Sarah Mitchell/ })).toBeNull();
   });
 
   it("puts the speakers above the notices", () => {

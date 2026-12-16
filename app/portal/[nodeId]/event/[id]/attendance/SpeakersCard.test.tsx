@@ -1,5 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SpeakersCard } from "./SpeakersCard";
 
 afterEach(cleanup);
@@ -37,5 +38,28 @@ describe("SpeakersCard", () => {
     render(<SpeakersCard speakers={[]} />);
 
     expect(screen.queryByRole("region", { name: "Ponentes" })).toBeNull();
+  });
+
+  it("opens the card to change them from a chip, when it may", async () => {
+    const onEdit = vi.fn();
+    render(
+      <SpeakersCard
+        speakers={[{ id: "s1", fullName: "Nijay Gupta" }]}
+        onEdit={onEdit}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /Nijay Gupta/ }));
+
+    expect(onEdit).toHaveBeenCalledOnce();
+    expect(onEdit.mock.calls[0]?.[0]).toBe(
+      screen.getByText("Nijay Gupta").closest(".MuiChip-root"),
+    );
+  });
+
+  it("only shows them when it may not change them", () => {
+    render(<SpeakersCard speakers={[{ id: "s1", fullName: "Nijay Gupta" }]} />);
+
+    expect(screen.queryByRole("button", { name: /Nijay Gupta/ })).toBeNull();
   });
 });
