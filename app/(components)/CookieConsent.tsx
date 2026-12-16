@@ -13,7 +13,7 @@ import {
   readConsent,
   saveConsent,
   subscribeConsent,
-} from "./cookieConsent";
+} from "./cookieConsentStorage";
 
 const GTM_ID = "GTM-KHZ22MM9";
 

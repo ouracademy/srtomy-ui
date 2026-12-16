@@ -17,15 +17,15 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useGetPeople } from "@/app/(api)/generated";
 import type {
   AttendanceChangeRequest,
   Mark,
-  MarkSource,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { primaryButtonSx } from "@/app/(components)/buttonStyles";
 import Loading from "@/app/(components)/Loading";
+import { howTheyCame, markTime, notYet } from "./attendanceMarks";
 
 type AttendanceListProps = Readonly<{
   nodeId: string;
@@ -35,25 +35,9 @@ type AttendanceListProps = Readonly<{
   canTake: boolean;
   // Saves who was marked or taken out, leaving everybody else as they are.
   onChange: (change: AttendanceChangeRequest) => Promise<void>;
+  // The «Exportar a Excel» of the list, given the name being searched.
+  exportButton?: (search: string) => ReactNode;
 }>;
-
-const howTheyCame: Record<
-  MarkSource,
-  { label: string; bg: string; fg: string }
-> = {
-  MANUAL: { label: "En la lista", bg: "#DBEAFE", fg: "#1E3A8A" },
-  QR_EVENT: { label: "Con el QR", bg: "#DBEAFE", fg: "#1E3A8A" },
-  QR_TICKET: { label: "Con ticket", bg: "#EDE9FE", fg: "#4C1D95" },
-};
-const notYet = { label: "Aún no", bg: "#F1F5F9", fg: "#334155" };
-
-const timeOf = (value?: Date) =>
-  value
-    ? new Date(value).toLocaleTimeString("es-PE", {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : "Sin hora";
 
 const pageSize = 10;
 
@@ -73,6 +57,7 @@ export const AttendanceList = ({
   marks,
   canTake,
   onChange,
+  exportButton,
 }: AttendanceListProps) => {
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
@@ -134,23 +119,26 @@ export const AttendanceList = ({
           >
             Lista de asistencia
           </Typography>
-          <TextField
-            size="small"
-            placeholder="Buscar persona"
-            value={typed}
-            onChange={(change) => setTyped(change.target.value)}
-            slotProps={{
-              htmlInput: { "aria-label": "Buscar persona" },
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-            sx={{ minWidth: 240 }}
-          />
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <TextField
+              size="small"
+              placeholder="Buscar persona"
+              value={typed}
+              onChange={(change) => setTyped(change.target.value)}
+              slotProps={{
+                htmlInput: { "aria-label": "Buscar persona" },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              sx={{ minWidth: 240 }}
+            />
+            {exportButton?.(search)}
+          </Stack>
         </Stack>
         {isLoading ? (
           <Loading />
@@ -195,7 +183,7 @@ export const AttendanceList = ({
                         </Typography>
                       </TableCell>
                       <TableCell sx={{ color: "text.secondary" }}>
-                        {mark ? timeOf(mark.markedAt) : "Sin hora"}
+                        {markTime(mark)}
                       </TableCell>
                       <TableCell align="right">
                         {canTake && person.id && (
