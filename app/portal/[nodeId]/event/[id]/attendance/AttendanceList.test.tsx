@@ -95,6 +95,26 @@ describe("AttendanceList", () => {
     );
   });
 
+  it("gives the export button the name being searched", async () => {
+    const exportButton = vi.fn((search: string) => (
+      <span>exportar «{search}»</span>
+    ));
+    render(
+      <AttendanceList
+        nodeId="n1"
+        marks={marks}
+        canTake
+        onChange={vi.fn()}
+        exportButton={exportButton}
+      />,
+    );
+    expect(screen.getByText("exportar «»")).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Buscar persona"), "Lu");
+
+    expect(await screen.findByText("exportar «Lu»")).toBeInTheDocument();
+  });
+
   it("says when nobody has that name", () => {
     api.people.mockReturnValue({
       data: { content: [], totalElements: 0 },
