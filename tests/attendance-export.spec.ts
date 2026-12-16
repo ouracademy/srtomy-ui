@@ -1,12 +1,6 @@
-import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
 import { NODE_ID } from "./e2e-env";
-
-const json = (body: unknown) => ({
-  status: 200,
-  contentType: "application/json",
-  body: JSON.stringify(body),
-});
+import { exportToExcel, json } from "./excel-export";
 
 const eventId = "55555555-5555-5555-5555-555555555555";
 
@@ -79,32 +73,17 @@ test.describe(
           body: await page.screenshot(),
           contentType: "image/png",
         });
-      await button.hover();
-      await expect(page.getByRole("tooltip")).toHaveText("Exportar a Excel");
-      await expect(page.locator(".MuiTooltip-tooltip")).toHaveCSS(
-        "opacity",
-        "1",
-      );
-      await test
-        .info()
-        .attach("captura: el tooltip al pasar el mouse, antes de descargar", {
-          body: await page.screenshot(),
-          contentType: "image/png",
-        });
-
-      const downloading = page.waitForEvent("download");
-      await button.click();
-      const download = await downloading;
-
-      expect(download.suggestedFilename()).toMatch(
+      await exportToExcel(
+        page,
+        button,
         /^asistencia-culto-dominical-\d{4}-\d{2}-\d{2}\.xlsx$/,
+        async (name) => {
+          await test.info().attach(name, {
+            body: await page.screenshot(),
+            contentType: "image/png",
+          });
+        },
       );
-      // An .xlsx is a zip: it starts with "PK".
-      const file = readFileSync(await download.path());
-      expect(file.subarray(0, 2).toString()).toBe("PK");
-      // The final capture shows the icon again, not the fading spinner.
-      await expect(button).toBeEnabled();
-      await expect(button).toHaveCSS("color", "rgb(25, 118, 210)");
     });
   },
 );
