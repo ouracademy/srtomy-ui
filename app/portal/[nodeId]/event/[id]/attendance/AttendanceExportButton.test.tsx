@@ -1,7 +1,10 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { trackDownloads } from "@/app/(components)/trackDownloads.test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  itHidesTheExportWithoutFlagOrPermission,
+  trackDownloads,
+} from "@/app/(components)/trackDownloads.test-utils";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { AttendanceExportButton } from "./AttendanceExportButton";
 
@@ -26,7 +29,7 @@ vi.mock("@/app/(components)/xlsx", () => ({
   },
 }));
 
-let saved: string[] = [];
+const saved = trackDownloads();
 
 beforeEach(() => {
   api.permissions = ["members.read"];
@@ -34,12 +37,6 @@ beforeEach(() => {
   api.attendance.mockReset();
   api.summary.mockReset();
   api.xlsx.mockReset();
-  saved = trackDownloads();
-});
-
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
 });
 
 const renderButton = (flagOn: boolean, search = "") =>
@@ -55,19 +52,8 @@ const renderButton = (flagOn: boolean, search = "") =>
   );
 
 describe("AttendanceExportButton", () => {
-  it("is not there while the flag is off", () => {
-    renderButton(false);
-    expect(
-      screen.queryByRole("button", { name: "Exportar a Excel" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("is not there for whoever cannot see the people", () => {
+  itHidesTheExportWithoutFlagOrPermission(renderButton, () => {
     api.permissions = ["events.read"];
-    renderButton(true);
-    expect(
-      screen.queryByRole("button", { name: "Exportar a Excel" }),
-    ).not.toBeInTheDocument();
   });
 
   it("exports every page of the searched list with the marks and totals", async () => {
