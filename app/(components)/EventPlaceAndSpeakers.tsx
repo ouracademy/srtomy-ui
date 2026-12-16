@@ -102,6 +102,20 @@ export const EventSpeakersField = ({ nodeId }: FieldProps) => {
     searchText: searchDebounced,
   });
   const speakers = watch("speakers");
+  const found: Speaker[] =
+    people?.content?.map((x) => ({
+      id: x.id ?? "",
+      label: `${x.firstName ?? ""} ${x.lastName ?? ""}`,
+    })) ?? [];
+  // The speakers of the event stay among the options even when the search
+  // does not list them: the box finds each selected one among its options, and
+  // one it does not find would turn into an empty value when another is added.
+  const options = [
+    ...found,
+    ...speakers.filter(
+      (speaker) => speaker && !found.some((one) => one.id === speaker.id),
+    ),
+  ];
 
   return (
     <>
@@ -137,12 +151,7 @@ export const EventSpeakersField = ({ nodeId }: FieldProps) => {
           sx: filledTextFieldSx,
         }}
         name="speakers"
-        options={
-          people?.content?.map((x) => ({
-            id: x.id,
-            label: `${x.firstName ?? ""} ${x.lastName ?? ""}`,
-          })) || []
-        }
+        options={options}
       />
     </>
   );
