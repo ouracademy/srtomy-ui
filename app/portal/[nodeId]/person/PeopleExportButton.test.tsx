@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { trackDownloads } from "@/app/(components)/trackDownloads.testing";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { PeopleExportButton } from "./PeopleExportButton";
 
@@ -18,16 +19,9 @@ vi.mock("@/app/(api)/generated", () => ({
 let saved: string[] = [];
 
 beforeEach(() => {
-  saved = [];
   api.permissions = ["members.read"];
   api.getPeople.mockReset();
-  URL.createObjectURL = vi.fn(() => "blob:local");
-  URL.revokeObjectURL = vi.fn();
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-    this: HTMLAnchorElement,
-  ) {
-    saved.push(this.download);
-  });
+  saved = trackDownloads();
 });
 
 afterEach(() => {
