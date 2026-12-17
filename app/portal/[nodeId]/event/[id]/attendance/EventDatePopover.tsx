@@ -4,8 +4,8 @@ import { Grid } from "@mui/material";
 import { useContext } from "react";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
 import { useGetEventsById } from "@/app/(api)/generated";
-import { EndDateField } from "@/app/(components)/EndDateField";
-import { RecurrenceFields } from "@/app/(components)/RecurrenceFields";
+import { EndDateField } from "@/app/portal/[nodeId]/event/EndDateField";
+import { RecurrenceFields } from "@/app/portal/[nodeId]/event/RecurrenceFields";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { lastsSeveralDays } from "@/app/(components)/eventRange";
 import {

@@ -19,21 +19,28 @@ import {
   CheckboxElement,
 } from "react-hook-form-mui";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
-import { EventPlaceField, EventSpeakersField } from "./EventPlaceAndSpeakers";
+import {
+  EventPlaceField,
+  EventSpeakersField,
+} from "@/app/(components)/EventPlaceAndSpeakers";
 import { RecurrenceFields } from "./RecurrenceFields";
-import { EVENT_KINDS, kindLabel, kindTitle } from "./eventKinds";
-import { FormCaption } from "./FormCaption";
-import { TypeCheckboxes } from "./TypeCheckboxes";
+import {
+  EVENT_KINDS,
+  kindLabel,
+  kindTitle,
+} from "@/app/(components)/eventKinds";
+import { FormCaption } from "@/app/(components)/FormCaption";
+import { TypeCheckboxes } from "@/app/(components)/TypeCheckboxes";
 import {
   filledPickerField,
   filledPickerSx,
   filledTextFieldSx,
-} from "./filledField";
+} from "@/app/(components)/filledField";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { SaveButton } from "./SaveButton";
-import { RegistrationFields } from "./RegistrationFields";
-import { registrationErrors } from "./registration";
-import { lastsSeveralDays } from "./eventRange";
+import { SaveButton } from "@/app/(components)/SaveButton";
+import { RegistrationFields } from "@/app/(components)/RegistrationFields";
+import { registrationErrors } from "@/app/(components)/registration";
+import { lastsSeveralDays } from "@/app/(components)/eventRange";
 import { EndDateField } from "./EndDateField";
 import { RegistrationModeField } from "./RegistrationModeField";
 import { eventFormSchema, type EventDetailFormData } from "./eventFormSchema";

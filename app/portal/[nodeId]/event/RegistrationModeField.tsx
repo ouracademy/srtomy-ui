@@ -6,7 +6,7 @@ import type { EventDetailFormData } from "./eventFormSchema";
 import {
   describeRegistrationMode,
   REGISTRATION_MODES,
-} from "./registrationMode";
+} from "@/app/(components)/registrationMode";
 
 // How a sub-event is entered. Must be rendered inside the EventForm's
 // FormContainer.

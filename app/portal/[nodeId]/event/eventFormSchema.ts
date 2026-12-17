@@ -1,7 +1,10 @@
 import { z } from "zod";
-import { eventRange } from "./eventRange";
-import { recurrenceSchema } from "./recurrence";
-import { registrationErrors, type RegistrationFormData } from "./registration";
+import { eventRange } from "@/app/(components)/eventRange";
+import { recurrenceSchema } from "@/app/(components)/recurrence";
+import {
+  registrationErrors,
+  type RegistrationFormData,
+} from "@/app/(components)/registration";
 
 // The values of EventForm. They live apart from the form so that its fields
 // (EndDateField, RecurrenceFields, RegistrationModeField) can type their form

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { eventFormSchema, type EventDetailFormData } from "./eventFormSchema";
-import { noRecurrence } from "./recurrence";
-import { noRegistration } from "./registration";
+import { noRecurrence } from "@/app/(components)/recurrence";
+import { noRegistration } from "@/app/(components)/registration";
 
 const values = (
   overrides: Partial<EventDetailFormData> = {},

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { describeChange, impactMessages, toEditRequest } from "./eventChange";
 import { noRecurrence } from "@/app/(components)/recurrence";
 import { noRegistration } from "@/app/(components)/registration";
