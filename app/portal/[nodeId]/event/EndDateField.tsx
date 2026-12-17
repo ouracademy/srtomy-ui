@@ -5,9 +5,12 @@ import { useEffect, useRef } from "react";
 import { useFormContext } from "react-hook-form-mui";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
 import type { EventDetailFormData } from "./eventFormSchema";
-import { lastsSeveralDays } from "./eventRange";
-import { filledPickerField, filledPickerSx } from "./filledField";
-import { noRecurrence } from "./recurrence";
+import { lastsSeveralDays } from "@/app/(components)/eventRange";
+import {
+  filledPickerField,
+  filledPickerSx,
+} from "@/app/(components)/filledField";
+import { noRecurrence } from "@/app/(components)/recurrence";
 
 // The day the event ends, next to the day it starts: an event of several days
 // (a conference, a retreat) is one whose end day is another one. Must be

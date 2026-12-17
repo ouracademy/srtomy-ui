@@ -12,8 +12,8 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EventForm, EventDetailFormData } from "./EventForm";
-import { noRecurrence } from "./recurrence";
-import { noRegistration } from "./registration";
+import { noRecurrence } from "@/app/(components)/recurrence";
+import { noRegistration } from "@/app/(components)/registration";
 
 const api = vi.hoisted(() => ({ address: undefined as string | undefined }));
 

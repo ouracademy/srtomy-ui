@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { FormContainer, useForm } from "react-hook-form-mui";
 import { EndDateField } from "./EndDateField";
 import type { EventDetailFormData } from "./eventFormSchema";
-import { noRecurrence } from "./recurrence";
+import { noRecurrence } from "@/app/(components)/recurrence";
 
 afterEach(cleanup);
 
