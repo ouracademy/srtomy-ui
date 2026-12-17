@@ -3,7 +3,7 @@ import type {
   EditEventRequest,
   RecurrenceRequest,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { eventRange } from "@/app/(components)/eventRange";
 import { toRecurrenceRequest } from "@/app/(components)/recurrence";
 

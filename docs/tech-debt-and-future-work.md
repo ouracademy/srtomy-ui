@@ -39,7 +39,6 @@ Lo que el código hoy **no** hace y lo que haría falta si el proyecto crece; sa
 - **El pago con Culqi** (`ProfileForm`) abre el checkout pero no envía el token a la API.
 - **Solo hay una Content-Security-Policy mínima** (`frame-ancestors 'none'`) y `X-Frame-Options`; falta una CSP completa de scripts y estilos.
 - **No hay reporte de errores en producción** (Sentry u otro); los límites de error solo hacen `console.error`.
-- **Colocar más cerca**: varios componentes de `(components)/` los usa una sola pantalla (`EventForm` y `RecurrenceFields`, solo eventos). Moverlos junto a esa pantalla refuerza la regla de cercanía.
 - **Claves de SWR con una fábrica por recurso** (`peopleKeys.detail(id)`), si empieza a haber invalidaciones cruzadas. Hoy cada clave se repite en un solo hook.
 - **Componentes de servidor donde se pueda**: la landing, las páginas legales, el libro de reclamaciones y el marco del portal (`app/portal/layout.tsx`) ya son de servidor. Siguen siendo `"use client"` las páginas públicas `app/g/[slug]/page.tsx`, `app/e/[slug]/page.tsx`, `app/e/[slug]/cancelar/[code]/page.tsx`, `app/a/[token]/page.tsx` y `app/invitacion/[token]/page.tsx`, y el resto del portal, por el token de Auth0 en el navegador.
 

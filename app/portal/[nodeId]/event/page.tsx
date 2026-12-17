@@ -1,7 +1,7 @@
 "use client";
 
 import { postEvents } from "@/app/(api)/generated";
-import { EventForm } from "@/app/(components)/EventForm";
+import { EventForm } from "@/app/portal/[nodeId]/event/EventForm";
 import { eventRange } from "@/app/(components)/eventRange";
 import {
   noRecurrence,

@@ -12,7 +12,7 @@ import { FormContainer, useForm } from "react-hook-form-mui";
 import { putEventsById } from "@/app/(api)/generated";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import {
   EventPlaceField,
   EventSpeakersField,

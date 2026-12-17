@@ -1,5 +1,5 @@
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { fromRecurrenceResponse } from "@/app/(components)/recurrence";
 import { noRegistration } from "@/app/(components)/registration";
 

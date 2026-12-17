@@ -3,7 +3,7 @@
 import { Box, Popover, Stack, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 import { FormContainer, type UseFormReturn } from "react-hook-form-mui";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import { type EventChange } from "./eventChange";
 import { useEventEdit, type EventEditTarget } from "./useEventEdit";

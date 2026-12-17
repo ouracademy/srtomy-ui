@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { putEventsById } from "@/app/(api)/generated";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { savedMessage } from "./EditableEventForm";
