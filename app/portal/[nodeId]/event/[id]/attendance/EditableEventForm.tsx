@@ -6,7 +6,10 @@ import type {
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { putEventsById, useGetEventsById } from "@/app/(api)/generated";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
-import { EventDetailFormData, EventForm } from "@/app/(components)/EventForm";
+import {
+  EventDetailFormData,
+  EventForm,
+} from "@/app/portal/[nodeId]/event/EventForm";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { Alert, Box } from "@mui/material";
 import { useContext, useMemo, useState } from "react";

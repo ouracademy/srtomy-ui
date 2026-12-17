@@ -4,7 +4,7 @@ import ChurchOutlinedIcon from "@mui/icons-material/ChurchOutlined";
 import { Box, Button, ButtonBase, Typography } from "@mui/material";
 import type { UseFormReturn } from "react-hook-form-mui";
 import { useGetOrganizationsById } from "@/app/(api)/generated";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { PlaceAutocomplete } from "@/app/(components)/EventPlaceAndSpeakers";
 import { EventCard, type EventCardPlace } from "./EventCard";
 

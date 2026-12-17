@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form-mui";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import type { EventDetailFormData } from "@/app/(components)/EventForm";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { EditEventDialog } from "./EditEventDialog";
 import {
   describeChange,

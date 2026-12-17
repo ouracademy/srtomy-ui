@@ -10,9 +10,9 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { useFormContext } from "react-hook-form-mui";
-import { CustomRecurrenceDialog } from "./CustomRecurrenceDialog";
+import { CustomRecurrenceDialog } from "@/app/(components)/CustomRecurrenceDialog";
 import type { EventDetailFormData } from "./eventFormSchema";
-import { filledTextFieldSx } from "./filledField";
+import { filledTextFieldSx } from "@/app/(components)/filledField";
 import {
   describeRecurrence,
   describeRecurrenceParts,
@@ -20,7 +20,7 @@ import {
   recurrencePreset,
   type RecurrenceFormData,
   type RecurrencePreset,
-} from "./recurrence";
+} from "@/app/(components)/recurrence";
 
 // Read by a screen reader and by tests, not seen.
 const visuallyHidden = {

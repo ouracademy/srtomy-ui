@@ -6,7 +6,7 @@ import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import {
   EventForm,
   type EventDetailFormData,
-} from "@/app/(components)/EventForm";
+} from "@/app/portal/[nodeId]/event/EventForm";
 import { eventRange } from "@/app/(components)/eventRange";
 import { noRecurrence } from "@/app/(components)/recurrence";
 import {
