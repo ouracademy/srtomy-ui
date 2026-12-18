@@ -9,7 +9,6 @@ import { ExcelExportButton } from "@/app/(components)/ExcelExportButton";
 import { allPages, exportFileName } from "@/app/(components)/excelExport";
 import { xlsxFile } from "@/app/(components)/xlsx";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
-import { FlagGate } from "@/app/portal/flags/FlagGate";
 import { attendanceRows } from "./attendanceExport";
 
 type AttendanceExportButtonProps = Readonly<{
@@ -21,16 +20,12 @@ type AttendanceExportButtonProps = Readonly<{
   search: string;
 }>;
 
-/** «Exportar a Excel» of the attendance tab, behind `release_excel_export`. */
-export const AttendanceExportButton = (props: AttendanceExportButtonProps) => (
-  <FlagGate flag="release_excel_export">
-    <AttendanceExport {...props} />
-  </FlagGate>
-);
-
-// Reads the list, the marks and the totals again when asked, so the file has
-// the attendance as it is at that moment, every page of it.
-const AttendanceExport = ({
+/**
+ * «Exportar a Excel» of the attendance tab. Reads the list, the marks and the
+ * totals again when asked, so the file has the attendance as it is at that
+ * moment, every page of it.
+ */
+export const AttendanceExportButton = ({
   nodeId,
   eventId,
   title,

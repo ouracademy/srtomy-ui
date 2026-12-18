@@ -21,14 +21,4 @@ export type FlagDefinition = {
   cleanupTicket?: string;
 };
 
-export const flagRegistry: readonly FlagDefinition[] = [
-  {
-    // «Exportar a Excel» on the people screen and the attendance tab.
-    key: "release_excel_export",
-    type: "release",
-    defaultValue: false,
-    ticket: "ouracademy/srtomy-ui#244",
-    expires: "2027-03-14",
-    cleanupTicket: "ouracademy/srtomy-ui#251",
-  },
-];
+export const flagRegistry: readonly FlagDefinition[] = [];
