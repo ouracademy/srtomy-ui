@@ -28,8 +28,8 @@ export const flagRegistry: readonly FlagDefinition[] = [
     key: "release_plans_and_payments",
     type: "release",
     defaultValue: false,
-    ticket: "ouracademy/srtomy-ui#278",
-    expires: "2027-06-30",
-    cleanupTicket: "ouracademy/srtomy-ui#278",
+    ticket: "ouracademy/srtomy-api#212",
+    expires: "2027-04-30",
+    cleanupTicket: "ouracademy/srtomy-ui#282",
   },
 ];
