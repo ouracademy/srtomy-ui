@@ -29,6 +29,7 @@ import {
   kindLabel,
   kindTitle,
 } from "@/app/(components)/eventKinds";
+import { pickerAsDialog } from "@/app/(components)/pickerAsDialog";
 import { FormCaption } from "@/app/(components)/FormCaption";
 import { TypeCheckboxes } from "@/app/(components)/TypeCheckboxes";
 import {
@@ -170,6 +171,7 @@ export const EventForm = ({
 
   const dateField = (
     <DatePickerElement
+      {...pickerAsDialog}
       sx={filledPickerSx}
       label="Fecha"
       name="date"
@@ -182,6 +184,7 @@ export const EventForm = ({
 
   const startPicker = (
     <TimePicker
+      {...pickerAsDialog}
       ampm
       label="Hora de inicio"
       sx={filledPickerSx}
@@ -202,6 +205,7 @@ export const EventForm = ({
 
   const endPicker = (
     <TimePicker
+      {...pickerAsDialog}
       ampm
       label="Hora de fin"
       minTime={severalDays ? undefined : startTime}
