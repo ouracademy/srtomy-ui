@@ -107,6 +107,8 @@ export type Plan = Readonly<{
   tagline: string;
   /** Monthly price in soles. */
   price: number;
+  /** Price in soles of a year (ten months); a plan with no yearly price has none. */
+  yearlyPrice?: number;
   features: readonly string[];
   cta: string;
   href: string;
@@ -118,7 +120,63 @@ export type Plan = Readonly<{
 const planInterest = (name: string) =>
   whatsappLink(`Hola, quiero el plan ${name} de ${brandName}`);
 
+const ownNumberExtra = "Número de WhatsApp propio: extra de S/ 49 al mes";
+
+// The plans of ouracademy/srtomy-api#211, shown while release_plans_and_payments is on.
 export const plans: readonly Plan[] = [
+  {
+    name: "Gratis",
+    tagline: "Para iglesias que recién empiezan.",
+    price: 0,
+    features: [
+      "Hasta 50 personas",
+      "1 sede",
+      "20 mensajes al mes del asistente de IA",
+      "Eventos y cursos con asistencia desde el celular",
+      "Enlace público para compartir tus eventos",
+    ],
+    cta: "Empezar gratis",
+    href: "/portal",
+  },
+  {
+    name: "Básico",
+    tagline: "Para iglesias con un equipo que ya se organiza.",
+    price: 45,
+    yearlyPrice: 450,
+    features: [
+      "Todo lo de Gratis",
+      "Hasta 150 personas",
+      "1 sede",
+      "150 mensajes al mes del asistente de IA",
+      "50 recordatorios por WhatsApp al mes",
+      "Niveles de acceso propios y exportar a Excel",
+      ownNumberExtra,
+    ],
+    cta: "Elegir Básico",
+    href: planInterest("Básico"),
+  },
+  {
+    name: "Completo",
+    tagline: "Para iglesias con varias sedes y mucha gente.",
+    price: 99,
+    yearlyPrice: 990,
+    features: [
+      "Todo lo de Básico",
+      "Personas sin límite",
+      "Sedes sin límite",
+      "800 mensajes al mes del asistente de IA",
+      "400 recordatorios por WhatsApp al mes",
+      "Correos a grupos, ofrendas, turnos y voluntarios",
+      ownNumberExtra,
+    ],
+    cta: "Elegir Completo",
+    href: planInterest("Completo"),
+    highlighted: true,
+  },
+];
+
+// The plans shown while release_plans_and_payments is off; removed with the flag.
+export const legacyPlans: readonly Plan[] = [
   {
     name: "Semilla",
     tagline: "Para iglesias que recién empiezan.",
