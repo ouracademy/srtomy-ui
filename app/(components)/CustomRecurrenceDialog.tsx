@@ -17,6 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
+import { pickerAsDialog } from "./pickerAsDialog";
 import { useState } from "react";
 import { NumberField } from "./NumberField";
 import {
@@ -190,6 +191,7 @@ export const CustomRecurrenceDialog = ({
                   label="El"
                 />
                 <DatePicker
+                  {...pickerAsDialog}
                   label="Fecha de fin"
                   value={draft.until}
                   disabled={draft.endType !== "UNTIL"}

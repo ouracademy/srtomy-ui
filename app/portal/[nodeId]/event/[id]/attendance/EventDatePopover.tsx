@@ -3,6 +3,7 @@
 import { Grid } from "@mui/material";
 import { useContext } from "react";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
+import { pickerAsDialog } from "@/app/(components)/pickerAsDialog";
 import { useGetEventsById } from "@/app/(api)/generated";
 import { EndDateField } from "@/app/portal/[nodeId]/event/EndDateField";
 import { RecurrenceFields } from "@/app/portal/[nodeId]/event/RecurrenceFields";
@@ -52,6 +53,7 @@ export const EventDatePopover = (place: EventCardPlace) => {
           <Grid container spacing={1}>
             <Grid size={6}>
               <DatePickerElement
+                {...pickerAsDialog}
                 sx={filledPickerSx}
                 label="Fecha"
                 name="date"
