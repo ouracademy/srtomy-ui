@@ -3,6 +3,7 @@
 import { Grid, Typography } from "@mui/material";
 import { TimePicker } from "@mui/x-date-pickers";
 import { renderTimeViewClock } from "@mui/x-date-pickers/timeViewRenderers";
+import { pickerAsDialog } from "@/app/(components)/pickerAsDialog";
 import { eventRange, lastsSeveralDays } from "@/app/(components)/eventRange";
 import {
   filledPickerField,
@@ -45,6 +46,7 @@ export const EventHoursPopover = (place: EventCardPlace) => (
           <Grid container spacing={1}>
             <Grid size={6}>
               <TimePicker
+                {...pickerAsDialog}
                 ampm
                 label="Hora de inicio"
                 sx={filledPickerSx}
@@ -61,6 +63,7 @@ export const EventHoursPopover = (place: EventCardPlace) => (
             </Grid>
             <Grid size={6}>
               <TimePicker
+                {...pickerAsDialog}
                 ampm
                 label="Hora de fin"
                 minTime={severalDays ? undefined : startTime}
