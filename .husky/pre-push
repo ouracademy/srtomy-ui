@@ -1,3 +1,7 @@
+# In a worktree git hands the hook its own location (GIT_DIR), and a test that runs `git init` in a
+# temporary folder would then reconfigure this repository (it ends up `core.bare`).
+unset $(git rev-parse --local-env-vars)
+
 # `pnpm check` before anything leaves the laptop: the static checks and the unit tests with
 # coverage, as CI. The build and the e2e tests (they need the app's env vars) stay in CI.
 #
