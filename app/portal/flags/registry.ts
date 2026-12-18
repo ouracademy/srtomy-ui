@@ -21,4 +21,15 @@ export type FlagDefinition = {
   cleanupTicket?: string;
 };
 
-export const flagRegistry: readonly FlagDefinition[] = [];
+export const flagRegistry: readonly FlagDefinition[] = [
+  {
+    // One key for the whole plans and payments feature, declared in every repo
+    // that reads it (ADR 0013 of srtomy-studio).
+    key: "release_plans_and_payments",
+    type: "release",
+    defaultValue: false,
+    ticket: "ouracademy/srtomy-ui#278",
+    expires: "2027-06-30",
+    cleanupTicket: "ouracademy/srtomy-ui#278",
+  },
+];

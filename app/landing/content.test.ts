@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice, plans, whatsappLink } from "./content";
+import { formatPrice, legacyPlans, plans, whatsappLink } from "./content";
 
 describe("whatsappLink", () => {
   it("opens a chat with the church line", () => {
@@ -21,8 +21,20 @@ describe("formatPrice", () => {
 });
 
 describe("plans", () => {
-  it("has three plans with growing prices", () => {
-    expect(plans.map((plan) => plan.price)).toEqual([0, 69, 149]);
+  it("has the three plans of the spec with their monthly and yearly price", () => {
+    expect(
+      plans.map((plan) => [plan.name, plan.price, plan.yearlyPrice]),
+    ).toEqual([
+      ["Gratis", 0, undefined],
+      ["Básico", 45, 450],
+      ["Completo", 99, 990],
+    ]);
+  });
+
+  it("charges ten months for a year", () => {
+    for (const plan of plans) {
+      if (plan.yearlyPrice) expect(plan.yearlyPrice).toBe(plan.price * 10);
+    }
   });
 
   it("highlights exactly one plan", () => {
@@ -36,5 +48,11 @@ describe("plans", () => {
       expect(plan.href).toContain("https://wa.me/");
       expect(decodeURIComponent(plan.href)).toContain(plan.name);
     }
+  });
+});
+
+describe("legacyPlans", () => {
+  it("keeps the three plans shown while the flag is off", () => {
+    expect(legacyPlans.map((plan) => plan.price)).toEqual([0, 69, 149]);
   });
 });

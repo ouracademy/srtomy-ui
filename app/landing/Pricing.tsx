@@ -2,13 +2,22 @@ import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { CheckBadge } from "./CheckBadge";
-import { contact, formatPrice, plans, type Plan } from "./content";
+import { contact, formatPrice, legacyPlans, plans, type Plan } from "./content";
 import { LinkButton } from "./LinkButton";
 import { Section, SectionTitle } from "@/app/(components)/Section";
 import { landingColors } from "./theme";
 
 function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
-  const { name, tagline, price, features, cta, href, highlighted } = plan;
+  const {
+    name,
+    tagline,
+    price,
+    yearlyPrice,
+    features,
+    cta,
+    href,
+    highlighted,
+  } = plan;
   const mutedColor = highlighted ? landingColors.inkMuted : "text.secondary";
   return (
     <Box
@@ -73,6 +82,11 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
           al mes
         </Typography>
       </Box>
+      {yearlyPrice !== undefined && (
+        <Typography sx={{ mt: 1, color: mutedColor }}>
+          {formatPrice(yearlyPrice)} al año
+        </Typography>
+      )}
       <Box
         component="ul"
         sx={{
@@ -112,15 +126,22 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
   );
 }
 
-export function Pricing() {
+/**
+ * `plansAndPayments` is the value of `release_plans_and_payments`, read by the
+ * server page: the landing cannot import the flags of the portal tree.
+ */
+export function Pricing({
+  plansAndPayments = false,
+}: Readonly<{ plansAndPayments?: boolean }>) {
   return (
     <Section id="precios" bgcolor={landingColors.sand}>
       <SectionTitle>Empieza gratis. Paga cuando tu iglesia crezca</SectionTitle>
       <Typography
         sx={{ mt: 2.5, maxWidth: 620, fontSize: 18, color: "text.secondary" }}
       >
-        Tres planes por iglesia, en soles. Sin cobros por instalación y con 2
-        meses gratis si pagas al año.
+        {plansAndPayments
+          ? "Tres planes por iglesia, en soles y con IGV incluido. Toda iglesia nueva empieza con 15 días del plan Completo, y si pagas un año te ahorras 2 meses."
+          : "Tres planes por iglesia, en soles. Sin cobros por instalación y con 2 meses gratis si pagas al año."}
       </Typography>
       <Box
         sx={{
@@ -131,7 +152,7 @@ export function Pricing() {
           alignItems: "stretch",
         }}
       >
-        {plans.map((plan) => (
+        {(plansAndPayments ? plans : legacyPlans).map((plan) => (
           <PlanCard key={plan.name} plan={plan} />
         ))}
       </Box>

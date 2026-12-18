@@ -121,7 +121,7 @@ if (!data) return <ResourceError error={error} />;
 
 All new behaviour ships behind a flag that is off. Flags are declared in one place, `app/portal/flags/registry.ts` (key `<type>_<feature>`, type, default off, ticket and, for `release`, expiry and cleanup ticket); `pnpm check:flags` enforces the rules written there.
 
-The portal layout (a server component) evaluates them with the Vercel Flags SDK and the PostHog adapter and hands the values to client components through `FlagsProvider`; read them with `useFlag(key)` or `<FlagGate flag="...">`. The SDK does not evaluate in the browser, and no PostHog script loads there. Public pages do not evaluate flags, so they stay static.
+The portal layout and the landing page (server components) evaluate them with the Vercel Flags SDK and the PostHog adapter and hand the values to client components through `FlagsProvider`; read them with `useFlag(key)` or `<FlagGate flag="...">` (the landing cannot import the portal tree, so `app/page.tsx` passes its flag down as a prop). The SDK does not evaluate in the browser, and no PostHog script loads there. The landing is therefore rendered per request, not statically, while the registry has a flag.
 
 - Evaluation is remote, global and uses the constant id `ovejafiel`: no data of people or churches reaches PostHog. Geolocation and events are off; a PostHog call that fails or exceeds one second leaves every flag at its default (off).
 - Without `POSTHOG_PROJECT_API_KEY` and `POSTHOG_HOST` (`app/env.ts`, `.env.example`) nothing is called, which is how local machines and CI run.
