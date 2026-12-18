@@ -63,6 +63,19 @@ describe("EventHero", () => {
     ).toBeInTheDocument();
   });
 
+  it("tells whether it is an event or a course, without letting it be changed", async () => {
+    setup();
+    expect(screen.getByText("Evento")).toBeInTheDocument();
+    cleanup();
+
+    const { onEdit, user } = setup({ event: { ...event, isACourse: true } });
+    await user.click(screen.getByText("Curso"));
+
+    expect(screen.queryByText("Evento")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Curso" })).toBeNull();
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
   it("edits from the button, and changes the day, the hours and the place from their own chips", async () => {
     const { onEdit, onEditDate, onEditHours, onEditPlace, user } = setup();
 
