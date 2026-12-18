@@ -67,6 +67,8 @@ export default defineConfig({
       // Playwright cannot intercept calls the Next server makes, so PostHog is
       // never called and every flag is off. A spec that needs a flag on sets
       // FLAGS_FIXED_VALUES here, e.g. '{"release_<feature>":true}'.
+      // release_plans_and_payments: tests/landing-plans.spec.ts (#278).
+      FLAGS_FIXED_VALUES: '{"release_plans_and_payments":true}',
     },
   },
 });

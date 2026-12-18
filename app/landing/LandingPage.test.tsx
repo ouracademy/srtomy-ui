@@ -29,6 +29,15 @@ describe("LandingPage", () => {
     }
   });
 
+  it("shows the old plans unless release_plans_and_payments is on", () => {
+    const { unmount } = render(<LandingPage />);
+    expect(screen.getByRole("heading", { name: "Semilla" })).toBeVisible();
+    unmount();
+    render(<LandingPage plansAndPayments />);
+    expect(screen.getByRole("heading", { name: "Completo" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Semilla" })).toBeNull();
+  });
+
   it("describes the four steps in order", () => {
     render(<LandingPage />);
     const steps = screen.getAllByRole("heading", { level: 3 });

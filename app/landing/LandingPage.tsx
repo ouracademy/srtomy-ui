@@ -14,7 +14,9 @@ import { landingTheme } from "./theme";
 
 // Client boundary of the landing: the theme object cannot cross from a server
 // component, and the header reads the Auth0 session.
-export function LandingPage() {
+export function LandingPage({
+  plansAndPayments = false,
+}: Readonly<{ plansAndPayments?: boolean }>) {
   return (
     <ThemeProvider theme={landingTheme}>
       <Box
@@ -33,7 +35,7 @@ export function LandingPage() {
           <Features />
           <Steps />
           <Roles />
-          <Pricing />
+          <Pricing plansAndPayments={plansAndPayments} />
           <FinalCta />
         </Box>
         <LandingFooter />

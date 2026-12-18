@@ -1,4 +1,5 @@
 import { LandingPage } from "./landing/LandingPage";
+import { getFlagValues } from "./portal/flags/flagValues";
 import { siteDescription, siteName, siteUrl } from "./site";
 
 const jsonLd = {
@@ -12,7 +13,8 @@ const jsonLd = {
   inLanguage: "es",
 };
 
-export default function Home() {
+export default async function Home() {
+  const flags = await getFlagValues();
   return (
     <>
       <script
@@ -21,7 +23,9 @@ export default function Home() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <LandingPage />
+      <LandingPage
+        plansAndPayments={flags.release_plans_and_payments ?? false}
+      />
     </>
   );
 }
