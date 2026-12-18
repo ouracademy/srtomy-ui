@@ -1,6 +1,7 @@
 "use client";
 
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { kindLabel } from "@/app/(components)/eventKinds";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import EditIcon from "@mui/icons-material/Edit";
@@ -105,14 +106,20 @@ export const EventHero = ({
           flexWrap: "wrap",
         }}
       >
-        {access ? (
+        <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+          {access && (
+            <Chip
+              label={access}
+              sx={{ bgcolor: "background.paper", fontWeight: 500 }}
+            />
+          )}
+          {/* Only to tell it; the type is chosen when creating and never changes. */}
           <Chip
-            label={access}
-            sx={{ bgcolor: "background.paper", fontWeight: 500 }}
+            label={kindLabel(event.isACourse ? 1 : 0)}
+            variant="outlined"
+            color="primary"
           />
-        ) : (
-          <span />
-        )}
+        </Stack>
         <Stack
           direction="row"
           spacing={1.25}
