@@ -4,6 +4,7 @@ import { isBefore, isSameDay, startOfDay } from "date-fns";
 import { useEffect, useRef } from "react";
 import { useFormContext } from "react-hook-form-mui";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
+import { pickerAsDialog } from "@/app/(components)/pickerAsDialog";
 import type { EventDetailFormData } from "./eventFormSchema";
 import { lastsSeveralDays } from "@/app/(components)/eventRange";
 import {
@@ -61,6 +62,7 @@ export const EndDateField = ({
 
   return (
     <DatePickerElement
+      {...pickerAsDialog}
       sx={readOnly ? { ...filledPickerSx, opacity: 0.6 } : filledPickerSx}
       inputProps={filledPickerField}
       label="Hasta"
