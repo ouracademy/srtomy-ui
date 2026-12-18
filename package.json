@@ -38,7 +38,7 @@
     "@fullcalendar/react": "^7.1.5",
     "@hookform/resolvers": "^7.0.13",
     "@mui/icons-material": "^9.6.0",
-    "@mui/lab": "9.0.0-beta.10",
+    "@mui/lab": "9.0.0-beta.11",
     "@mui/material": "^9.6.0",
     "@mui/material-nextjs": "^9.6.0",
     "@mui/system": "^9.6.0",
