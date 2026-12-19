@@ -1,6 +1,7 @@
 import axios, { type AxiosRequestConfig } from "axios";
 import { env } from "../env";
 import { handleDates } from "./date";
+import { notifyPlanLimit, planLimitOf } from "./planLimit";
 
 // Only the origin: the paths in openapi/srtomy-api.json already carry the /v1
 // prefix (srtomy-api#23), so adding it here would duplicate it.
@@ -36,10 +37,18 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
-apiClient.interceptors.response.use((response) => {
-  handleDates(response.data);
-  return response;
-});
+apiClient.interceptors.response.use(
+  (response) => {
+    handleDates(response.data);
+    return response;
+  },
+  (error: unknown) => {
+    // A 402 is the plan's limit: tell the portal, whoever made the request.
+    const limit = planLimitOf(error);
+    if (limit) notifyPlanLimit(limit);
+    return Promise.reject(error);
+  },
+);
 
 // Mutator for the generated code (orval.config.ts). Generated functions call
 // it with a fetch-style (url, init) pair and get back only the body.

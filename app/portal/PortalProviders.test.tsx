@@ -15,6 +15,7 @@ vi.mock("../(api)/client", () => ({ apiClient: { get: vi.fn() } }));
 vi.mock("./RequireAuth", () => ({
   RequireAuth: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
+vi.mock("./PlanLimitNotice", () => ({ PlanLimitNotice: () => null }));
 vi.mock("./assistant/AssistantButton", () => ({
   AssistantButton: () => <button type="button">Abrir asistente</button>,
 }));
