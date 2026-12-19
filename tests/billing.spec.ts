@@ -1,0 +1,127 @@
+import { CHURCH_ID } from "./e2e-env";
+import { test, expect } from "./fixtures";
+
+// The ticket of the plans is ouracademy/srtomy-api#212; there is no ticket of
+// this repo for it. The flag release_plans_and_payments is on in the e2e server
+// (playwright.config.ts).
+const story = {
+  tag: "@story",
+  annotation: { type: "issue", description: "#212" },
+};
+
+const json = (body: unknown, status = 200) => ({
+  status,
+  contentType: "application/json",
+  body: JSON.stringify(body),
+});
+
+const freeChurch = {
+  churchId: CHURCH_ID,
+  plan: "FREE",
+  status: "FREE",
+  people: 50,
+  locations: 1,
+  maxPeople: 50,
+  maxLocations: 1,
+  currency: "PEN",
+  plans: [
+    {
+      plan: "FREE",
+      name: "Gratis",
+      maxPeople: 50,
+      maxLocations: 1,
+      monthlyPrice: 0,
+      yearlyPrice: 0,
+    },
+    {
+      plan: "BASIC",
+      name: "Básico",
+      maxPeople: 150,
+      maxLocations: 1,
+      monthlyPrice: 45,
+      yearlyPrice: 450,
+    },
+    {
+      plan: "COMPLETE",
+      name: "Completo",
+      monthlyPrice: 99,
+      yearlyPrice: 990,
+    },
+  ],
+};
+
+test.describe("Iglesia › Plan y pagos", story, () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route(`**/v1/organizations/${CHURCH_ID}`, (route) =>
+      route.fulfill(
+        json({ id: CHURCH_ID, name: "Iglesia E2E", type: "CHURCH" }),
+      ),
+    );
+    await page.route(`**/v1/organizations/${CHURCH_ID}/billing`, (route) =>
+      route.fulfill(json(freeChurch)),
+    );
+  });
+
+  test("la iglesia gratis ve su plan, lo que usa contra los topes y los tres planes con su precio @captura", async ({
+    page,
+  }) => {
+    await page.goto(`/portal/${CHURCH_ID}`);
+    await page.getByRole("link", { name: "Plan y pagos" }).click();
+
+    await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
+    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+    await expect(page.getByText("50 de 50 personas")).toBeVisible();
+    await expect(page.getByText("1 de 1 sede")).toBeVisible();
+
+    const plans = page.getByRole("article");
+    await expect(plans).toHaveCount(3);
+    await expect(plans.nth(1)).toContainText("S/ 45 al mes");
+    await expect(plans.nth(1)).toContainText("S/ 450 al año");
+    await expect(plans.nth(2)).toContainText("S/ 99 al mes");
+    await expect(plans.nth(2)).toContainText("S/ 990 al año");
+    await expect(page.getByRole("button", { name: /pagar/i })).toHaveCount(0);
+
+    await test
+      .info()
+      .attach("captura: Plan y pagos de una iglesia gratis con sus topes", {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
+  });
+
+  test("al llegar al tope el aviso dice el motivo y lleva a Plan y pagos @captura", async ({
+    page,
+  }) => {
+    await page.route("**/v1/organizations/locations", (route) =>
+      route.fulfill(
+        json(
+          {
+            status: 402,
+            title: "Payment Required",
+            detail:
+              "El plan Gratis incluye 1 sede. El plan Completo permite sedes sin límite.",
+            code: "limit.locations",
+          },
+          402,
+        ),
+      ),
+    );
+
+    await page.goto(`/portal/${CHURCH_ID}/location/new`);
+    await page.getByRole("textbox", { name: "Nombre" }).fill("Sede Norte");
+    await page.getByRole("button", { name: "Guardar" }).click();
+
+    const notice = page.getByRole("alert").filter({ hasText: "Completo" });
+    await expect(notice).toContainText("El plan Gratis incluye 1 sede.");
+    await test
+      .info()
+      .attach("captura: el aviso del tope de sedes, con «Ver planes»", {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
+
+    await notice.getByRole("link", { name: "Ver planes" }).click();
+    await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
+    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+  });
+});

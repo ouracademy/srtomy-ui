@@ -1,12 +1,14 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import NodeLayout from "./layout";
 
 const permissions = vi.hoisted(() => ({ held: [] as string[] }));
 
+const node = vi.hoisted(() => ({ type: "LOCATION" }));
 vi.mock("@/app/(api)/generated", () => ({
   useGetOrganizationsById: () => ({
-    data: { id: "s", name: "Sede Centro", type: "LOCATION" },
+    data: { id: "s", name: "Sede Centro", type: node.type },
   }),
 }));
 vi.mock("@/app/(hooks)/usePermissions", () => ({
@@ -25,13 +27,18 @@ vi.mock("../MenuDrawer", () => ({
 afterEach(() => {
   cleanup();
   permissions.held = [];
+  node.type = "LOCATION";
 });
 
-const renderMenu = async (held: string[]) => {
+const renderMenu = async (held: string[], plansOn = false) => {
   permissions.held = held;
   const params = Promise.resolve({ nodeId: "s" });
   await act(async () => {
-    render(<NodeLayout params={params}>página</NodeLayout>);
+    render(
+      <FlagsProvider values={{ release_plans_and_payments: plansOn }}>
+        <NodeLayout params={params}>página</NodeLayout>
+      </FlagsProvider>,
+    );
   });
 };
 
@@ -66,5 +73,34 @@ describe("menu of a node", () => {
       "href",
       "/portal/s/location",
     );
+  });
+});
+
+describe("menu entry «Plan y pagos»", () => {
+  it("is offered on a church while the flag is on", async () => {
+    node.type = "CHURCH";
+    await renderMenu(["org.read"], true);
+
+    expect(screen.getByRole("link", { name: "Plan y pagos" })).toHaveAttribute(
+      "href",
+      "/portal/s/billing",
+    );
+  });
+
+  it("is hidden while the flag is off", async () => {
+    node.type = "CHURCH";
+    await renderMenu(["org.read"], false);
+
+    expect(
+      screen.queryByRole("link", { name: "Plan y pagos" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("is hidden on a node that is not the church, whose plan it is", async () => {
+    await renderMenu(["org.read"], true);
+
+    expect(
+      screen.queryByRole("link", { name: "Plan y pagos" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -2944,6 +2944,40 @@
         }
       }
     },
+    "/v1/organizations/{id}/billing": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year.",
+        "description": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year. Answers 404 while plans are not available. Needs `org.read`.",
+        "operationId": "get_2",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the node: a church, location, group or ministry. The plan is the church's.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/organizations/{id}/attendance-stats": {
       "get": {
         "tags": [
@@ -3733,7 +3767,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Phone number, with country code (+51987654321). Optional."
+            "description": "Phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "email": {
             "type": "string",
@@ -3824,7 +3859,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Contact phone number. Optional."
+            "description": "Contact phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "socialLinks": {
             "$ref": "#/components/schemas/SocialLinksRequest",
@@ -4003,7 +4039,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Contact phone number. Optional."
+            "description": "Contact phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "socialLinks": {
             "$ref": "#/components/schemas/SocialLinksRequest",
@@ -4621,7 +4658,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Phone number, with country code (+51987654321). Optional."
+            "description": "Phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "email": {
             "type": "string",
@@ -4725,7 +4763,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Contact phone number. Optional."
+            "description": "Contact phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "socialLinks": {
             "$ref": "#/components/schemas/SocialLinksRequest",
@@ -4796,7 +4835,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Contact phone number. Optional."
+            "description": "Contact phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "socialLinks": {
             "$ref": "#/components/schemas/SocialLinksRequest",
@@ -5039,7 +5079,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Contact phone number. Optional."
+            "description": "Contact phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "socialLinks": {
             "$ref": "#/components/schemas/SocialLinksRequest",
@@ -5092,7 +5133,8 @@
           },
           "phoneNumber": {
             "type": "string",
-            "description": "Contact phone number. Optional."
+            "description": "Contact phone number in international format: `+`, country code and number, 8 to 15 digits, with spaces or dashes allowed between digits (+51 987 654 321). Stored as sent. Optional: a country code alone (+51) counts as no phone.",
+            "pattern": "^(|\\+\\d(?:[ -]?\\d){7,14})$"
           },
           "socialLinks": {
             "$ref": "#/components/schemas/SocialLinksRequest",
@@ -6405,6 +6447,97 @@
             "items": {
               "$ref": "#/components/schemas/BucketResponse"
             }
+          }
+        }
+      },
+      "BillingResponse": {
+        "type": "object",
+        "description": "The plan of a church.",
+        "properties": {
+          "churchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "the church the plan belongs to"
+          },
+          "plan": {
+            "type": "string",
+            "description": "the plan in force today: FREE, BASIC or COMPLETE",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "COMPLETE"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "where the church is with that plan; only FREE for now",
+            "enum": [
+              "FREE"
+            ]
+          },
+          "people": {
+            "type": "integer",
+            "format": "int64",
+            "description": "people the church has, without the removed ones"
+          },
+          "locations": {
+            "type": "integer",
+            "format": "int64",
+            "description": "locations (sedes) the church has"
+          },
+          "maxPeople": {
+            "type": "integer",
+            "format": "int32",
+            "description": "people the plan allows; null when it has no maximum"
+          },
+          "maxLocations": {
+            "type": "integer",
+            "format": "int32",
+            "description": "locations the plan allows; null when it has no maximum"
+          },
+          "currency": {
+            "type": "string",
+            "description": "the currency of every price, such as PEN"
+          },
+          "plans": {
+            "type": "array",
+            "description": "every plan with what it includes and what it costs, to compare them",
+            "items": {
+              "$ref": "#/components/schemas/PlanResponse"
+            }
+          }
+        }
+      },
+      "PlanResponse": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "COMPLETE"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "how the plan is called for the end user"
+          },
+          "maxPeople": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxLocations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthlyPrice": {
+            "type": "number",
+            "description": "what a month costs, taxes included; 0 for the free plan"
+          },
+          "yearlyPrice": {
+            "type": "number",
+            "description": "what a year costs; 0 for the free plan"
           }
         }
       },

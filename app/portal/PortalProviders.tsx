@@ -10,6 +10,7 @@ import { apiClient } from "../(api)/client";
 import type { ApiRequestConfig } from "../(api)/errors";
 import { SnackbarContext } from "../(components)/SnackbarContext";
 import { AssistantButton } from "./assistant/AssistantButton";
+import { PlanLimitNotice } from "./PlanLimitNotice";
 import { RequireAuth } from "./RequireAuth";
 
 export const PortalProviders = ({
@@ -39,6 +40,7 @@ export const PortalProviders = ({
       >
         <RequireAuth>
           {children}
+          <PlanLimitNotice />
           {/* Hidden until srtomy-agent is deployed (NEXT_PUBLIC_AGENT_URL). */}
           {agentUrl && <AssistantButton />}
         </RequireAuth>
