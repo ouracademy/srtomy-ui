@@ -24,6 +24,7 @@ app/
     AuthTokenBridge.tsx        Hands Auth0's token to the client
     date.ts                    Turns the ISO dates of responses into Date
     person.ts                  The zod schema of a person (birth date as Date)
+    planLimit.ts               A 402 of the API is a limit of the plan: `client.ts` announces it, `PlanLimitNotice` (portal) shows it
   (components)/                Shared by 2+ screens: Loading, ErrorMessage,
                                NotFoundMessage, ResourceError, SaveButton, ...
     organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
@@ -41,7 +42,7 @@ app/
     CreateChurchForm.tsx       Create a church with its first location, its positions with their level and the user's own position (page /portal)
     UserMenu.tsx               Profile and sign out (MenuDrawer uses it)
     [nodeId]/                  A node: church, location, group or ministry (nestable)
-      person/ location/ event/ positions/ whatsapp/
+      person/ location/ event/ positions/ whatsapp/ billing/
                                One folder per section, with its components, forms and tables
 
   error.tsx global-error.tsx not-found.tsx    Next's error boundaries

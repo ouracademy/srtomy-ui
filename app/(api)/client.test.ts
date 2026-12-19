@@ -130,3 +130,32 @@ describe("getAccessToken", () => {
     await expect(getAccessToken()).rejects.toThrow("login_required");
   });
 });
+
+describe("apiClient and the limits of the plan", () => {
+  it("announces a 402 of the API and still rejects the request", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_AUTH0_DOMAIN", "tenant.example.com");
+    vi.stubEnv("NEXT_PUBLIC_AUTH0_CLIENT_ID", "client");
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test");
+    const { apiClient } = await import("./client");
+    const { onPlanLimit } = await import("./planLimit");
+    apiClient.defaults.adapter = async (config) => {
+      const { AxiosError } = await import("axios");
+      throw new AxiosError("fail", "ERR_BAD_REQUEST", config, undefined, {
+        status: 402,
+        statusText: "Payment Required",
+        headers: {},
+        config,
+        data: { detail: "El plan Gratis incluye 50 personas." },
+      });
+    };
+    const heard: unknown[] = [];
+    const remove = onPlanLimit((limit) => heard.push(limit));
+
+    await expect(apiClient.post("/people", {})).rejects.toThrow();
+    remove();
+
+    expect(heard).toEqual([{ detail: "El plan Gratis incluye 50 personas." }]);
+    vi.unstubAllEnvs();
+  });
+});
