@@ -50,9 +50,9 @@ export const useRegistration = (eventId: string) => {
   ) => {
     try {
       await action();
-    } catch (failure) {
-      alert.showMessage(apiErrorMessage(failure, failed));
-      throw failure;
+    } catch (error_) {
+      alert.showMessage(apiErrorMessage(error_, failed));
+      throw error_;
     }
     await refresh();
     alert.showMessage(done);

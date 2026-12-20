@@ -10,7 +10,7 @@ import type { RouteProps } from "@/app/(components)/routeParams";
 
 // The nodes under the current one: the locations of a church, the groups and
 // ministries of a location or of another group.
-export default function NodeChildren(props: RouteProps<"nodeId">) {
+export default function NodeChildren(props: Readonly<RouteProps<"nodeId">>) {
   const { nodeId } = React.use(props.params);
   const { data: node, error, isLoading } = useGetOrganizationsById(nodeId);
   const { can } = usePermissions(nodeId);

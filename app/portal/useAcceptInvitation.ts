@@ -32,9 +32,9 @@ export const useAcceptInvitation = (onJoined: (joined: Joined) => void) => {
       alert.showMessage("Invitación aceptada");
       onJoined(joined);
       return undefined;
-    } catch (failure) {
+    } catch (error_) {
       return apiErrorMessage(
-        failure,
+        error_,
         "No se pudo aceptar la invitación. Intente nuevamente",
       );
     }

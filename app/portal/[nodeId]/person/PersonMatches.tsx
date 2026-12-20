@@ -14,6 +14,7 @@ import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "use-debounce";
 import { useFormContext, useWatch } from "react-hook-form-mui";
+import { emailLooksValid } from "@/app/(components)/eventSharing";
 import {
   postPeopleByIdRestore,
   useGetOrganizationsById,
@@ -42,7 +43,7 @@ export const matchableName = (firstName: string, lastName: string) => {
 /** The email to look for, or undefined until it looks like one. */
 export const matchableEmail = (email: string) => {
   const trimmed = email.trim();
-  return /^\S+@\S+\.\S+$/.test(trimmed) ? trimmed : undefined;
+  return emailLooksValid(trimmed) ? trimmed : undefined;
 };
 
 // While a new person is being registered, tells if someone who looks like them
@@ -81,9 +82,9 @@ export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
     setRestoringId(match.id);
     try {
       await postPeopleByIdRestore(match.id ?? "", { organizationId: nodeId });
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo reactivar. Intenta de nuevo."),
+        apiErrorMessage(error_, "No se pudo reactivar. Intenta de nuevo."),
       );
       return;
     } finally {
@@ -99,12 +100,12 @@ export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
         ¿Es alguna de estas personas?
         <List dense disablePadding>
           {matches.map((match) => {
-            const removedNote =
-              match.status === PersonMatchResponseStatus.REMOVED
-                ? match.removedTime
-                  ? `Eliminada el ${format(match.removedTime, "dd/MM/yyyy")}`
-                  : "Eliminada"
-                : "Ya está registrada";
+            let removedNote = "Ya está registrada";
+            if (match.status === PersonMatchResponseStatus.REMOVED) {
+              removedNote = match.removedTime
+                ? `Eliminada el ${format(match.removedTime, "dd/MM/yyyy")}`
+                : "Eliminada";
+            }
             return (
               // The actions sit in the flow, not as secondaryAction: that one is
               // absolutely positioned and drew over the name and details.

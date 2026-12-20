@@ -33,10 +33,10 @@ const statePlurals = {
 export function PeopleLayout({
   children,
   nodeId,
-}: {
+}: Readonly<{
   children: React.ReactNode;
   nodeId: string;
-}) {
+}>) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

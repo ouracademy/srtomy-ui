@@ -20,9 +20,9 @@ describe("toPersonPayload", () => {
   });
 
   it("leaves the email out when it is empty", () => {
-    expect(toPersonPayload({ ...data, email: "  " }, "n1", []).email).toBe(
-      undefined,
-    );
+    expect(
+      toPersonPayload({ ...data, email: "  " }, "n1", []).email,
+    ).toBeUndefined();
   });
 });
 

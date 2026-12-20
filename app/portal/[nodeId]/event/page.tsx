@@ -30,7 +30,7 @@ const Calendar = dynamic(() => import("./Calendar"), {
   loading: () => <Loading />,
 });
 
-export default function EventListPage(props: RouteProps<"nodeId">) {
+export default function EventListPage(props: Readonly<RouteProps<"nodeId">>) {
   const params = React.use(props.params);
   const { nodeId } = params;
   const alert = useContext(SnackbarContext);

@@ -84,5 +84,8 @@ describe("emailLooksValid", () => {
     expect(emailLooksValid(" ana@x.org ")).toBe(true);
     expect(emailLooksValid("ana")).toBe(false);
     expect(emailLooksValid("ana@x")).toBe(false);
+    expect(emailLooksValid("ana@iglesia.org.pe")).toBe(true);
+    expect(emailLooksValid("ana@x..org")).toBe(false);
+    expect(emailLooksValid("ana@@x.org")).toBe(false);
   });
 });

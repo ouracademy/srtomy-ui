@@ -10,7 +10,9 @@ export type CalendarLinks = {
 // The API returns the path of the feed (/v1/public/calendar/<token>.ics); the
 // calendar apps need the full address.
 export const calendarLinks = (apiUrl: string, path: string): CalendarLinks => {
-  const url = `${apiUrl.replace(/\/+$/, "")}${path}`;
+  let origin = apiUrl;
+  while (origin.endsWith("/")) origin = origin.slice(0, -1);
+  const url = `${origin}${path}`;
   const webcal = url.replace(/^https?:\/\//, "webcal://");
   return {
     url,

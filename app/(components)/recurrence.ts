@@ -112,7 +112,40 @@ export const unitLabel = (
 const joinWithY = (items: string[]): string =>
   items.length <= 1
     ? (items[0] ?? "")
-    : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
+    : `${items.slice(0, -1).join(", ")} y ${items.at(-1)}`;
+
+// "Semanalmente el lunes y miércoles": how often an event that repeats does it.
+const frequencySentence = (
+  frequency: Exclude<RecurrenceFormData["frequency"], "NONE">,
+  recurrence: RecurrenceFormData,
+  date: Date,
+): string => {
+  const every = recurrence.interval === 1 ? undefined : recurrence.interval;
+  switch (frequency) {
+    case "DAILY":
+      return every ? `Cada ${every} días` : "Todos los días";
+    case "WEEKLY": {
+      const days = recurrence.daysOfWeek.length
+        ? [...recurrence.daysOfWeek].sort(
+            (a, b) => ((a + 6) % 7) - ((b + 6) % 7),
+          )
+        : [date.getDay()];
+      const names = days.map((day) => WEEKDAYS[day] ?? "");
+      const base = every ? `Cada ${every} semanas` : "Semanalmente";
+      return `${base} el ${joinWithY(names)}`;
+    }
+    case "MONTHLY": {
+      const base = every ? `Cada ${every} meses` : "Mensualmente";
+      return recurrence.monthlyMode === "NTH_WEEKDAY"
+        ? `${base} el ${nthWeekdayLabel(date)}`
+        : `${base} el día ${date.getDate()}`;
+    }
+    case "YEARLY": {
+      const base = every ? `Cada ${every} años` : "Anualmente";
+      return `${base} el ${format(date, "d 'de' MMMM", { locale: es })}`;
+    }
+  }
+};
 
 // How an event repeats and, apart, when that stops: "Semanalmente el lunes y
 // miércoles" and "hasta el 14 de enero de 2026". `date` is the day of the first
@@ -121,37 +154,10 @@ export const describeRecurrenceParts = (
   recurrence: RecurrenceFormData,
   date: Date,
 ): { rule: string; end?: string } => {
-  const { frequency, interval } = recurrence;
+  const { frequency } = recurrence;
   if (frequency === "NONE") return { rule: "No se repite" };
 
-  const every = interval === 1 ? undefined : interval;
-  let sentence: string;
-  switch (frequency) {
-    case "DAILY":
-      sentence = every ? `Cada ${every} días` : "Todos los días";
-      break;
-    case "WEEKLY": {
-      const days = recurrence.daysOfWeek.length
-        ? [...recurrence.daysOfWeek].sort(
-            (a, b) => ((a + 6) % 7) - ((b + 6) % 7),
-          )
-        : [date.getDay()];
-      const names = days.map((day) => WEEKDAYS[day] ?? "");
-      sentence = `${every ? `Cada ${every} semanas` : "Semanalmente"} el ${joinWithY(names)}`;
-      break;
-    }
-    case "MONTHLY": {
-      const base = every ? `Cada ${every} meses` : "Mensualmente";
-      sentence =
-        recurrence.monthlyMode === "NTH_WEEKDAY"
-          ? `${base} el ${nthWeekdayLabel(date)}`
-          : `${base} el día ${date.getDate()}`;
-      break;
-    }
-    case "YEARLY":
-      sentence = `${every ? `Cada ${every} años` : "Anualmente"} el ${format(date, "d 'de' MMMM", { locale: es })}`;
-      break;
-  }
+  const sentence = frequencySentence(frequency, recurrence, date);
 
   switch (recurrence.endType) {
     case "UNTIL":
@@ -181,6 +187,10 @@ export const describeRecurrence = (
   return end ? `${rule}, ${end}` : rule;
 };
 
+// The chosen weekdays, or the one of the first occurrence.
+const weeklyDays = (recurrence: RecurrenceFormData, date: Date) =>
+  recurrence.daysOfWeek.length ? recurrence.daysOfWeek : [date.getDay()];
+
 // The body of POST /events for the recurrence; undefined for a single event.
 export const toRecurrenceRequest = (
   recurrence: RecurrenceFormData,
@@ -192,9 +202,7 @@ export const toRecurrenceRequest = (
     interval: recurrence.interval,
     daysOfWeek:
       recurrence.frequency === "WEEKLY"
-        ? recurrence.daysOfWeek.length
-          ? recurrence.daysOfWeek
-          : [date.getDay()]
+        ? weeklyDays(recurrence, date)
         : undefined,
     monthlyMode:
       recurrence.frequency === "MONTHLY" ? recurrence.monthlyMode : undefined,

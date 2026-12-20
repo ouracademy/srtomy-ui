@@ -57,13 +57,13 @@ export const DeletePersonDialog = ({
         organizationId: nodeId,
         ...(confirmingAccount ? { confirmUnlinkUser: true } : {}),
       });
-    } catch (failure) {
-      if (hasAccount(failure)) {
+    } catch (error_) {
+      if (hasAccount(error_)) {
         setConfirmingAccount(true);
         return;
       }
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo eliminar. Intenta de nuevo."),
+        apiErrorMessage(error_, "No se pudo eliminar. Intenta de nuevo."),
       );
       close();
       return;

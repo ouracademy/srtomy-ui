@@ -151,8 +151,8 @@ export const toSetupRequest = (
 // The price of a ticket for the screen: "Gratis" or "S/ 20.50".
 export const formatPrice = (cents = 0, currency = "PEN"): string => {
   if (cents === 0) return "Gratis";
-  const symbol =
-    currency === "PEN" ? "S/" : currency === "USD" ? "US$" : currency;
+  const symbols: Record<string, string> = { PEN: "S/", USD: "US$" };
+  const symbol = symbols[currency] ?? currency;
   return `${symbol} ${(cents / 100).toFixed(2)}`;
 };
 

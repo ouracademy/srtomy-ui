@@ -55,13 +55,12 @@ export const emptyCreateChurchForm: CreateChurchForm = {
   creator: { firstName: "", lastName: "", positionName: "" },
 };
 
+const noName = { firstName: "", lastName: "" };
+
 /** The form with the starting positions, once the suggestions are known. */
 export const initialCreateChurchForm = (
   suggestions: PositionSuggestionResponse[],
-  creatorName: { firstName: string; lastName: string } = {
-    firstName: "",
-    lastName: "",
-  },
+  creatorName: { firstName: string; lastName: string } = noName,
 ): CreateChurchForm => ({
   ...emptyCreateChurchForm,
   positions: startingPositions.map((name) => ({
