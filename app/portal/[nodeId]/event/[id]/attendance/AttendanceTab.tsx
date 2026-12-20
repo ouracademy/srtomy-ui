@@ -124,9 +124,9 @@ const SessionAttendance = ({
     try {
       await patchEventsByIdAttendance(eventId, change);
       await mutate();
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo guardar la asistencia"),
+        apiErrorMessage(error_, "No se pudo guardar la asistencia"),
       );
     }
   };

@@ -67,10 +67,11 @@ type Dialog =
   | { kind: "delete"; position: PositionSummaryResponse }
   | { kind: "confirm"; confirmation: Confirmation };
 
+const pluralPermissions = (count: number) =>
+  `${count} ${count === 1 ? "permiso" : "permisos"}`;
+
 export const permissionsText = (count: number) =>
-  count === 0
-    ? "Sin acceso a la app"
-    : `${count} ${count === 1 ? "permiso" : "permisos"}`;
+  count === 0 ? "Sin acceso a la app" : pluralPermissions(count);
 
 // Only people with an account feel a change in what a position gives.
 const withAccount = (position: PositionSummaryResponse) =>

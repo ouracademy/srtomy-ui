@@ -8,7 +8,7 @@ import type { RouteProps } from "@/app/(components)/routeParams";
 
 // /e/{slug}/cancelar/{code}: the link to cancel a sign-up, for whoever kept it.
 export default function CancelRegistrationRoute(
-  props: RouteProps<"code" | "slug">,
+  props: Readonly<RouteProps<"code" | "slug">>,
 ) {
   const { slug, code } = React.use(props.params);
 
@@ -19,9 +19,9 @@ export default function CancelRegistrationRoute(
         try {
           await deletePublicRegistrationsByCancelCode(code);
           return null;
-        } catch (failure) {
+        } catch (error_) {
           return apiErrorMessage(
-            failure,
+            error_,
             "No se encontró la inscripción. Quizá ya se canceló",
           );
         }

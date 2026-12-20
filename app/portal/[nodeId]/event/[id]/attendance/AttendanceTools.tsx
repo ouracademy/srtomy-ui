@@ -59,11 +59,11 @@ export const AttendanceTools = ({
       onChanged();
       await refreshPeople();
       alert.showMessage("Visitante agregado y marcado como presente");
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo agregar al visitante"),
+        apiErrorMessage(error_, "No se pudo agregar al visitante"),
       );
-      throw failure;
+      throw error_;
     }
   };
 
@@ -74,11 +74,11 @@ export const AttendanceTools = ({
       });
       onChanged();
       alert.showMessage("Cantidad guardada");
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo guardar la cantidad"),
+        apiErrorMessage(error_, "No se pudo guardar la cantidad"),
       );
-      throw failure;
+      throw error_;
     }
   };
 
@@ -91,9 +91,9 @@ export const AttendanceTools = ({
       });
       onChanged();
       return result;
-    } catch (failure) {
+    } catch (error_) {
       return apiErrorMessage(
-        failure,
+        error_,
         "Ese código no es un ticket de este evento",
       );
     }

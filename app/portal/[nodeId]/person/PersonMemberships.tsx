@@ -77,9 +77,9 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
       );
       await mutate();
       alert.showMessage("Guardado exitosamente");
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo guardar. Intenta de nuevo."),
+        apiErrorMessage(error_, "No se pudo guardar. Intenta de nuevo."),
       );
     } finally {
       setSavingId(undefined);

@@ -18,6 +18,7 @@ import {
   Typography,
 } from "@mui/material";
 import React from "react";
+import { emailLooksValid } from "@/app/(components)/eventSharing";
 import type {
   RegistrationOutcomeResponse,
   SharedEventResponse,
@@ -56,8 +57,6 @@ type SharedEventPageProps = Readonly<{
   cancelLink: (cancelCode: string) => string;
   onCopy: (url: string) => void;
 }>;
-
-const emailLooksValid = (email: string) => /^\S+@\S+\.\S+$/.test(email.trim());
 
 // The page someone gets with the link of an event or course: what it is and
 // when and, when it takes sign-ups, the tickets and the form to sign up.

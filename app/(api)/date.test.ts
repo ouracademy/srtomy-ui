@@ -22,6 +22,20 @@ describe("handleDates", () => {
     );
   });
 
+  it("leaves a zoned date-time of an impossible day as text", () => {
+    const body = {
+      leap: "2024-02-29T10:00:00Z",
+      notLeap: "2025-02-29T10:00:00Z",
+      april: "2025-04-31T10:00:00-05:00",
+    };
+
+    handleDates(body);
+
+    expect(body.leap).toBeInstanceOf(Date);
+    expect(body.notLeap).toBe("2025-02-29T10:00:00Z");
+    expect(body.april).toBe("2025-04-31T10:00:00-05:00");
+  });
+
   it("converts dates nested in objects and arrays", () => {
     const body = {
       event: { date: "2025-01-02T03:04:05" },
