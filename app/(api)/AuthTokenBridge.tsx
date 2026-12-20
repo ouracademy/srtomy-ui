@@ -10,7 +10,7 @@ export const AuthTokenBridge = () => {
 
   useEffect(() => {
     setAccessTokenProvider(() => getAccessTokenSilently());
-    return () => setAccessTokenProvider(undefined);
+    return () => setAccessTokenProvider();
   }, [getAccessTokenSilently]);
 
   return null;

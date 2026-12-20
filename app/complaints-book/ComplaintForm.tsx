@@ -24,7 +24,9 @@ type ComplaintFormProps = {
   initialValues: ComplaintFormData;
 };
 
-export default function ComplaintForm({ initialValues }: ComplaintFormProps) {
+export default function ComplaintForm({
+  initialValues,
+}: Readonly<ComplaintFormProps>) {
   const [active, setActive] = React.useState(false);
 
   const alert = React.useContext(SnackbarContext);

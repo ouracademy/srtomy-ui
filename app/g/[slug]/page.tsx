@@ -9,7 +9,7 @@ import type { RouteProps } from "@/app/(components)/routeParams";
 
 // Public page of a church, location, group or ministry (/g/{slug}). Anyone
 // with the link can open it; one that is not public answers 404.
-export default function PublicNodePage(props: RouteProps<"slug">) {
+export default function PublicNodePage(props: Readonly<RouteProps<"slug">>) {
   const { slug } = React.use(props.params);
   const { data, error, isLoading } = useGetPublicOrganizationsBySlug(slug);
 

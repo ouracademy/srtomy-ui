@@ -65,16 +65,16 @@ export const ShareEventButton = ({
           );
         }
       }
-    } catch (failure) {
+    } catch (error_) {
       await mutateSharing();
       setAttempt((current) => current + 1);
       alert.showMessage(
         apiErrorMessage(
-          failure,
+          error_,
           "No se pudo guardar todo. Revise lo que quedó e intente nuevamente",
         ),
       );
-      throw failure;
+      throw error_;
     }
     await mutateSharing();
     alert.showMessage("Cambios guardados");
@@ -83,9 +83,9 @@ export const ShareEventButton = ({
   const renewLink = async () => {
     try {
       await postEventsByIdSharingLinkRenew(eventId);
-    } catch (failure) {
-      alert.showMessage(apiErrorMessage(failure, "No se pudo crear el enlace"));
-      throw failure;
+    } catch (error_) {
+      alert.showMessage(apiErrorMessage(error_, "No se pudo crear el enlace"));
+      throw error_;
     }
     await mutateSharing();
     alert.showMessage("Enlace nuevo creado. El anterior ya no funciona");

@@ -5,9 +5,9 @@ import { PortalProviders } from "./PortalProviders";
 
 export default async function PortalLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   const flags = await getFlagValues();
   return (
     <FlagsProvider values={flags}>

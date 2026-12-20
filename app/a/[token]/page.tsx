@@ -16,7 +16,9 @@ import type { RouteProps } from "@/app/(components)/routeParams";
 // /a/{token}: the page of the QR of an event. Anyone who scans it can mark that
 // they came; the code only works around the event and is renewed every few
 // minutes, so one that was not made by us answers 404.
-export default function AttendanceSelfRoute(props: RouteProps<"token">) {
+export default function AttendanceSelfRoute(
+  props: Readonly<RouteProps<"token">>,
+) {
   const { token } = React.use(props.params);
   const {
     isAuthenticated,
@@ -46,9 +48,9 @@ export default function AttendanceSelfRoute(props: RouteProps<"token">) {
       onMark={async (name) => {
         try {
           return await postPublicAttendanceByToken(token, name ? { name } : {});
-        } catch (failure) {
+        } catch (error_) {
           return apiErrorMessage(
-            failure,
+            error_,
             "No se pudo marcar su asistencia. Intente nuevamente",
           );
         }

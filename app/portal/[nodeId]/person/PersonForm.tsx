@@ -18,7 +18,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { differenceInYears } from "date-fns";
+import { differenceInYears, formatISO } from "date-fns";
 import {
   Controller,
   FormContainer,
@@ -37,7 +37,6 @@ import type {
   CreatePersonRequest,
   PositionSummaryResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { formatISO } from "date-fns";
 import {
   toChoice,
   accessHints,
@@ -138,7 +137,7 @@ const MemberStateField = ({ nodeName }: { nodeName: string }) => {
 };
 
 function isValidDate(date: Date) {
-  return date instanceof Date && !isNaN(date.getTime());
+  return date instanceof Date && !Number.isNaN(date.getTime());
 }
 
 export const PersonForm = ({

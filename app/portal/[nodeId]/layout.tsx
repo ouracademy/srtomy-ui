@@ -93,7 +93,9 @@ const menuItems = (type: string | undefined): MenuItem[] => [
 ];
 
 export default function NodeLayout(
-  props: RouteProps<"nodeId"> & Readonly<{ children: React.ReactNode }>,
+  props: Readonly<
+    RouteProps<"nodeId"> & Readonly<{ children: React.ReactNode }>
+  >,
 ) {
   const children = props.children;
   const params = React.use(props.params);
