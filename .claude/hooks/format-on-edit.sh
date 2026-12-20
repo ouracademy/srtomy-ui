@@ -19,7 +19,7 @@ process.stdin.on("end", () => {
 });
 ')"
 
-if [ -z "$file_path" ] || [ ! -f "$file_path" ]; then
+if [[ -z "$file_path" ]] || [[ ! -f "$file_path" ]]; then
   exit 0
 fi
 
@@ -40,6 +40,7 @@ case "$file_path" in
   *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs)
     node node_modules/eslint/bin/eslint.js --fix "$file_path" >/dev/null 2>&1 || true
     ;;
+  *) ;;
 esac
 
 exit 0

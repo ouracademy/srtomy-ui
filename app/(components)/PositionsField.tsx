@@ -31,10 +31,11 @@ type PositionsFieldProps = Readonly<{
   suggestions: PositionSuggestionResponse[];
 }>;
 
+const pluralPermissions = (count: number) =>
+  `${count} ${count === 1 ? "permiso" : "permisos"}`;
+
 const permissionsText = (count: number) =>
-  count === 0
-    ? "Sin acceso a la app"
-    : `${count} ${count === 1 ? "permiso" : "permisos"}`;
+  count === 0 ? "Sin acceso a la app" : pluralPermissions(count);
 
 // The positions (cargos) a church starts with, each with the permissions it
 // gives. A common name brings the permissions it usually has (a copy: they can

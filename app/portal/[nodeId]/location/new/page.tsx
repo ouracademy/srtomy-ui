@@ -15,7 +15,7 @@ import { toOrganizationPayload } from "../LocationSchema";
 import type { RouteProps } from "@/app/(components)/routeParams";
 
 // A new location of the church that is the current node.
-export default function NewLocationPage(props: RouteProps<"nodeId">) {
+export default function NewLocationPage(props: Readonly<RouteProps<"nodeId">>) {
   const { nodeId } = React.use(props.params);
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);

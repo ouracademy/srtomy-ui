@@ -23,7 +23,7 @@ import type { RouteProps } from "@/app/(components)/routeParams";
 // can see it and, if the event takes sign-ups, sign up with a ticket (with an
 // account only if the organizers ask for it). One the
 // visitor cannot open answers 404; signing in may be what it needs.
-export default function SharedEventRoute(props: RouteProps<"slug">) {
+export default function SharedEventRoute(props: Readonly<RouteProps<"slug">>) {
   const { slug } = React.use(props.params);
   const alert = React.useContext(SnackbarContext);
   const {
@@ -74,9 +74,9 @@ export default function SharedEventRoute(props: RouteProps<"slug">) {
         email: values.email.trim(),
         phoneNumber: phoneToSend(values.phoneNumber) || undefined,
       });
-    } catch (failure) {
+    } catch (error_) {
       return apiErrorMessage(
-        failure,
+        error_,
         "No se pudo completar la inscripción. Intente nuevamente",
       );
     }
@@ -86,9 +86,9 @@ export default function SharedEventRoute(props: RouteProps<"slug">) {
     try {
       await deletePublicRegistrationsByCancelCode(cancelCode);
       return true;
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo cancelar. Intente nuevamente"),
+        apiErrorMessage(error_, "No se pudo cancelar. Intente nuevamente"),
       );
       return false;
     }

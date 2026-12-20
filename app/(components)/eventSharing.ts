@@ -58,7 +58,7 @@ export type SharingDraft = {
 };
 
 export const emailLooksValid = (email: string) =>
-  /^\S+@\S+\.\S+$/.test(email.trim());
+  /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.trim());
 
 export const hasUnsavedChanges = (
   saved: GeneralAccess,

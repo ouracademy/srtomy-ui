@@ -41,13 +41,13 @@ function Calendar({
   organizationId,
   onSelect,
   refreshKey = 0,
-}: {
+}: Readonly<{
   organizationId: string;
   onSelect: (arg: DatesSelection) => void;
   // Changes when an event was added or changed elsewhere, so the list is asked
   // for again (the calendar does not do it on its own).
   refreshKey?: number;
-}) {
+}>) {
   const router = useRouter();
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("sm"));
@@ -109,109 +109,107 @@ function Calendar({
   useOnDataChanged(() => calendarRef.current?.getApi().refetchEvents());
 
   return (
-    <>
-      <Box
-        sx={{
-          // An event that lasts several days, and a sub-event of one.
-          "& .fc-mega-event": {
-            "--fc-event-bg-color": theme.palette.secondary.main,
-            "--fc-event-border-color": theme.palette.secondary.main,
-          },
-          "& .fc-sub-event": { borderStyle: "dashed" },
-          // An event that has a program of sessions.
-          "& .fc-has-program": { borderBottomWidth: 4 },
-          "& .fc-classic-zIi": { cursor: "pointer" },
-        }}
+    <Box
+      sx={{
+        // An event that lasts several days, and a sub-event of one.
+        "& .fc-mega-event": {
+          "--fc-event-bg-color": theme.palette.secondary.main,
+          "--fc-event-border-color": theme.palette.secondary.main,
+        },
+        "& .fc-sub-event": { borderStyle: "dashed" },
+        // An event that has a program of sessions.
+        "& .fc-has-program": { borderBottomWidth: 4 },
+        "& .fc-classic-zIi": { cursor: "pointer" },
+      }}
+    >
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ alignItems: "center", flexWrap: "wrap", mb: 1 }}
       >
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ alignItems: "center", flexWrap: "wrap", mb: 1 }}
+        <IconButton
+          aria-label="Anterior"
+          onClick={() => calendarRef.current?.getApi().prev()}
         >
-          <IconButton
-            aria-label="Anterior"
-            onClick={() => calendarRef.current?.getApi().prev()}
-          >
-            <ChevronLeftIcon />
-          </IconButton>
-          <IconButton
-            aria-label="Siguiente"
-            onClick={() => calendarRef.current?.getApi().next()}
-          >
-            <ChevronRightIcon />
-          </IconButton>
-          <Typography
-            variant="h6"
-            component="h2"
-            aria-live="polite"
-            sx={{ flexGrow: 1 }}
-          >
-            {title}
-          </Typography>
-          <Button
-            variant="outlined"
-            onClick={() => calendarRef.current?.getApi().today()}
-          >
-            Hoy
-          </Button>
-          {isDesktop && <AddButton onClick={addNow}>Agregar evento</AddButton>}
-        </Stack>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          {isDesktop
-            ? "Haz clic en un horario o arrastra sobre el calendario para crear un evento o curso."
-            : "Toca el botón + para crear un evento o curso."}
+          <ChevronLeftIcon />
+        </IconButton>
+        <IconButton
+          aria-label="Siguiente"
+          onClick={() => calendarRef.current?.getApi().next()}
+        >
+          <ChevronRightIcon />
+        </IconButton>
+        <Typography
+          variant="h6"
+          component="h2"
+          aria-live="polite"
+          sx={{ flexGrow: 1 }}
+        >
+          {title}
         </Typography>
-        {/* Reserves its height, so the calendar does not jump when it shows. */}
-        <Box sx={{ height: 4 }}>
-          {loading && <LinearProgress aria-label="Cargando eventos" />}
-        </Box>
-        {mounted && (
-          <FullCalendar
-            ref={calendarRef}
-            loading={showLoading}
-            datesSet={showTitle}
-            headerToolbar={false}
-            locale={esLocale}
-            plugins={[
-              classicThemePlugin,
-              interactionPlugin,
-              timeGridPlugin,
-              listPlugin,
-            ]}
-            views={{
-              days: { type: "timeGrid", duration: { days: 7 } },
-              list: { type: "list", duration: { days: 7 } },
-            }}
-            initialView={isDesktop ? "days" : "list"}
-            scrollTime={scrollTime}
-            scrollTimeReset={false}
-            height={isDesktop ? undefined : "60vh"}
-            nowIndicator
-            allDaySlot
-            allDayText="Varios días"
-            selectable
-            selectMirror
-            select={({ start, end, allDay, jsEvent }) => {
-              onSelect({ start, end, allDay, jsEvent });
-            }}
-            // unselect
-            // dateClick
-            eventClick={(info) => {
-              const event = info.event;
-              router.push(`event/${event.id}/attendance`);
-            }}
-            events={fetchEvents}
-          />
-        )}
-        {!isDesktop && (
-          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-            <Fab color="primary" aria-labelledby="Dialog" onClick={addNow}>
-              <AddIcon />
-            </Fab>
-          </Box>
-        )}
+        <Button
+          variant="outlined"
+          onClick={() => calendarRef.current?.getApi().today()}
+        >
+          Hoy
+        </Button>
+        {isDesktop && <AddButton onClick={addNow}>Agregar evento</AddButton>}
+      </Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        {isDesktop
+          ? "Haz clic en un horario o arrastra sobre el calendario para crear un evento o curso."
+          : "Toca el botón + para crear un evento o curso."}
+      </Typography>
+      {/* Reserves its height, so the calendar does not jump when it shows. */}
+      <Box sx={{ height: 4 }}>
+        {loading && <LinearProgress aria-label="Cargando eventos" />}
       </Box>
-    </>
+      {mounted && (
+        <FullCalendar
+          ref={calendarRef}
+          loading={showLoading}
+          datesSet={showTitle}
+          headerToolbar={false}
+          locale={esLocale}
+          plugins={[
+            classicThemePlugin,
+            interactionPlugin,
+            timeGridPlugin,
+            listPlugin,
+          ]}
+          views={{
+            days: { type: "timeGrid", duration: { days: 7 } },
+            list: { type: "list", duration: { days: 7 } },
+          }}
+          initialView={isDesktop ? "days" : "list"}
+          scrollTime={scrollTime}
+          scrollTimeReset={false}
+          height={isDesktop ? undefined : "60vh"}
+          nowIndicator
+          allDaySlot
+          allDayText="Varios días"
+          selectable
+          selectMirror
+          select={({ start, end, allDay, jsEvent }) => {
+            onSelect({ start, end, allDay, jsEvent });
+          }}
+          // unselect
+          // dateClick
+          eventClick={(info) => {
+            const event = info.event;
+            router.push(`event/${event.id}/attendance`);
+          }}
+          events={fetchEvents}
+        />
+      )}
+      {!isDesktop && (
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <Fab color="primary" aria-labelledby="Dialog" onClick={addNow}>
+            <AddIcon />
+          </Fab>
+        </Box>
+      )}
+    </Box>
   );
 }
 

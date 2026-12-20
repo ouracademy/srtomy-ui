@@ -46,7 +46,9 @@ const standingIn = (
   } as const;
 };
 
-export default function PersonEdit(props: RouteProps<"id" | "nodeId">) {
+export default function PersonEdit(
+  props: Readonly<RouteProps<"id" | "nodeId">>,
+) {
   const params = React.use(props.params);
   const { id, nodeId } = params;
 

@@ -61,9 +61,9 @@ export const AddToNodeDialog = ({
         nodeId,
         membershipBody(state),
       );
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo agregar. Intenta de nuevo."),
+        apiErrorMessage(error_, "No se pudo agregar. Intenta de nuevo."),
       );
       return;
     } finally {

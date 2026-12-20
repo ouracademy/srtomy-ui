@@ -25,18 +25,20 @@ export const SnackbarProvider = ({
   const [action, setAction] = React.useState<SnackbarAction | undefined>();
   const handleClose = () => setAlertMessage("");
 
-  const ShowAlertMessage = (message: string, next?: SnackbarAction) => {
-    setAction(next);
-    setAlertMessage(message);
-  };
+  const showMessage = React.useCallback(
+    (message: string, next?: SnackbarAction) => {
+      setAction(next);
+      setAlertMessage(message);
+    },
+    [],
+  );
+  const value = React.useMemo(
+    () => ({ message: alertMessage, showMessage }),
+    [alertMessage, showMessage],
+  );
 
   return (
-    <SnackbarContext.Provider
-      value={{
-        message: alertMessage,
-        showMessage: ShowAlertMessage,
-      }}
-    >
+    <SnackbarContext.Provider value={value}>
       {children}
       <Snackbar
         open={!!alertMessage}

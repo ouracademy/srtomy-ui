@@ -57,11 +57,11 @@ export default function MySpacePage() {
   const cancelRegistration = async (cancelCode: string) => {
     try {
       await deletePublicRegistrationsByCancelCode(cancelCode);
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo cancelar. Intenta nuevamente"),
+        apiErrorMessage(error_, "No se pudo cancelar. Intenta nuevamente"),
       );
-      throw failure;
+      throw error_;
     }
     await events.mutate();
     alert.showMessage("Inscripción cancelada");

@@ -37,7 +37,7 @@ type TabName = "positions" | "access" | "owners" | "invitations";
 // Positions belong to the church, so every node of a church shows the same
 // list. The screen has everything about who can do what: the positions and
 // their permissions, the people who have access and why, and the Owners.
-export default function PositionsPage(props: RouteProps<"nodeId">) {
+export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   const { nodeId } = React.use(props.params);
   const alert = React.useContext(SnackbarContext);
   // Coming back from registering a person to invite: ?tab=invitaciones&persona=id.
@@ -49,7 +49,7 @@ export default function PositionsPage(props: RouteProps<"nodeId">) {
     ),
   );
   const invitePersonId = query.get("persona") ?? "";
-  const [chosenTab, setTab] = React.useState<TabName | null>(null);
+  const [chosenTab, setChosenTab] = React.useState<TabName | null>(null);
   const tab: TabName =
     chosenTab ??
     (query.get("tab") === "invitaciones" ? "invitations" : "positions");
@@ -98,10 +98,10 @@ export default function PositionsPage(props: RouteProps<"nodeId">) {
   const run = async (action: () => Promise<unknown>, message: string) => {
     try {
       await action();
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
         apiErrorMessage(
-          failure,
+          error_,
           "No se pudo guardar. ¿Ya existe un cargo con ese nombre?",
         ),
       );
@@ -122,19 +122,18 @@ export default function PositionsPage(props: RouteProps<"nodeId">) {
       await mutateInvitations();
       // The email leaves right after the invitation is saved; it is normal to see it queued.
       const status = result.invitation?.emailStatus;
-      alert.showMessage(
-        status === "SENT"
-          ? "Invitación enviada"
-          : status === "FAILED"
-            ? "Invitación guardada; el correo no salió"
-            : "Invitación guardada; el correo sale en unos segundos",
-      );
+      let message = "Invitación guardada; el correo sale en unos segundos";
+      if (status === "SENT") message = "Invitación enviada";
+      if (status === "FAILED") {
+        message = "Invitación guardada; el correo no salió";
+      }
+      alert.showMessage(message);
       return status !== "FAILED";
-    } catch (failure) {
+    } catch (error_) {
       alert.showMessage(
-        apiErrorMessage(failure, "No se pudo invitar. Intente nuevamente"),
+        apiErrorMessage(error_, "No se pudo invitar. Intente nuevamente"),
       );
-      throw failure;
+      throw error_;
     }
   };
 
@@ -153,7 +152,7 @@ export default function PositionsPage(props: RouteProps<"nodeId">) {
       </Typography>
       <Tabs
         value={current}
-        onChange={(_event, value: TabName) => setTab(value)}
+        onChange={(_event, value: TabName) => setChosenTab(value)}
         variant="scrollable"
         aria-label="Cargos y accesos"
       >
@@ -206,7 +205,9 @@ export default function PositionsPage(props: RouteProps<"nodeId">) {
             onInvite={invite}
             onRevoke={(id) =>
               run(() => deleteInvitationsById(id), "Invitación cancelada").then(
-                () => mutateInvitations().then(() => undefined),
+                async () => {
+                  await mutateInvitations();
+                },
               )
             }
           />

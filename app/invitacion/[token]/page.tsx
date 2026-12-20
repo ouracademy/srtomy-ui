@@ -21,7 +21,7 @@ import type { RouteProps } from "@/app/(components)/routeParams";
 // Public page of an invitation link (/invitacion/{token}). Anyone can read
 // what the invitation is; accepting needs a session, whose verified email the
 // API compares with the invited one.
-export default function InvitationPage(props: RouteProps<"token">) {
+export default function InvitationPage(props: Readonly<RouteProps<"token">>) {
   const { token } = React.use(props.params);
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);
@@ -42,9 +42,9 @@ export default function InvitationPage(props: RouteProps<"token">) {
       alert.showMessage("Invitación aceptada");
       router.push(`/portal/${joined.organizationId}`);
       return undefined;
-    } catch (failure) {
+    } catch (error_) {
       return apiErrorMessage(
-        failure,
+        error_,
         "No se pudo aceptar la invitación. Intente nuevamente",
       );
     }
