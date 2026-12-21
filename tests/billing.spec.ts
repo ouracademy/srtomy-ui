@@ -93,7 +93,9 @@ test.describe("Iglesia › Plan y pagos", story, () => {
   test("«Plan y pagos» está en el menú de usuario, debajo de Perfil, y ya no en el menú lateral @captura", async ({
     page,
   }) => {
-    await page.goto(`/portal/${CHURCH_ID}`);
+    // On a screen that loads with its data mocked, so the picture is not of an error.
+    await page.goto(`/portal/${CHURCH_ID}/billing`);
+    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
     await expect(page.getByRole("link", { name: "Personas" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Plan y pagos" })).toHaveCount(
       0,
@@ -105,6 +107,11 @@ test.describe("Iglesia › Plan y pagos", story, () => {
       "Plan y pagos",
       "Cerrar sesión",
     ]);
+    // Wait for the menu to finish its fade-in so the picture shows it whole.
+    await expect(page.getByRole("menu").locator("xpath=..")).toHaveCSS(
+      "opacity",
+      "1",
+    );
     await test
       .info()
       .attach(
