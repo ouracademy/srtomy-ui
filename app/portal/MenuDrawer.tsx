@@ -15,7 +15,7 @@ import * as React from "react";
 import { useGetMeOrganizations } from "@/app/(api)/generated";
 import { EventsBell } from "./EventsBell";
 import { OrganizationPicker } from "./OrganizationPicker";
-import { pathTo, withIds } from "@/app/(components)/organizationTree";
+import { isChurch, pathTo, withIds } from "@/app/(components)/organizationTree";
 import { UserMenu } from "./UserMenu";
 
 const drawerWidth = 240;
@@ -114,7 +114,10 @@ export default function MenuDrawer({
             </Stack>
             <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
               <EventsBell />
-              <UserMenu nodeId={nodeId} />
+              <UserMenu
+                nodeId={nodeId}
+                isChurch={nodeId ? isChurch(nodes, nodeId) : false}
+              />
             </Stack>
             <OrganizationPicker
               open={openPicker}

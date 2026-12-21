@@ -77,30 +77,19 @@ describe("menu of a node", () => {
 });
 
 describe("menu entry «Plan y pagos»", () => {
-  it("is offered on a church while the flag is on", async () => {
-    node.type = "CHURCH";
-    await renderMenu(["org.read"], true);
-
-    expect(screen.getByRole("link", { name: "Plan y pagos" })).toHaveAttribute(
-      "href",
-      "/portal/s/billing",
-    );
-  });
-
-  it("is hidden while the flag is off", async () => {
-    node.type = "CHURCH";
-    await renderMenu(["org.read"], false);
+  // It moved to the user menu (see UserMenu): the side menu never offers it.
+  it.each([
+    ["a church with the flag on", "CHURCH", true],
+    ["a church with the flag off", "CHURCH", false],
+    ["a location with the flag on", "LOCATION", true],
+  ])("is not in the side menu of %s", async (_name, type, plansOn) => {
+    node.type = type;
+    await renderMenu(["org.read", "members.read"], plansOn);
 
     expect(
       screen.queryByRole("link", { name: "Plan y pagos" }),
     ).not.toBeInTheDocument();
-  });
-
-  it("is hidden on a node that is not the church, whose plan it is", async () => {
-    await renderMenu(["org.read"], true);
-
-    expect(
-      screen.queryByRole("link", { name: "Plan y pagos" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Plan y pagos")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Personas" })).toBeInTheDocument();
   });
 });

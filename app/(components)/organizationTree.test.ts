@@ -3,6 +3,7 @@ import {
   buildForest,
   churchOf,
   flatten,
+  isChurch,
   pathTo,
   withIds,
   type OrganizationNode,
@@ -98,5 +99,26 @@ describe("withIds", () => {
   it("drops nodes without id and tolerates no data", () => {
     expect(withIds([{ name: "x" }, church])).toEqual([church]);
     expect(withIds(undefined)).toEqual([]);
+  });
+});
+
+describe("isChurch", () => {
+  const nodes = [church, center, youth];
+
+  it("tells that the node is a church", () => {
+    expect(isChurch(nodes, "c")).toBe(true);
+  });
+
+  it("tells that a location, a ministry or an unknown node is not", () => {
+    expect(isChurch(nodes, "s")).toBe(false);
+    expect(isChurch(nodes, "y")).toBe(false);
+    expect(isChurch(nodes, "zz")).toBe(false);
+  });
+
+  it("follows the node when the person moves from the church to a location and back", () => {
+    expect([church, center].map((n) => isChurch(nodes, n.id))).toEqual([
+      true,
+      false,
+    ]);
   });
 });

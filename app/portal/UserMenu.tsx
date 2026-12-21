@@ -2,6 +2,7 @@
 
 import { useAuth0 } from "@auth0/auth0-react";
 import LogoutIcon from "@mui/icons-material/Logout";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PersonIcon from "@mui/icons-material/Person";
 import {
   Avatar,
@@ -13,16 +14,21 @@ import {
 } from "@mui/material";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { useFlag } from "@/app/portal/flags/FlagsProvider";
 import { initialsOf } from "./[nodeId]/person/PersonHeader";
 
 type UserMenuProps = Readonly<{
   nodeId?: string;
+  // The plan belongs to the church, so only its node offers «Plan y pagos».
+  isChurch?: boolean;
 }>;
 
-// Name of the signed-in user with a menu to open the profile or log out.
-export const UserMenu = ({ nodeId }: UserMenuProps) => {
+// Name of the signed-in user with a menu to open the profile, the plan of the
+// church (behind the flag of plans and payments) or log out.
+export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
   const { user, logout } = useAuth0();
   const router = useRouter();
+  const plansOn = useFlag("release_plans_and_payments");
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
   const close = () => setAnchorEl(null);
@@ -95,6 +101,19 @@ export const UserMenu = ({ nodeId }: UserMenuProps) => {
           </ListItemIcon>
           Perfil
         </MenuItem>
+        {plansOn && isChurch && nodeId && (
+          <MenuItem
+            onClick={() => {
+              close();
+              router.push(`/portal/${nodeId}/billing`);
+            }}
+          >
+            <ListItemIcon>
+              <PaymentsOutlinedIcon />
+            </ListItemIcon>
+            Plan y pagos
+          </MenuItem>
+        )}
         <MenuItem
           onClick={() => {
             close();
