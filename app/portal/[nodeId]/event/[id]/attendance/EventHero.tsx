@@ -44,6 +44,12 @@ const pillSx = {
   "& .MuiChip-icon": { color: "text.primary" },
 } as const;
 
+// The chip of the kind is white like the others, so the band does not swallow
+// it, and takes its color from the kind: indigo for a course, teal for an event.
+const courseColor = "#4338CA";
+const eventColor = "#0F766E";
+const dotSx = { width: 8, height: 8, borderRadius: "50%" } as const;
+
 // The top of the event: a colored band with its name, when and where it is,
 // and what can be done with it. The date, the hours and the place open a small
 // card to change them.
@@ -61,6 +67,7 @@ export const EventHero = ({
 }: EventHeroProps) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const access = accessLabel(generalAccess);
+  const kindColor = event.isACourse ? courseColor : eventColor;
   const pill = (
     icon: ReactNode,
     label: string,
@@ -116,8 +123,14 @@ export const EventHero = ({
           {/* Only to tell it; the type is chosen when creating and never changes. */}
           <Chip
             label={kindLabel(event.isACourse ? 1 : 0)}
-            variant="outlined"
-            color="primary"
+            icon={<Box sx={{ ...dotSx, bgcolor: kindColor }} />}
+            sx={{
+              ...pillSx,
+              height: 32,
+              color: kindColor,
+              border: 1.5,
+              borderColor: kindColor,
+            }}
           />
         </Stack>
         <Stack
