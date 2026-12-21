@@ -1,4 +1,4 @@
-import { CHURCH_ID } from "./e2e-env";
+import { CHURCH_ID, NODE_ID } from "./e2e-env";
 import { test, expect } from "./fixtures";
 
 // The ticket of the plans is ouracademy/srtomy-api#212; there is no ticket of
@@ -66,7 +66,8 @@ test.describe("Iglesia › Plan y pagos", story, () => {
     page,
   }) => {
     await page.goto(`/portal/${CHURCH_ID}`);
-    await page.getByRole("link", { name: "Plan y pagos" }).click();
+    await page.getByRole("button", { name: "E2E User" }).click();
+    await page.getByRole("menuitem", { name: "Plan y pagos" }).click();
 
     await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
     await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
@@ -87,6 +88,51 @@ test.describe("Iglesia › Plan y pagos", story, () => {
         body: await page.screenshot(),
         contentType: "image/png",
       });
+  });
+
+  test("«Plan y pagos» está en el menú de usuario, debajo de Perfil, y ya no en el menú lateral @captura", async ({
+    page,
+  }) => {
+    // On a screen that loads with its data mocked, so the picture is not of an error.
+    await page.goto(`/portal/${CHURCH_ID}/billing`);
+    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Personas" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Plan y pagos" })).toHaveCount(
+      0,
+    );
+
+    await page.getByRole("button", { name: "E2E User" }).click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      "Perfil",
+      "Plan y pagos",
+      "Cerrar sesión",
+    ]);
+    // Wait for the menu to finish its fade-in so the picture shows it whole.
+    await expect(page.getByRole("menu").locator("xpath=..")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    await test
+      .info()
+      .attach(
+        "captura: el menú de usuario con «Plan y pagos» y el menú lateral sin ella",
+        {
+          body: await page.screenshot(),
+          contentType: "image/png",
+        },
+      );
+  });
+
+  test("en una sede el menú de usuario no ofrece «Plan y pagos»", async ({
+    page,
+  }) => {
+    await page.goto(`/portal/${NODE_ID}`);
+    await page.getByRole("button", { name: "E2E User" }).click();
+
+    await expect(page.getByRole("menuitem", { name: "Perfil" })).toBeVisible();
+    await expect(
+      page.getByRole("menuitem", { name: "Plan y pagos" }),
+    ).toHaveCount(0);
   });
 
   test("al llegar al tope el aviso dice el motivo y lleva a Plan y pagos @captura", async ({

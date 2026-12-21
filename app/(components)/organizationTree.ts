@@ -34,6 +34,10 @@ export const churchOf = (
   id: string,
 ): OrganizationNode | undefined => pathTo(nodes, id)[0];
 
+/** Whether `id` is a church (the root of a tree), not a location, group or ministry. */
+export const isChurch = (nodes: OrganizationNode[], id: string): boolean =>
+  nodes.find((node) => node.id === id)?.type === "CHURCH";
+
 /** One tree per church, children sorted by name, with their depth. */
 export const buildForest = (
   nodes: OrganizationNode[],
