@@ -88,12 +88,19 @@ type Behaviour = Readonly<{
   name: string;
   // What a person does in the card to change something it is for.
   change: (user: Person) => Promise<void>;
+  // What the save sends besides the option, when `change` is the name itself.
+  sends?: Record<string, unknown>;
 }>;
 
 // What every card does the same way: save the change for a single event,
 // ask which events of a series it reaches, say why it could not save, and
 // close when nothing changed.
-export const itBehavesLikeAnEventCard = ({ Card, name, change }: Behaviour) =>
+export const itBehavesLikeAnEventCard = ({
+  Card,
+  name,
+  change,
+  sends = { name: "Retiro" },
+}: Behaviour) =>
   describe("as a card of the header", () => {
     it("saves for this event only when it does not repeat, and says so", async () => {
       const { user, saved, showMessage } = openCard(Card, oneOff);
@@ -103,7 +110,7 @@ export const itBehavesLikeAnEventCard = ({ Card, name, change }: Behaviour) =>
 
       await waitFor(() => expect(saved).toHaveBeenCalledOnce());
       expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
-        name: "Retiro",
+        ...sends,
         organizationId: NODE,
         option: "THIS_EVENT",
       });

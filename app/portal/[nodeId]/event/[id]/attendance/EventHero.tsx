@@ -10,6 +10,7 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import {
   Box,
   Button,
+  ButtonBase,
   Chip,
   IconButton,
   Menu,
@@ -31,6 +32,8 @@ type EventHeroProps = Readonly<{
   onEditDate: (chip: HTMLElement) => void;
   onEditHours: (chip: HTMLElement) => void;
   onEditPlace: (chip: HTMLElement) => void;
+  // The name opens a small card too.
+  onEditTitle: (title: HTMLElement) => void;
   onDelete: () => void;
   // The "Compartir" button, which brings its own dialog.
   share?: ReactNode;
@@ -62,6 +65,7 @@ export const EventHero = ({
   onEditDate,
   onEditHours,
   onEditPlace,
+  onEditTitle,
   onDelete,
   share,
 }: EventHeroProps) => {
@@ -194,7 +198,24 @@ export const EventHero = ({
           component="h1"
           sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}
         >
-          {event.title}
+          {canEdit ? (
+            <ButtonBase
+              onClick={(click) => onEditTitle(click.currentTarget)}
+              sx={{
+                font: "inherit",
+                letterSpacing: "inherit",
+                textAlign: "left",
+                textDecoration: "underline dashed",
+                textDecorationColor: "rgba(0, 0, 0, 0.35)",
+                textUnderlineOffset: "0.15em",
+                borderRadius: 1,
+              }}
+            >
+              {event.title}
+            </ButtonBase>
+          ) : (
+            event.title
+          )}
         </Typography>
         <Stack
           direction="row"
