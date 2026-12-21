@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { UserMenu } from "./UserMenu";
 
 const auth = vi.hoisted(() => ({
@@ -98,5 +99,66 @@ describe("UserMenu", () => {
     expect(auth.logout).toHaveBeenCalledWith({
       logoutParams: { returnTo: window.location.origin },
     });
+  });
+});
+
+describe("UserMenu entry «Plan y pagos»", () => {
+  const open = async (
+    props: { nodeId?: string; isChurch?: boolean },
+    plansOn: boolean,
+  ) => {
+    const user = userEvent.setup();
+    render(
+      <FlagsProvider values={{ release_plans_and_payments: plansOn }}>
+        <UserMenu {...props} />
+      </FlagsProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    return user;
+  };
+
+  it("is a menu item below Perfil in a church while the flag is on", async () => {
+    await open({ nodeId: "42", isChurch: true }, true);
+
+    const names = screen
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent);
+    expect(names).toEqual(["Perfil", "Plan y pagos", "Cerrar sesión"]);
+  });
+
+  it("leads to the plan of that church", async () => {
+    const user = await open({ nodeId: "42", isChurch: true }, true);
+
+    await user.click(screen.getByRole("menuitem", { name: "Plan y pagos" }));
+
+    expect(push).toHaveBeenCalledWith("/portal/42/billing");
+  });
+
+  it("is not offered outside a church (location, group, ministry)", async () => {
+    await open({ nodeId: "42", isChurch: false }, true);
+
+    expect(
+      screen.queryByRole("menuitem", { name: "Plan y pagos" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("is not offered where there is no node (Mi espacio, profile)", async () => {
+    await open({}, true);
+
+    expect(
+      screen.queryByRole("menuitem", { name: "Plan y pagos" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("is not offered in a church while the flag is off, and the other options stay", async () => {
+    await open({ nodeId: "42", isChurch: true }, false);
+
+    expect(
+      screen.queryByRole("menuitem", { name: "Plan y pagos" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Perfil" })).toBeTruthy();
+    expect(
+      screen.getByRole("menuitem", { name: "Cerrar sesión" }),
+    ).toBeTruthy();
   });
 });

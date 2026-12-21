@@ -29,7 +29,11 @@ vi.mock("../(hooks)/usePermissions", () => ({
 }));
 // The bell and the user menu have their own tests.
 vi.mock("./EventsBell", () => ({ EventsBell: () => null }));
-vi.mock("./UserMenu", () => ({ UserMenu: () => null }));
+vi.mock("./UserMenu", () => ({
+  UserMenu: ({ isChurch }: { isChurch?: boolean }) => (
+    <span data-testid="user-menu">{isChurch ? "iglesia" : "otro nodo"}</span>
+  ),
+}));
 
 afterEach(cleanup);
 
@@ -61,5 +65,16 @@ describe("MenuDrawer", () => {
     expect(
       screen.getByRole("button", { name: "Seleccione iglesia o sede" }),
     ).toBeInTheDocument();
+  });
+
+  it("tells the user menu whether the current node is a church", () => {
+    const { rerender } = render(<MenuDrawer nodeId="c">contenido</MenuDrawer>);
+    expect(screen.getByTestId("user-menu")).toHaveTextContent("iglesia");
+
+    rerender(<MenuDrawer nodeId="s">contenido</MenuDrawer>);
+    expect(screen.getByTestId("user-menu")).toHaveTextContent("otro nodo");
+
+    rerender(<MenuDrawer>contenido</MenuDrawer>);
+    expect(screen.getByTestId("user-menu")).toHaveTextContent("otro nodo");
   });
 });
