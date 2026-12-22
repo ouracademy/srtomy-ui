@@ -5,17 +5,13 @@ import { catalogFixture } from "./planCatalog.test-utils";
 
 afterEach(cleanup);
 
-const withFlag = (on: boolean) =>
-  render(<Pricing plansAndPayments={on} catalog={catalogFixture} />);
-
-describe("Pricing with release_plans_and_payments on", () => {
-  const renderOn = () => withFlag(true);
+describe("Pricing", () => {
+  const renderOn = () => render(<Pricing catalog={catalogFixture} />);
 
   it("shows exactly what the API sends: a new price needs no change here", () => {
     const [, basic] = catalogFixture.plans!;
     render(
       <Pricing
-        plansAndPayments
         catalog={{
           ...catalogFixture,
           plans: [
@@ -33,7 +29,7 @@ describe("Pricing with release_plans_and_payments on", () => {
   });
 
   it("shows no plan and says so when the API did not answer", () => {
-    render(<Pricing plansAndPayments />);
+    render(<Pricing />);
     expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(
       screen.getByText(/No pudimos cargar los precios en este momento/),
@@ -136,28 +132,9 @@ describe("Pricing with release_plans_and_payments on", () => {
   });
 });
 
-describe("Pricing with release_plans_and_payments off", () => {
-  it("keeps showing the plans that were there before", () => {
-    withFlag(false);
-    const plans = screen.getAllByRole("article");
-    expect(
-      plans.map(
-        (plan) => within(plan).getByRole("heading", { level: 3 }).textContent,
-      ),
-    ).toEqual(["Semilla", "Crecimiento", "Red"]);
-    expect(within(plans[1]!).getByText("S/ 69")).toBeVisible();
-    expect(screen.queryByText("Recomendado")).toBeVisible();
-  });
-
-  it("is off with no provider at all", () => {
-    render(<Pricing />);
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Semilla" }),
-    ).toBeVisible();
-  });
-
+describe("Pricing anchor", () => {
   it("is reachable from the page anchor", () => {
-    const { container } = withFlag(false);
+    const { container } = render(<Pricing catalog={catalogFixture} />);
     expect(container.querySelector("#precios")).not.toBeNull();
   });
 });

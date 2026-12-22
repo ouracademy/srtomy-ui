@@ -2366,7 +2366,7 @@
           "billing"
         ],
         "summary": "Lists the plans anyone can choose (FREE, BASIC and COMPLETE), from the cheapest, as their templates write them: name, who each is for, monthly and yearly price with taxes, limits of people, locations, AI assistant messages and WhatsApp reminders, the price of the church's own WhatsApp number on top, which plan to recommend and what else each includes; also how many days of trial a new church gets and of which plan.",
-        "description": "Lists the plans anyone can choose (FREE, BASIC and COMPLETE), from the cheapest, as their templates write them: name, who each is for, monthly and yearly price with taxes, limits of people, locations, AI assistant messages and WhatsApp reminders, the price of the church's own WhatsApp number on top, which plan to recommend and what else each includes; also how many days of trial a new church gets and of which plan. Needs no session: the landing shows it. Answers 404 while plans are not available.",
+        "description": "Lists the plans anyone can choose (FREE, BASIC and COMPLETE), from the cheapest, as their templates write them: name, who each is for, monthly and yearly price with taxes, limits of people, locations, AI assistant messages and WhatsApp reminders, the price of the church's own WhatsApp number on top, which plan to recommend and what else each includes; also how many days of trial a new church gets and of which plan. Needs no session, and answers whatever the flag of plans says: these prices are public and the landing always shows them.",
         "operationId": "listPlans",
         "responses": {
           "200": {

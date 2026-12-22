@@ -30,11 +30,8 @@ describe("LandingPage", () => {
     }
   });
 
-  it("shows the old plans unless release_plans_and_payments is on", () => {
-    const { unmount } = render(<LandingPage />);
-    expect(screen.getByRole("heading", { name: "Semilla" })).toBeVisible();
-    unmount();
-    render(<LandingPage plansAndPayments catalog={catalogFixture} />);
+  it("shows the plans of the API and none of the old ones", () => {
+    render(<LandingPage catalog={catalogFixture} />);
     expect(screen.getByRole("heading", { name: "Completo" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Semilla" })).toBeNull();
   });

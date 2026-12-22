@@ -118,59 +118,10 @@ export type Plan = Readonly<{
 }>;
 
 // Paid plans are not self-service yet (billing is not connected), so their
-// buttons open a WhatsApp chat with the plan already named.
+// buttons open a WhatsApp chat with the plan already named. The plans
+// themselves come from srtomy-api (planCatalog.ts); nothing of them is here.
 export const planInterest = (name: string) =>
   whatsappLink(`Hola, quiero el plan ${name} de ${brandName}`);
-
-// While release_plans_and_payments is on, the plans come from srtomy-api
-// (planCatalog.ts); nothing of them is written here.
-// The plans shown while release_plans_and_payments is off; removed with the flag.
-export const legacyPlans: readonly Plan[] = [
-  {
-    name: "Semilla",
-    tagline: "Para iglesias que recién empiezan.",
-    price: 0,
-    features: [
-      "Hasta 50 personas",
-      "1 sede",
-      "Eventos y cursos con asistencia desde el celular",
-      "Enlace público para compartir tus eventos",
-      "Soporte por correo",
-    ],
-    cta: "Empezar gratis",
-    href: "/portal",
-  },
-  {
-    name: "Crecimiento",
-    tagline: "Para iglesias con varios equipos y líderes.",
-    price: 69,
-    features: [
-      "Todo lo de Semilla",
-      "Hasta 250 personas",
-      "Hasta 3 sedes",
-      "Grupos y ministerios sin límite",
-      "Roles y permisos heredados",
-      "Invitaciones por correo para tu equipo",
-    ],
-    cta: "Elegir Crecimiento",
-    href: planInterest("Crecimiento"),
-    highlighted: true,
-  },
-  {
-    name: "Red",
-    tagline: "Para iglesias con varias sedes.",
-    price: 149,
-    features: [
-      "Todo lo de Crecimiento",
-      "Personas ilimitadas",
-      "Sedes ilimitadas",
-      "Visibilidad configurable por sede, grupo y ministerio",
-      "Soporte prioritario por WhatsApp",
-    ],
-    cta: "Elegir Red",
-    href: planInterest("Red"),
-  },
-];
 
 export const legalLinks = [
   { href: "/terms-conditions", text: "Términos y condiciones" },

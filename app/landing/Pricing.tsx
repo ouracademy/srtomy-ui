@@ -3,7 +3,7 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { CheckBadge } from "./CheckBadge";
 import type { PlansResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { contact, legacyPlans, type Plan } from "./content";
+import { contact, type Plan } from "./content";
 import { formatPrice, plansFromCatalog, pricingIntro } from "./planCatalog";
 import { LinkButton } from "./LinkButton";
 import { Section, SectionTitle } from "@/app/(components)/Section";
@@ -129,28 +129,15 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
   );
 }
 
-const LEGACY_INTRO =
-  "Tres planes por iglesia, en soles. Sin cobros por instalación y con 2 meses gratis si pagas al año.";
-
 /**
- * `plansAndPayments` is the value of `release_plans_and_payments` and
- * `catalog` the plans of srtomy-api, both read by the server page: the landing
- * cannot import the flags of the portal tree. With the flag on and no catalog
+ * `catalog` is the plans of srtomy-api, read by the server page. Without it
  * (the API did not answer) no price is invented: the section says so.
  */
-export function Pricing({
-  plansAndPayments = false,
-  catalog,
-}: Readonly<{ plansAndPayments?: boolean; catalog?: PlansResponse }>) {
-  const plans = plansAndPayments
-    ? catalog && plansFromCatalog(catalog)
-    : legacyPlans;
-  let intro = LEGACY_INTRO;
-  if (plansAndPayments) {
-    intro = catalog
-      ? pricingIntro(catalog)
-      : "No pudimos cargar los precios en este momento. Vuelve a intentarlo en unos minutos.";
-  }
+export function Pricing({ catalog }: Readonly<{ catalog?: PlansResponse }>) {
+  const plans = catalog ? plansFromCatalog(catalog) : [];
+  const intro = catalog
+    ? pricingIntro(catalog)
+    : "No pudimos cargar los precios en este momento. Vuelve a intentarlo en unos minutos.";
   return (
     <Section id="precios" bgcolor={landingColors.sand}>
       <SectionTitle>Empieza gratis. Paga cuando tu iglesia crezca</SectionTitle>
@@ -159,7 +146,7 @@ export function Pricing({
       >
         {intro}
       </Typography>
-      {plans && plans.length > 0 && (
+      {plans.length > 0 && (
         <Box
           sx={{
             mt: 5,
