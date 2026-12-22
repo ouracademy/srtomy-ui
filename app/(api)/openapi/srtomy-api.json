@@ -2360,6 +2360,28 @@
         }
       }
     },
+    "/v1/public/plans": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Lists the plans anyone can choose (FREE, BASIC and COMPLETE), from the cheapest, as their templates write them: name, who each is for, monthly and yearly price with taxes, limits of people, locations, AI assistant messages and WhatsApp reminders, the price of the church's own WhatsApp number on top, which plan to recommend and what else each includes; also how many days of trial a new church gets and of which plan.",
+        "description": "Lists the plans anyone can choose (FREE, BASIC and COMPLETE), from the cheapest, as their templates write them: name, who each is for, monthly and yearly price with taxes, limits of people, locations, AI assistant messages and WhatsApp reminders, the price of the church's own WhatsApp number on top, which plan to recommend and what else each includes; also how many days of trial a new church gets and of which plan. Needs no session: the landing shows it. Answers 404 while plans are not available.",
+        "operationId": "listPlans",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlansResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/public/organizations/{slug}": {
       "get": {
         "tags": [
@@ -2950,7 +2972,7 @@
           "billing"
         ],
         "summary": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year.",
-        "description": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year. Answers 404 while plans are not available. Needs `org.read`.",
+        "description": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year. During the first 15 days of a church the plan is COMPLETE with status TRIAL, and the answer says when the trial ends and how many days are left. Answers 404 while plans are not available. Needs `org.read`.",
         "operationId": "get_2",
         "parameters": [
           {
@@ -5535,6 +5557,102 @@
           }
         }
       },
+      "CatalogPlanResponse": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "description": "FREE, BASIC or COMPLETE",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "COMPLETE"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "how the plan is called for the end user, in Spanish"
+          },
+          "tagline": {
+            "type": "string",
+            "description": "who the plan is for, in one sentence"
+          },
+          "currency": {
+            "type": "string",
+            "description": "the currency of its prices, such as PEN"
+          },
+          "monthlyPrice": {
+            "type": "number",
+            "description": "what a month costs, taxes included; 0 for the free plan"
+          },
+          "yearlyPrice": {
+            "type": "number",
+            "description": "what a year costs; null when the plan cannot be paid by the year"
+          },
+          "maxPeople": {
+            "type": "integer",
+            "format": "int32",
+            "description": "people the plan allows; null when it has no maximum"
+          },
+          "maxLocations": {
+            "type": "integer",
+            "format": "int32",
+            "description": "locations (sedes) the plan allows; null when it has no maximum"
+          },
+          "aiMessages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "messages the AI assistant may answer each month"
+          },
+          "whatsappReminders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp reminders a month; null when the plan has none"
+          },
+          "ownNumberMonthlyPrice": {
+            "type": "number",
+            "description": "what the church's own WhatsApp number costs a month on top; null when the plan cannot add it"
+          },
+          "highlighted": {
+            "type": "boolean",
+            "description": "whether this is the plan to recommend"
+          },
+          "features": {
+            "type": "array",
+            "description": "what else the plan includes, one line each, after its limits",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PlansResponse": {
+        "type": "object",
+        "description": "The plans anyone can compare, as the plan templates write them.",
+        "properties": {
+          "trialDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "days of the trial every new church starts with, such as 15"
+          },
+          "trialPlan": {
+            "type": "string",
+            "description": "the plan whose limits the trial gives: COMPLETE",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "COMPLETE"
+            ]
+          },
+          "plans": {
+            "type": "array",
+            "description": "every plan, from the cheapest",
+            "items": {
+              "$ref": "#/components/schemas/CatalogPlanResponse"
+            }
+          }
+        }
+      },
       "OrgChartNode": {
         "type": "object",
         "description": "`slug` links to the page of the node itself when it is public, and is null otherwise.",
@@ -6470,9 +6588,11 @@
           },
           "status": {
             "type": "string",
-            "description": "where the church is with that plan; only FREE for now",
+            "description": "where the church is with that plan: TRIAL during its first 15 days (it has the plan COMPLETE, minus its own WhatsApp number); otherwise FREE on the free plan and ACTIVE on a paid one",
             "enum": [
-              "FREE"
+              "TRIAL",
+              "FREE",
+              "ACTIVE"
             ]
           },
           "people": {
@@ -6498,6 +6618,26 @@
           "currency": {
             "type": "string",
             "description": "the currency of every price, such as PEN"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "last day of the trial, as a date such as 2026-03-24; null unless the status is TRIAL"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int32",
+            "description": "days of trial left counting today (15 on the first day, 1 on the last); null unless the status is TRIAL"
+          },
+          "aiMessages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "messages the AI assistant answered for the church this month (the calendar of Lima)"
+          },
+          "maxAiMessages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "messages the AI assistant may answer each month on the plan"
           },
           "plans": {
             "type": "array",
@@ -6537,7 +6677,7 @@
           },
           "yearlyPrice": {
             "type": "number",
-            "description": "what a year costs; 0 for the free plan"
+            "description": "what a year costs; null when the plan cannot be paid by the year"
           }
         }
       },
