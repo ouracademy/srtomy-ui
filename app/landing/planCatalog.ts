@@ -85,17 +85,15 @@ export const pricingIntro = (catalog: PlansResponse): string => {
   const sentences = [
     `${count} ${plans.length === 1 ? "plan" : "planes"} por iglesia, ${money}.`,
   ];
+  const months = saved === 1 ? "mes" : "meses";
+  const saving = `te ahorras ${saved} ${months}`;
   if (trial && catalog.trialDays) {
+    const start = `Toda iglesia nueva empieza con ${catalog.trialDays} días del plan ${trial.name}`;
     sentences.push(
-      `Toda iglesia nueva empieza con ${catalog.trialDays} días del plan ${trial.name}` +
-        (saved > 0
-          ? `, y si pagas un año te ahorras ${saved} ${saved === 1 ? "mes" : "meses"}.`
-          : "."),
+      saved > 0 ? `${start}, y si pagas un año ${saving}.` : `${start}.`,
     );
   } else if (saved > 0) {
-    sentences.push(
-      `Si pagas un año te ahorras ${saved} ${saved === 1 ? "mes" : "meses"}.`,
-    );
+    sentences.push(`Si pagas un año ${saving}.`);
   }
   return sentences.join(" ");
 };
