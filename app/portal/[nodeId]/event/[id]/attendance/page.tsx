@@ -26,6 +26,7 @@ import { EventDatePopover } from "./EventDatePopover";
 import { EventHero } from "./EventHero";
 import { EventHoursPopover } from "./EventHoursPopover";
 import { EventPlacePopover } from "./EventPlacePopover";
+import { EventTitlePopover } from "./EventTitlePopover";
 import { ShareEventButton } from "./ShareEventButton";
 import { deleteMessage } from "./program";
 import type { RouteProps } from "@/app/(components)/routeParams";
@@ -54,10 +55,10 @@ export default function AttendanceEvent(
 
   const [tab, setTab] = React.useState<"detail" | "attendance">("detail");
   const [editing, setEditing] = React.useState(false);
-  // The date, the hours or the place of the header, while the card to change them hangs
+  // The name, the date, the hours or the place of the header, while the card to change them hangs
   // from their chip.
   const [chipCard, setChipCard] = React.useState<{
-    field: "date" | "hours" | "place";
+    field: "title" | "date" | "hours" | "place";
     chip: HTMLElement;
   } | null>(null);
   const [openDeleteDialog, setOpenDeleteDialog] = React.useState(false);
@@ -100,6 +101,7 @@ export default function AttendanceEvent(
   };
 
   const ChipCard = {
+    title: EventTitlePopover,
     date: EventDatePopover,
     hours: EventHoursPopover,
     place: EventPlacePopover,
@@ -113,6 +115,7 @@ export default function AttendanceEvent(
         canEdit={can("events.write")}
         canDelete={can("events.write")}
         onEdit={() => setEditing(true)}
+        onEditTitle={(title) => setChipCard({ field: "title", chip: title })}
         onEditDate={(chip) => setChipCard({ field: "date", chip })}
         onEditHours={(chip) => setChipCard({ field: "hours", chip })}
         onEditPlace={(chip) => setChipCard({ field: "place", chip })}
