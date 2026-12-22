@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
-import { AGENT_URL, APP_ORIGIN, E2E_API_PORT, E2E_PORT } from "./tests/e2e-env";
+import { AGENT_URL, APP_ORIGIN, E2E_PORT } from "./tests/e2e-env";
+
+// Stub of srtomy-api for the requests the Next server makes (tests/stub-api.mjs).
+const E2E_API_PORT = process.env.E2E_API_PORT ?? "8089";
 
 /**
  * See https://playwright.dev/docs/test-configuration.
