@@ -38,7 +38,6 @@ THIRD_PARTY_SKILLS = (
     # Design skills, see .claude/skills/NOTICE.md
     "frontend-design",
     "web-design-guidelines",
-    "impeccable",
 )
 SKIP_DIRS = tuple(f".claude/skills/{name}/" for name in THIRD_PARTY_SKILLS)
 CODE_SPAN = re.compile(r"`([^`\n]+)`")

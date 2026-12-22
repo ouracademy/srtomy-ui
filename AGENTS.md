@@ -48,7 +48,7 @@ The skills come from Matt Pocock's plugin (`mattpocock-skills`, enabled in `.cla
 | New feature or a change of behaviour   | `/grill-me` → `/to-spec` (the spec goes to a GitHub issue, not to the repo) → plan mode → implement, or `/implement` with the issue. |
 | A very large feature                   | As above, and `/to-tickets` to split the spec into issues. Do not use `/implement-spec`.                                             |
 | Security, performance or accessibility | The matching addy skill: `security-and-hardening`, `performance-optimization`, `accessibility-engineering`.                          |
-| UI                                     | `frontend-design` to decide the look, `frontend-ui-engineering` to build, `web-design-guidelines` to audit, `impeccable` to polish.  |
+| UI                                     | `frontend-design` to decide the look, `frontend-ui-engineering` to build, `web-design-guidelines` to audit.                          |
 
 What the app does is told by its tests (`@story` and `@journey`, see the `testing` skill), why it is that way by the ADRs (`docs/adr/`), and how it got there by the issues.
 
