@@ -8,6 +8,10 @@ const schema = z.object({
   // Origin of srtomy-agent (without /chat). Without it the AI assistant is
   // hidden, so the portal can ship before the agent is deployed.
   NEXT_PUBLIC_AGENT_URL: z.url({ protocol: /^https?$/ }).optional(),
+  // Server only: origin of srtomy-api for the calls the Next server makes (the
+  // landing's plans). Without it they go to NEXT_PUBLIC_API_URL; the e2e set it
+  // to their stub, because Playwright cannot intercept the server's requests.
+  SERVER_API_URL: z.url({ protocol: /^https?$/ }).optional(),
   // Server only (never NEXT_PUBLIC_*). Without the PostHog pair no call is
   // made and every feature flag has its default value (off).
   POSTHOG_PROJECT_API_KEY: z.string().min(1).optional(),
@@ -30,6 +34,7 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   // An empty value (a blank line in .env) means "not set", not an invalid URL.
   NEXT_PUBLIC_AGENT_URL: process.env.NEXT_PUBLIC_AGENT_URL || undefined,
+  SERVER_API_URL: process.env.SERVER_API_URL || undefined,
   POSTHOG_PROJECT_API_KEY: process.env.POSTHOG_PROJECT_API_KEY || undefined,
   POSTHOG_HOST: process.env.POSTHOG_HOST || undefined,
   FLAGS_FIXED_VALUES: process.env.FLAGS_FIXED_VALUES || undefined,

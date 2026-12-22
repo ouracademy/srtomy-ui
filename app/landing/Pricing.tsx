@@ -2,7 +2,9 @@ import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { CheckBadge } from "./CheckBadge";
-import { contact, formatPrice, legacyPlans, plans, type Plan } from "./content";
+import type { PlansResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { contact, legacyPlans, type Plan } from "./content";
+import { formatPrice, plansFromCatalog, pricingIntro } from "./planCatalog";
 import { LinkButton } from "./LinkButton";
 import { Section, SectionTitle } from "@/app/(components)/Section";
 import { landingColors } from "./theme";
@@ -12,6 +14,7 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
     name,
     tagline,
     price,
+    currency,
     yearlyPrice,
     features,
     cta,
@@ -76,7 +79,7 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
             lineHeight: 1,
           }}
         >
-          {formatPrice(price)}
+          {formatPrice(price, currency)}
         </Typography>
         <Typography component="span" sx={{ color: mutedColor }}>
           al mes
@@ -84,7 +87,7 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
       </Box>
       {yearlyPrice !== undefined && (
         <Typography sx={{ mt: 1, color: mutedColor }}>
-          {formatPrice(yearlyPrice)} al año
+          {formatPrice(yearlyPrice, currency)} al año
         </Typography>
       )}
       <Box
@@ -126,36 +129,51 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
   );
 }
 
+const LEGACY_INTRO =
+  "Tres planes por iglesia, en soles. Sin cobros por instalación y con 2 meses gratis si pagas al año.";
+
 /**
- * `plansAndPayments` is the value of `release_plans_and_payments`, read by the
- * server page: the landing cannot import the flags of the portal tree.
+ * `plansAndPayments` is the value of `release_plans_and_payments` and
+ * `catalog` the plans of srtomy-api, both read by the server page: the landing
+ * cannot import the flags of the portal tree. With the flag on and no catalog
+ * (the API did not answer) no price is invented: the section says so.
  */
 export function Pricing({
   plansAndPayments = false,
-}: Readonly<{ plansAndPayments?: boolean }>) {
+  catalog,
+}: Readonly<{ plansAndPayments?: boolean; catalog?: PlansResponse }>) {
+  const plans = plansAndPayments
+    ? catalog && plansFromCatalog(catalog)
+    : legacyPlans;
+  let intro = LEGACY_INTRO;
+  if (plansAndPayments) {
+    intro = catalog
+      ? pricingIntro(catalog)
+      : "No pudimos cargar los precios en este momento. Vuelve a intentarlo en unos minutos.";
+  }
   return (
     <Section id="precios" bgcolor={landingColors.sand}>
       <SectionTitle>Empieza gratis. Paga cuando tu iglesia crezca</SectionTitle>
       <Typography
         sx={{ mt: 2.5, maxWidth: 620, fontSize: 18, color: "text.secondary" }}
       >
-        {plansAndPayments
-          ? "Tres planes por iglesia, en soles y con IGV incluido. Toda iglesia nueva empieza con 15 días del plan Completo, y si pagas un año te ahorras 2 meses."
-          : "Tres planes por iglesia, en soles. Sin cobros por instalación y con 2 meses gratis si pagas al año."}
+        {intro}
       </Typography>
-      <Box
-        sx={{
-          mt: 5,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-          gap: 2,
-          alignItems: "stretch",
-        }}
-      >
-        {(plansAndPayments ? plans : legacyPlans).map((plan) => (
-          <PlanCard key={plan.name} plan={plan} />
-        ))}
-      </Box>
+      {plans && plans.length > 0 && (
+        <Box
+          sx={{
+            mt: 5,
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+            gap: 2,
+            alignItems: "stretch",
+          }}
+        >
+          {plans.map((plan) => (
+            <PlanCard key={plan.name} plan={plan} />
+          ))}
+        </Box>
+      )}
       <Typography sx={{ mt: 3, fontSize: 15, color: "text.secondary" }}>
         ¿Necesitas algo distinto? Escríbenos a{" "}
         <Link href={`mailto:${contact.email}`} color="inherit">

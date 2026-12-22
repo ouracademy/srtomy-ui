@@ -13,3 +13,5 @@ export const NODE_ID = "11111111-1111-1111-1111-111111111111";
 // Fake srtomy-agent: the assistant button shows only with an agent URL, and
 // tests/assistant.spec.ts intercepts its POST /chat.
 export const AGENT_URL = "http://agent.e2e.local";
+// Stub of srtomy-api for the requests the Next server makes (tests/stub-api.mjs).
+export const E2E_API_PORT = process.env.E2E_API_PORT ?? "8089";

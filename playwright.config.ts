@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { AGENT_URL, APP_ORIGIN, E2E_PORT } from "./tests/e2e-env";
+import { AGENT_URL, APP_ORIGIN, E2E_API_PORT, E2E_PORT } from "./tests/e2e-env";
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -52,23 +52,33 @@ export default defineConfig({
   ],
 
   /* Run your local dev server before starting the tests */
-  webServer: {
-    command: `pnpm dev --port ${E2E_PORT}`,
-    url: APP_ORIGIN,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-    // Auth0 values are fixed on purpose: tests/fixtures.ts intercepts requests
-    // to test.auth0.local, so they must not come from secrets.
-    env: {
-      NEXT_PUBLIC_AUTH0_DOMAIN: "test.auth0.local",
-      NEXT_PUBLIC_AUTH0_CLIENT_ID: "e2e-client",
-      NEXT_PUBLIC_API_URL: "http://localhost:8080",
-      NEXT_PUBLIC_AGENT_URL: AGENT_URL,
-      // Playwright cannot intercept calls the Next server makes, so PostHog is
-      // never called and every flag is off. A spec that needs a flag on sets
-      // FLAGS_FIXED_VALUES here, e.g. '{"release_<feature>":true}'.
-      // release_plans_and_payments: tests/landing-plans.spec.ts (#278).
-      FLAGS_FIXED_VALUES: '{"release_plans_and_payments":true}',
+  webServer: [
+    {
+      // The srtomy-api of the calls the Next server makes (the landing's plans).
+      command: `node tests/stub-api.mjs`,
+      url: `http://localhost:${E2E_API_PORT}/health`,
+      reuseExistingServer: !process.env.CI,
+      env: { E2E_API_PORT },
     },
-  },
+    {
+      command: `pnpm dev --port ${E2E_PORT}`,
+      url: APP_ORIGIN,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120 * 1000,
+      // Auth0 values are fixed on purpose: tests/fixtures.ts intercepts requests
+      // to test.auth0.local, so they must not come from secrets.
+      env: {
+        NEXT_PUBLIC_AUTH0_DOMAIN: "test.auth0.local",
+        NEXT_PUBLIC_AUTH0_CLIENT_ID: "e2e-client",
+        NEXT_PUBLIC_API_URL: "http://localhost:8080",
+        SERVER_API_URL: `http://localhost:${E2E_API_PORT}`,
+        NEXT_PUBLIC_AGENT_URL: AGENT_URL,
+        // Playwright cannot intercept calls the Next server makes, so PostHog is
+        // never called and every flag is off. A spec that needs a flag on sets
+        // FLAGS_FIXED_VALUES here, e.g. '{"release_<feature>":true}'.
+        // release_plans_and_payments: tests/landing-plans.spec.ts (#278).
+        FLAGS_FIXED_VALUES: '{"release_plans_and_payments":true}',
+      },
+    },
+  ],
 });

@@ -29,7 +29,7 @@ app/
                                NotFoundMessage, ResourceError, SaveButton, ...
     organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
   (hooks)/                     Shared UI hooks: useDebounce, usePagination, ...
-  landing/                     Public landing (/): sections, content (`content.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
+  landing/                     Public landing (/): sections, content (`content.ts`), the plans read from srtomy-api by the server page (`planCatalog.ts`, `app/(api)/publicPlans.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
   e/[slug]/                    The page of an event's or course's link (see it and sign up)
   g/[slug]/                    The public page of a node (church, location, group or ministry)
   invitacion/[token]/          The public page of an invitation (accept it); returnTo.ts decides where to go back after login
