@@ -11,8 +11,8 @@ srtomy-agent). Only what needs no judgement:
 Whether a doc says again, in other words, what another doc or a config file already says is a
 judgement call: that rule is in AGENTS.md ("Docs"), for whoever writes or reviews.
 
-Not checked: fenced code blocks, the addy skills installed with
-`npx skills` (third-party, see ADDY_SKILLS), lines that name
+Not checked: fenced code blocks, the third-party skills (see
+THIRD_PARTY_SKILLS), lines that name
 another repo (srtomy-api, srtomy-ui, srtomy-agent, ouracademy/…), and placeholders such as
 `foo.ts`, `NNN-*` or `<name>`. A name a doc mentions on purpose without it existing (a file it
 says not to create) goes in a comment in that doc, with the reason:
@@ -28,14 +28,19 @@ import subprocess
 import sys
 
 REPOS = ("srtomy-api", "srtomy-ui", "srtomy-agent")
-# Skills from addyosmani/agent-skills, installed as they come; not every repo has all of them.
-ADDY_SKILLS = (
+# Third-party skills, kept as their authors wrote them; not every repo has all of them.
+THIRD_PARTY_SKILLS = (
+    # addyosmani/agent-skills
     "security-and-hardening",
     "performance-optimization",
     "accessibility-engineering",
     "frontend-ui-engineering",
+    # Design skills, see .claude/skills/NOTICE.md
+    "frontend-design",
+    "web-design-guidelines",
+    "impeccable",
 )
-SKIP_DIRS = tuple(f".claude/skills/{name}/" for name in ADDY_SKILLS)
+SKIP_DIRS = tuple(f".claude/skills/{name}/" for name in THIRD_PARTY_SKILLS)
 CODE_SPAN = re.compile(r"`([^`\n]+)`")
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.S | re.M)
 IGNORE = re.compile(r"<!--\s*check-docs ignore:(.*?)-->", re.S)
