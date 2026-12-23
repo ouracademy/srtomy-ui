@@ -64,7 +64,7 @@ const mockFreeChurch = async ({ page }: { page: Page }) => {
 test.describe("Iglesia › Plan y pagos", story, () => {
   test.beforeEach(mockFreeChurch);
 
-  test("la iglesia gratis ve su plan, lo que usa contra los topes y los tres planes con su precio @captura", async ({
+  test("la iglesia gratis ve su plan, lo que usa contra los topes y los tres planes con su precio", async ({
     page,
   }) => {
     await page.goto(`/portal/${CHURCH_ID}`);
@@ -92,7 +92,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
       });
   });
 
-  test("«Plan y pagos» está en el menú de usuario, debajo de Perfil, y ya no en el menú lateral @captura", async ({
+  test("«Plan y pagos» está en el menú de usuario, debajo de Perfil, y ya no en el menú lateral", async ({
     page,
   }) => {
     // On a screen that loads with its data mocked, so the picture is not of an error.
