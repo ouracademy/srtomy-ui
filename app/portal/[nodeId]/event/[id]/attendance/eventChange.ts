@@ -75,6 +75,15 @@ export const describeChange = (
     values.registrationMode !== "OWN",
 });
 
+// The option the question of a series starts on. Editing only «this event»
+// takes it out of the series, so it is not the start unless the change is to
+// move that one day; anything else (the hours, the name, the place, how it
+// repeats) is what the person wants for the events that are left.
+export const defaultEditOption = (change: EventChange): EditOption =>
+  change.dayMoved && !change.ruleChanged
+    ? "THIS_EVENT"
+    : "THIS_AND_THE_FOLLOWING_EVENTS";
+
 // What to tell the user before saving, so nothing happens by surprise.
 export const impactMessages = (
   change: EventChange,
