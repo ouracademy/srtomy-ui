@@ -151,7 +151,19 @@ test.describe("Eventos › Edición", story, () => {
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
     await page.getByRole("button", { name: "Editar", exact: true }).click();
 
-    await expect(page.getByText(/recibirán un correo/)).toBeVisible();
+    await expect(
+      page
+        .getByRole("dialog", { name: "Editar el evento" })
+        .getByText(/recibirán un correo/),
+    ).toBeVisible();
+  });
+
+  test("quien edita ve el aviso de los correos arriba del evento, sin abrir nada", async ({
+    page,
+  }) => {
+    await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
+
+    await expect(page.getByRole("note")).toContainText(/recibirán un correo/);
   });
 
   test("la X cierra el diálogo y descarta los cambios", async ({ page }) => {

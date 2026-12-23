@@ -134,6 +134,21 @@ describe("AttendanceEvent", () => {
     );
   });
 
+  it("tells who edits that the people signed up get an email when it changes, above the header", async () => {
+    await renderPage();
+
+    const note = screen.getByRole("note");
+    expect(note).toHaveTextContent(
+      "Las personas inscritas recibirán un correo si cambia la fecha, la hora, el nombre, el lugar o los ponentes.",
+    );
+    expect(screen.queryByRole("button", { name: "Cerrar" })).toBeNull();
+    expect(
+      note.compareDocumentPosition(
+        screen.getByText("Público: cualquiera con el enlace"),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("offers no edit, share or delete to someone who cannot write", async () => {
     api.allowed = [];
     api.sharing = undefined;
@@ -142,5 +157,6 @@ describe("AttendanceEvent", () => {
     expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Compartir" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Más acciones" })).toBeNull();
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });
