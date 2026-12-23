@@ -12,7 +12,7 @@ import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
-import { Box, Chip, Dialog, Stack, Tab, Tabs } from "@mui/material";
+import { Alert, Box, Chip, Dialog, Stack, Tab, Tabs } from "@mui/material";
 import { useRouter } from "next/navigation";
 import React, { useContext } from "react";
 import { AttendanceTab } from "./AttendanceTab";
@@ -22,6 +22,7 @@ import {
 } from "./DeleteRecurrentEventDialog";
 import { DetailTab } from "./DetailTab";
 import { EditableEventForm } from "./EditableEventForm";
+import { EMAIL_NOTICE } from "./eventChange";
 import { EventDatePopover } from "./EventDatePopover";
 import { EventHero } from "./EventHero";
 import { EventHoursPopover } from "./EventHoursPopover";
@@ -109,6 +110,12 @@ export default function AttendanceEvent(
 
   return (
     <Stack spacing={3} sx={{ maxWidth: 1320 }}>
+      {/* A note that stays: it is for who edits, and a screen reader need not interrupt for it. */}
+      {can("events.write") && (
+        <Alert severity="info" role="note" sx={{ borderRadius: 3 }}>
+          {EMAIL_NOTICE}
+        </Alert>
+      )}
       <EventHero
         event={event}
         generalAccess={sharing?.generalAccess}
