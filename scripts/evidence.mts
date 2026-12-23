@@ -11,21 +11,38 @@
  *   await test.info().attach("captura: la lista con el botón Exportar", {
  *     body: await page.screenshot(), contentType: "image/png" });
  *
- * At most six pictures in all. Runs with Node's own TypeScript support:
+ * At most six pictures in all.
+ *
+ * A PR that changes a screen without touching a `@story` or `@journey` (a small change, whose test
+ * is rightly a component test: the `testing` skill) still gets pictures, so it needs no step from
+ * whoever opens it: CI follows the imports from the changed files of `app/` up to the pages they
+ * end in (dependency-cruiser's JSON), and takes the existing `@story` and `@journey` tests that
+ * open those pages with `page.goto`, the test around each `goto`. Those pictures show the screen
+ * the PR touches as the test ends, not always the new detail; the comment says so.
+ *
+ * Runs with Node's own TypeScript support:
  *
  *   node scripts/evidence.mts files <path>...           the @story and @journey files among the given
  *                                                       ones (CI gives those the PR adds or changes)
- *   node scripts/evidence.mts pick <list.json>          the tests to capture, as tests/<file>:<line>,
- *                                                       from `playwright test --list --reporter=json`
- *   node scripts/evidence.mts comment <results.json> <dir> <url>
+ *   node scripts/evidence.mts screens <deps.json> <path>...
+ *                                                       the first `goto` line, as tests/<file>:<line>,
+ *                                                       of each @story and @journey file that opens a
+ *                                                       page the given files of app/ end in
+ *   node scripts/evidence.mts pick <list.json> [<tests/file:line>...]
+ *                                                       the tests to capture, as tests/<file>:<line>,
+ *                                                       from `playwright test --list --reporter=json`;
+ *                                                       with `goto` lines, the tests around them
+ *   node scripts/evidence.mts comment <results.json> <dir> <url> [--screens]
  *                                                       copies each screenshot of the JSON report
  *                                                       to <dir> and prints the PR comment, with
- *                                                       the pictures served from <url>
+ *                                                       the pictures served from <url>; --screens
+ *                                                       when they come from the screens it touches
  */
 import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
@@ -77,11 +94,20 @@ const scenario = (title: string) =>
     .filter((word) => word !== "" && !word.startsWith("@"))
     .join(" ");
 
-/** The tests to capture, as `tests/<file>:<line>`: the tagged ones, or the first of each file. */
-export function pick(suites: Suite[], max = MAX_CAPTURES): string[] {
+/**
+ * The tests to capture, as `tests/<file>:<line>`: the tagged ones, or the first of each file.
+ * Given the `goto` lines of `screens`, in their order, the `@story` or `@journey` test around each
+ * one instead (the first of its file when the `goto` is above every test, as in a `beforeEach`).
+ */
+export function pick(
+  suites: Suite[],
+  max = MAX_CAPTURES,
+  gotos: string[] = [],
+): string[] {
   const specs = specsOf(suites).sort(
     (a, b) => a.file.localeCompare(b.file) || a.line - b.line,
   );
+  if (gotos.length > 0) return around(specs, gotos).slice(0, max);
   const tagged = specs.filter((spec) => spec.tags.includes(TAG));
   const firsts = specs.filter(
     (spec, i) => specs.findIndex((other) => other.file === spec.file) === i,
@@ -89,6 +115,138 @@ export function pick(suites: Suite[], max = MAX_CAPTURES): string[] {
   const chosen = tagged.length > 0 ? tagged : firsts;
   const tests = chosen.map((spec) => `tests/${spec.file}:${spec.line}`);
   return [...new Set(tests)].slice(0, max);
+}
+
+const LEVELS = ["story", "journey"];
+
+function around(specs: Spec[], gotos: string[]): string[] {
+  const tests = gotos.flatMap((at) => {
+    const match = /^tests\/(.+):(\d+)$/.exec(at);
+    if (!match) return [];
+    const [, file, line] = match;
+    const inFile = specs.filter(
+      (spec) =>
+        spec.file === file && spec.tags.some((tag) => LEVELS.includes(tag)),
+    );
+    const before = inFile.filter((spec) => spec.line <= Number(line)).at(-1);
+    const spec = before ?? inFile[0];
+    return spec ? [`tests/${spec.file}:${spec.line}`] : [];
+  });
+  return [...new Set(tests)];
+}
+
+/** A changed file that can change a screen: code or styles of `app/`, not a test. */
+const SCREEN_CODE = /^app\/.+\.(tsx?|jsx?|css)$/;
+const TEST_CODE = /(\.test\.|\.test-utils\.)/;
+/** The files of the App Router that make a route: a page, or what wraps every route below it. */
+const ROUTE_FILE =
+  /^(page|layout|template|loading|error|not-found|default)\.(tsx?|jsx?)$/;
+
+/** A route as segments: a literal, `*` for one dynamic segment, `**` for a catch-all. */
+export interface Route {
+  segments: string[];
+  /** A layout and its kin wrap every route below them, not only their own. */
+  prefix: boolean;
+}
+
+/** The route a file of `app/` makes, if it is a route file. */
+export function routeOf(path: string): Route | undefined {
+  const parts = path.split("/");
+  const file = parts.pop() ?? "";
+  const name = ROUTE_FILE.exec(file)?.[1];
+  if (parts[0] !== "app" || name === undefined) return undefined;
+  const segments = parts
+    .slice(1)
+    .filter((part) => !/^\(.*\)$/.test(part) && !part.startsWith("@"))
+    .map((part) => {
+      if (part.startsWith("[[...") || part.startsWith("[...")) return "**";
+      return part.startsWith("[") ? "*" : part;
+    });
+  return { segments, prefix: name !== "page" };
+}
+
+/** A module of dependency-cruiser's JSON output (only what is read here). */
+export interface Module {
+  source: string;
+  dependencies: { resolved: string }[];
+}
+
+/** The routes whose files import, directly or not, one of the changed files (or are one). */
+export function routesReached(modules: Module[], changed: string[]): Route[] {
+  const importers = new Map<string, string[]>();
+  for (const importer of modules)
+    for (const dependency of importer.dependencies)
+      importers.set(dependency.resolved, [
+        ...(importers.get(dependency.resolved) ?? []),
+        importer.source,
+      ]);
+  const seen = new Set<string>();
+  const queue = changed.filter(
+    (path) => SCREEN_CODE.test(path) && !TEST_CODE.test(path),
+  );
+  while (queue.length > 0) {
+    const path = queue.shift() ?? "";
+    if (seen.has(path) || TEST_CODE.test(path)) continue;
+    seen.add(path);
+    queue.push(...(importers.get(path) ?? []));
+  }
+  return [...seen].flatMap((path) => routeOf(path) ?? []);
+}
+
+/** The pages a test file opens with `page.goto`, as segments (`*` for each `${...}`), by line. */
+export function visits(
+  content: string,
+): { line: number; segments: string[] }[] {
+  return [...content.matchAll(/\.goto\(\s*(["'`])([^"'`]*)\1/g)].flatMap(
+    (match) => {
+      const url = (match[2] ?? "").split(/[?#]/)[0] ?? "";
+      if (!url.startsWith("/")) return [];
+      const line = content.slice(0, match.index).split("\n").length;
+      const segments = url
+        .split("/")
+        .filter((part) => part !== "")
+        .map((part) => (part.includes("${") ? "*" : part));
+      return [{ line, segments }];
+    },
+  );
+}
+
+/** Whether a page a test opens is the route, or below it when the route wraps others. */
+export function opens(route: Route, visited: string[]): boolean {
+  for (const [i, segment] of route.segments.entries()) {
+    if (segment === "**") return visited.length > i;
+    const part = visited[i];
+    if (part === undefined) return false;
+    if (segment !== "*" && segment !== part) return false;
+  }
+  return route.prefix || visited.length === route.segments.length;
+}
+
+/**
+ * The first `goto` line, as `tests/<file>:<line>`, of each `@story` and `@journey` file that opens
+ * one of the routes, so the pictures come from different files; the files that open them most often
+ * first.
+ */
+export function screens(
+  routes: Route[],
+  files: { path: string; content: string }[],
+): string[] {
+  const stories = storyChanges(
+    files.map((file) => ({ ...file, deleted: false })),
+  ).map((change) => change.path);
+  return files
+    .filter((file) => stories.includes(file.path))
+    .map((file) => ({
+      path: file.path,
+      lines: visits(file.content)
+        .filter((visit) => routes.some((route) => opens(route, visit.segments)))
+        .map((visit) => visit.line),
+    }))
+    .filter((file) => file.lines.length > 0)
+    .sort(
+      (a, b) => b.lines.length - a.lines.length || a.path.localeCompare(b.path),
+    )
+    .map((file) => `${file.path}:${file.lines[0] ?? 0}`);
 }
 
 /** A picture to publish: a file of the report, or the base64 bytes a test attached. */
@@ -123,16 +281,22 @@ export function shots(suites: Suite[]): Shot[] {
 export function comment(
   pictures: { title: string; name: string }[],
   url: string,
+  fromScreens = false,
 ): string {
+  const note = fromScreens
+    ? "_Este PR no cambia pruebas `@story` ni `@journey`, así que son las pantallas que toca, al terminar pruebas que ya existían, con datos ficticios: puede que no muestren el detalle nuevo. Para mostrarlo, agrega o extiende una prueba `@story` y márcala con `@captura`._"
+    : "_Los pasos que cada prueba adjunta y la pantalla al terminarla, con datos ficticios. Para elegir otra, marca su prueba con `@captura`._";
   return [
     MARKER,
-    "### 📸 Capturas de este PR",
+    fromScreens
+      ? "### 📸 Pantallas que toca este PR"
+      : "### 📸 Capturas de este PR",
     "",
     ...pictures.flatMap(({ title, name }) => {
       const caption = title.replace(/[[\]()]/g, "");
       return [`**${caption}**`, "", `![${caption}](${url}/${name})`, ""];
     }),
-    "_Los pasos que cada prueba adjunta y la pantalla al terminarla, con datos ficticios. Para elegir otra, marca su prueba con `@captura`._",
+    note,
     "",
   ].join("\n");
 }
@@ -161,11 +325,28 @@ function main(args: string[]): number {
     process.stdout.write(files.join(" "));
     return 0;
   }
-  if (command === "pick" && rest[0]) {
-    process.stdout.write(pick(readSuites(rest[0])).join(" "));
+  const [first, ...paths] = rest;
+  if (command === "screens" && first) {
+    const { modules } = JSON.parse(readFileSync(first, "utf8")) as {
+      modules: Module[];
+    };
+    const routes = routesReached(modules, paths);
+    const tests = readdirSync("tests")
+      .filter((name) => name.endsWith(".spec.ts"))
+      .map((name) => {
+        const path = `tests/${name}`;
+        return { path, content: readFileSync(path, "utf8") };
+      });
+    process.stdout.write(screens(routes, tests).join(" "));
     return 0;
   }
-  const [report, dir, url] = rest;
+  if (command === "pick" && first) {
+    process.stdout.write(
+      pick(readSuites(first), MAX_CAPTURES, paths).join(" "),
+    );
+    return 0;
+  }
+  const [report, dir, url, flag] = rest;
   if (command === "comment" && report && dir && url) {
     mkdirSync(dir, { recursive: true });
     const pictures = shots(readSuites(report))
@@ -180,11 +361,12 @@ function main(args: string[]): number {
         writeFileSync(join(dir, name), Buffer.from(shot.body, "base64"));
         return { title: shot.title, name };
       });
-    if (pictures.length > 0) process.stdout.write(comment(pictures, url));
+    if (pictures.length > 0)
+      process.stdout.write(comment(pictures, url, flag === "--screens"));
     return 0;
   }
   process.stderr.write(
-    "Uso: evidence.mts files <path>... | pick <list.json> | comment <results.json> <dir> <url>\n",
+    "Uso: evidence.mts files <path>... | screens <deps.json> <path>... | pick <list.json> [<test>...] | comment <results.json> <dir> <url> [--screens]\n",
   );
   return 2;
 }
