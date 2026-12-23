@@ -117,7 +117,7 @@ export function pick(
   return [...new Set(tests)].slice(0, max);
 }
 
-const LEVELS = ["story", "journey"];
+const LEVELS = new Set(["story", "journey"]);
 
 function around(specs: Spec[], gotos: string[]): string[] {
   const tests = gotos.flatMap((at) => {
@@ -125,10 +125,9 @@ function around(specs: Spec[], gotos: string[]): string[] {
     if (!match) return [];
     const [, file, line] = match;
     const inFile = specs.filter(
-      (spec) =>
-        spec.file === file && spec.tags.some((tag) => LEVELS.includes(tag)),
+      (spec) => spec.file === file && spec.tags.some((tag) => LEVELS.has(tag)),
     );
-    const before = inFile.filter((spec) => spec.line <= Number(line)).at(-1);
+    const before = inFile.findLast((spec) => spec.line <= Number(line));
     const spec = before ?? inFile[0];
     return spec ? [`tests/${spec.file}:${spec.line}`] : [];
   });
@@ -231,11 +230,13 @@ export function screens(
   routes: Route[],
   files: { path: string; content: string }[],
 ): string[] {
-  const stories = storyChanges(
-    files.map((file) => ({ ...file, deleted: false })),
-  ).map((change) => change.path);
+  const stories = new Set(
+    storyChanges(files.map((file) => ({ ...file, deleted: false }))).map(
+      (change) => change.path,
+    ),
+  );
   return files
-    .filter((file) => stories.includes(file.path))
+    .filter((file) => stories.has(file.path))
     .map((file) => ({
       path: file.path,
       lines: visits(file.content)
