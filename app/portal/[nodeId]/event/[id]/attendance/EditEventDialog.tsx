@@ -16,6 +16,7 @@ import {
 import { useState } from "react";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import {
+  defaultEditOption,
   impactMessages,
   type EditOption,
   type EventChange,
@@ -41,7 +42,7 @@ export const EditEventDialog = ({
   close,
   onConfirm,
 }: EditEventDialogProps) => {
-  const [option, setOption] = useState<EditOption>("THIS_EVENT");
+  const [option, setOption] = useState<EditOption>(defaultEditOption(change));
   const [saving, setSaving] = useState(false);
   const messages = impactMessages(change, option, repeats);
 
