@@ -1,0 +1,201 @@
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { notifyPlanLimit, type PlanLimit } from "@/app/(api)/planLimit";
+import { billingOf } from "./billing.test-utils";
+import { FlagsProvider } from "./flags/FlagsProvider";
+import { PlanLimitDialog } from "./PlanLimitDialog";
+
+const route = vi.hoisted(() => ({ params: {} as Record<string, string> }));
+vi.mock("next/navigation", () => ({ useParams: () => route.params }));
+
+const api = vi.hoisted(() => ({
+  billing: undefined as unknown,
+  permissions: undefined as string[] | undefined,
+}));
+vi.mock("@/app/(api)/generated", () => ({
+  useGetOrganizationsByIdBilling: () => ({ data: api.billing }),
+  useGetMePermissions: () => ({
+    data: api.permissions,
+    isLoading: api.permissions === undefined,
+  }),
+}));
+
+const ASK = "Pide a un administrador de tu iglesia que cambie de plan";
+const PEOPLE: PlanLimit = {
+  detail: "El plan Gratis incluye hasta 50 personas.",
+  code: "limit.people",
+};
+
+beforeEach(() => {
+  route.params = { nodeId: "c1" };
+  api.billing = billingOf();
+  api.permissions = ["billing.manage"];
+});
+afterEach(cleanup);
+
+const renderDialog = (on = true) =>
+  render(
+    <FlagsProvider values={{ release_plans_and_payments: on }}>
+      <label htmlFor="name">Nombre</label>
+      <input id="name" />
+      <PlanLimitDialog />
+    </FlagsProvider>,
+  );
+
+const reach = (limit: PlanLimit = PEOPLE) => act(() => notifyPlanLimit(limit));
+
+const dialog = () =>
+  screen.getByRole("dialog", { name: "Llegaste al tope de tu plan" });
+
+describe("PlanLimitDialog", () => {
+  it.each([
+    ["limit.people", "Plan Básico", "S/ 12 al mes o S/ 120 al año"],
+    ["limit.locations", "Plan Completo", "S/ 34 al mes o S/ 340 al año"],
+    ["feature.excel_export", "Plan Completo", "S/ 34 al mes o S/ 340 al año"],
+  ])(
+    "says why %s stopped the person and which plan solves it, with its price",
+    (code, plan, price) => {
+      renderDialog();
+
+      reach({ detail: "El motivo de la API.", code });
+
+      expect(dialog()).toHaveAccessibleDescription("El motivo de la API.");
+      expect(dialog()).toHaveTextContent(plan);
+      expect(dialog()).toHaveTextContent(price);
+    },
+  );
+
+  it.each([undefined, "limit.unknown"])(
+    "shows only the reason for the code %s",
+    (code) => {
+      renderDialog();
+
+      reach({ detail: "El motivo de la API.", code });
+
+      expect(dialog()).toHaveTextContent("El motivo de la API.");
+      expect(dialog()).not.toHaveTextContent("al mes");
+    },
+  );
+
+  it("shows the reason with no price while the billing is not there", () => {
+    api.billing = undefined;
+    renderDialog();
+
+    reach();
+
+    expect(dialog()).toHaveTextContent(PEOPLE.detail);
+    expect(dialog()).not.toHaveTextContent("al mes");
+  });
+
+  it("leads who manages the billing to Plan y pagos, closing itself", async () => {
+    renderDialog();
+    reach();
+
+    const link = screen.getByRole("link", { name: "Ver planes" });
+    expect(link).toHaveAttribute("href", "/portal/c1/billing");
+    expect(dialog()).not.toHaveTextContent(ASK);
+    link.addEventListener("click", (event) => event.preventDefault());
+    await userEvent.click(link);
+
+    await waitForElementToBeRemoved(() => screen.queryByRole("dialog"));
+  });
+
+  it("tells who cannot manage the billing to ask, with no way to pay", () => {
+    api.permissions = ["members.write"];
+    renderDialog();
+
+    reach();
+
+    expect(dialog()).toHaveTextContent(PEOPLE.detail);
+    expect(dialog()).toHaveTextContent(ASK);
+    expect(
+      screen.queryByRole("link", { name: "Ver planes" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["while the permissions load", { nodeId: "c1" }],
+    ["on a screen that is not of a node", {}],
+  ])("shows neither the button nor the advice %s", (_, params) => {
+    route.params = params as Record<string, string>;
+    api.permissions = undefined;
+    renderDialog();
+
+    reach();
+
+    expect(dialog()).toHaveTextContent(PEOPLE.detail);
+    expect(dialog()).not.toHaveTextContent(ASK);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it.each(["Ahora no", "{Escape}"])(
+    "closes with %s and leaves what was typed, with the focus back",
+    async (how) => {
+      const user = userEvent.setup();
+      renderDialog();
+      const input = screen.getByRole("textbox", { name: "Nombre" });
+      await user.type(input, "Ana");
+
+      reach();
+      expect(dialog()).toContainElement(document.activeElement as HTMLElement);
+      if (how === "{Escape}") await user.keyboard(how);
+      else await user.click(screen.getByRole("button", { name: how }));
+
+      await waitFor(() => expect(input).toHaveFocus());
+      expect(input).toHaveValue("Ana");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    },
+  );
+
+  it("returns the focus to a button that lost it while its request ran", async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    const input = screen.getByRole("textbox", { name: "Nombre" });
+    await user.click(input);
+    act(() => input.blur());
+
+    reach();
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(input).toHaveFocus());
+  });
+
+  it("opens one dialog when two requests fail at once", () => {
+    renderDialog();
+
+    reach();
+    reach({ detail: "Otro motivo.", code: "limit.locations" });
+
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(dialog()).toHaveTextContent(PEOPLE.detail);
+    expect(dialog()).not.toHaveTextContent("Otro motivo.");
+  });
+
+  it("opens again for the next limit once it was closed", async () => {
+    renderDialog();
+    reach();
+    await userEvent.click(screen.getByRole("button", { name: "Ahora no" }));
+    await waitForElementToBeRemoved(() => screen.queryByRole("dialog"));
+
+    reach({ detail: "Otro motivo." });
+
+    expect(dialog()).toHaveTextContent("Otro motivo.");
+  });
+
+  it("shows nothing while the flag is off", () => {
+    renderDialog(false);
+
+    reach();
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
