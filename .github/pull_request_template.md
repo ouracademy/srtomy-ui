@@ -13,7 +13,7 @@
 ## Evidencia
 
 <!-- Si cambia lo que ve el usuario, el job «capturas» del CI comenta una o dos capturas de las pruebas
-     @story o @journey de este PR; marca con `@captura` la prueba que muestra lo principal
+     @story o @journey de este PR, o, sin ellas, de las pantallas que toca; marca con `@captura` la prueba que muestra lo principal
      (scripts/evidence.mts). Para una función nueva, esa prueba muestra el flujo: adjunta la pantalla
      con el control antes de la acción como `captura: <qué muestra>`. Si no, escribe
      `Sin evidencia visual: <motivo>`. -->
