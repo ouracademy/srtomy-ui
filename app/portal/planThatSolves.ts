@@ -31,7 +31,9 @@ export const planThatSolves = (
   }
   if (!code?.startsWith("feature.")) return undefined;
   const feature = code.slice("feature.".length).toUpperCase();
-  return higher.find((plan) =>
-    plan.features?.some((included) => included === feature),
-  );
+  return higher.find((plan) => {
+    // Plain strings: the code may name a feature the spec does not list yet.
+    const included: readonly string[] = plan.features ?? [];
+    return included.includes(feature);
+  });
 };
