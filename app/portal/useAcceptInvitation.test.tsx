@@ -1,5 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { FlagsProvider } from "./flags/FlagsProvider";
+import { planError } from "./planError.test-utils";
 import { useAcceptInvitation } from "./useAcceptInvitation";
 
 const accept = vi.fn();
@@ -51,6 +54,27 @@ describe("useAcceptInvitation", () => {
     });
 
     expect(failure).toBeTruthy();
+    expect(onJoined).not.toHaveBeenCalled();
+  });
+
+  it("leaves a limit of the plan to the dialog of the portal", async () => {
+    accept.mockRejectedValue(planError("Sin lugar."));
+    const onJoined = vi.fn();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <FlagsProvider values={{ release_plans_and_payments: true }}>
+        {children}
+      </FlagsProvider>
+    );
+    const { result } = renderHook(() => useAcceptInvitation(onJoined), {
+      wrapper,
+    });
+
+    let failure: string | undefined;
+    await act(async () => {
+      failure = await result.current({ id: "i1" });
+    });
+
+    expect(failure).toBeUndefined();
     expect(onJoined).not.toHaveBeenCalled();
   });
 });

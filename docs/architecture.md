@@ -24,7 +24,7 @@ app/
     AuthTokenBridge.tsx        Hands Auth0's token to the client
     date.ts                    Turns the ISO dates of responses into Date
     person.ts                  The zod schema of a person (birth date as Date)
-    planLimit.ts               A 402 of the API is a limit of the plan: `client.ts` announces it, `PlanLimitNotice` (portal) shows it
+    planLimit.ts               A 402 of the API is a limit of the plan: `client.ts` announces it, `PlanLimitDialog` (portal) shows it
   (components)/                Shared by 2+ screens: Loading, ErrorMessage,
                                NotFoundMessage, ResourceError, SaveButton, ...
     organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
@@ -117,6 +117,8 @@ if (!data) return <ResourceError error={error} />;
 - `ResourceError` shows «No encontrado» if the API answered 404 and, for any other failure, a message with a **Reintentar** button (it revalidates every SWR key).
 - `PortalProviders` also sets a global `onError`: every failed request shows «No se pudo cargar la información».
 - Render errors are caught by `app/error.tsx`, `app/portal/error.tsx` and `app/global-error.tsx`; routes that do not exist, by `app/not-found.tsx`.
+
+**A limit of the plan.** Any 402 of the API opens `PlanLimitDialog` (mounted in `PortalProviders`, behind the flag of plans and payments): the API's `detail`, the plan that solves its `code` (`planThatSolves`) with the price from `GET /billing`, and «Ver planes» for whoever has `billing.manage`. A screen that shows its own error message stays quiet for what the dialog shows (`useIsShownByPlanDialog`).
 
 ## Feature flags
 

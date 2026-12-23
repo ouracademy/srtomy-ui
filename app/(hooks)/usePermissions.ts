@@ -20,7 +20,8 @@ export type Permission =
   | "positions.manage"
   | "iam.read"
   | "iam.manage"
-  | "invitations.send";
+  | "invitations.send"
+  | "billing.manage";
 
 export const usePermissions = (organizationId: string | undefined) => {
   const { data, isLoading } = useGetMePermissions(
@@ -29,6 +30,8 @@ export const usePermissions = (organizationId: string | undefined) => {
   );
   return {
     isLoading,
+    // False while they load, without a node, and when reading them failed.
+    isKnown: data !== undefined,
     permissions: data ?? [],
     can: (permission: Permission) => (data ?? []).includes(permission),
   };
