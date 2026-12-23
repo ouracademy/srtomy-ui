@@ -34,24 +34,48 @@ const setup = (
   return { onConfirm, close, user: userEvent.setup() };
 };
 
+const checked = (name: string) =>
+  (screen.getByRole("radio", { name }) as HTMLInputElement).checked;
+
 describe("EditEventDialog", () => {
-  it("asks which occurrences to edit when the event repeats, this one by default", async () => {
-    const { user, onConfirm } = setup({ repeats: true });
+  it("asks which occurrences to edit when the event repeats, this and the following by default", async () => {
+    const { user, onConfirm } = setup({
+      repeats: true,
+      change: { ...none, scheduleMoved: true },
+    });
 
     expect(
       screen.getByRole("dialog", { name: "Editar el evento recurrente" }),
     ).toBeTruthy();
-    expect(
-      (screen.getByRole("radio", { name: "Este evento" }) as HTMLInputElement)
-        .checked,
-    ).toBe(true);
+    expect(checked("Este y los eventos siguientes")).toBe(true);
+    expect(screen.queryByText(/dejará de ser parte de la serie/)).toBeNull();
 
-    await user.click(
-      screen.getByRole("radio", { name: "Este y los eventos siguientes" }),
-    );
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(onConfirm).toHaveBeenCalledWith("THIS_AND_THE_FOLLOWING_EVENTS");
+  });
+
+  it("starts on this event only when the change is to move that one day", async () => {
+    const { user, onConfirm } = setup({
+      repeats: true,
+      change: { ...none, scheduleMoved: true, dayMoved: true },
+    });
+
+    expect(checked("Este evento")).toBe(true);
+    expect(screen.getByText(/dejará de ser parte de la serie/)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    expect(onConfirm).toHaveBeenCalledWith("THIS_EVENT");
+  });
+
+  it("starts on this and the following when the day moves together with how it repeats", () => {
+    setup({
+      repeats: true,
+      change: { ...none, dayMoved: true, ruleChanged: true },
+    });
+
+    expect(checked("Este y los eventos siguientes")).toBe(true);
   });
 
   it("does not ask for the occurrences of an event that does not repeat", () => {
@@ -75,13 +99,13 @@ describe("EditEventDialog", () => {
       change: { ...none, ruleChanged: true },
     });
 
-    expect(screen.queryByText(/inscritos o asistencia no cambian/)).toBeNull();
-    expect(screen.getByText(/dejará de ser parte de la serie/)).toBeTruthy();
-
-    await user.click(screen.getByRole("radio", { name: "Todos los eventos" }));
-
     expect(screen.getByText(/inscritos o asistencia no cambian/)).toBeTruthy();
     expect(screen.queryByText(/dejará de ser parte de la serie/)).toBeNull();
+
+    await user.click(screen.getByRole("radio", { name: "Este evento" }));
+
+    expect(screen.queryByText(/inscritos o asistencia no cambian/)).toBeNull();
+    expect(screen.getByText(/dejará de ser parte de la serie/)).toBeTruthy();
   });
 
   it("blocks both buttons and shows a spinner while it saves", async () => {
