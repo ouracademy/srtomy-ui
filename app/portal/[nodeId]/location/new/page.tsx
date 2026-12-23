@@ -10,6 +10,7 @@ import {
 import { emptySocialLinks } from "@/app/(components)/SocialLinks";
 import { defaultVisibility } from "@/app/(components)/visibility";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
+import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
 import { LocationForm } from "../LocationForm";
 import { toOrganizationPayload } from "../LocationSchema";
 import type { RouteProps } from "@/app/(components)/routeParams";
@@ -19,6 +20,7 @@ export default function NewLocationPage(props: Readonly<RouteProps<"nodeId">>) {
   const { nodeId } = React.use(props.params);
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);
+  const isShownByPlanDialog = useIsShownByPlanDialog();
   const { mutate } = useSWRConfig();
 
   return (
@@ -35,7 +37,11 @@ export default function NewLocationPage(props: Readonly<RouteProps<"nodeId">>) {
         const location = await postOrganizationsLocations({
           ...toOrganizationPayload(values, {}),
           parentId: nodeId,
+        }).catch((error: unknown) => {
+          if (isShownByPlanDialog(error)) return undefined;
+          throw error;
         });
+        if (!location) return;
         await mutate(getGetMeOrganizationsKey());
         // Stay on the church: switching without saying so is confusing.
         alert.showMessage(

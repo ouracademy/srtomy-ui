@@ -12,6 +12,7 @@ import {
 import type { CheckInResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
+import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
 import type { VisitorForm } from "./AddVisitorDialog";
 import { QrCard } from "./QrCard";
 import { ScanCard } from "./ScanCard";
@@ -36,6 +37,7 @@ export const AttendanceTools = ({
 }: AttendanceToolsProps) => {
   const alert = React.useContext(SnackbarContext);
   const { mutate } = useSWRConfig();
+  const isShownByPlanDialog = useIsShownByPlanDialog();
 
   // The people grid reads from the same list the new visitor now belongs to.
   const refreshPeople = () =>
@@ -60,9 +62,10 @@ export const AttendanceTools = ({
       await refreshPeople();
       alert.showMessage("Visitante agregado y marcado como presente");
     } catch (error_) {
-      alert.showMessage(
-        apiErrorMessage(error_, "No se pudo agregar al visitante"),
-      );
+      if (!isShownByPlanDialog(error_))
+        alert.showMessage(
+          apiErrorMessage(error_, "No se pudo agregar al visitante"),
+        );
       throw error_;
     }
   };

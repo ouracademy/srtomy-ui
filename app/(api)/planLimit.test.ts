@@ -21,6 +21,13 @@ describe("planLimitOf", () => {
 
     expect(planLimitOf(error)).toEqual({
       detail: "El plan Gratis incluye 50 personas.",
+      code: "limit.people",
+    });
+  });
+
+  it("leaves the code out when the answer brings none", () => {
+    expect(planLimitOf(failure(402, { detail: "No" }))).toEqual({
+      detail: "No",
     });
   });
 
@@ -28,8 +35,11 @@ describe("planLimitOf", () => {
     expect(planLimitOf(failure(402, {}))?.detail).toMatch(/plan/);
   });
 
-  it("ignores any other failure", () => {
-    expect(planLimitOf(failure(403, { detail: "No" }))).toBeUndefined();
+  it.each([400, 403, 500, 503])("ignores a %i", (status) => {
+    expect(planLimitOf(failure(status, { detail: "No" }))).toBeUndefined();
+  });
+
+  it("ignores a failure that is not an answer of the API", () => {
     expect(planLimitOf(new Error("boom"))).toBeUndefined();
   });
 });

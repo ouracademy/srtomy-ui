@@ -9,6 +9,7 @@ import type { InvitationResponse } from "@/app/(api)/generated/aPIOvejafiel.sche
 import { SnackbarContext } from "../(components)/SnackbarContext";
 import { apiErrorMessage } from "../(components)/apiErrorMessage";
 import type { PersonName } from "@/app/(components)/userNames";
+import { useIsShownByPlanDialog } from "./useIsShownByPlanDialog";
 
 type Joined = Awaited<ReturnType<typeof postMeInvitationsByIdAccept>>;
 
@@ -18,6 +19,7 @@ type Joined = Awaited<ReturnType<typeof postMeInvitationsByIdAccept>>;
 export const useAcceptInvitation = (onJoined: (joined: Joined) => void) => {
   const alert = React.useContext(SnackbarContext);
   const { mutate: mutateOrganizations } = useGetMeOrganizations();
+  const isShownByPlanDialog = useIsShownByPlanDialog();
 
   return async (
     invitation: InvitationResponse,
@@ -33,6 +35,7 @@ export const useAcceptInvitation = (onJoined: (joined: Joined) => void) => {
       onJoined(joined);
       return undefined;
     } catch (error_) {
+      if (isShownByPlanDialog(error_)) return undefined;
       return apiErrorMessage(
         error_,
         "No se pudo aceptar la invitación. Intente nuevamente",
