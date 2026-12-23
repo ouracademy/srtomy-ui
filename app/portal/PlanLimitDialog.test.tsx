@@ -1,3 +1,4 @@
+import { Dialog } from "@mui/material";
 import {
   act,
   cleanup,
@@ -19,12 +20,13 @@ vi.mock("next/navigation", () => ({ useParams: () => route.params }));
 const api = vi.hoisted(() => ({
   billing: undefined as unknown,
   permissions: undefined as string[] | undefined,
+  permissionsFailed: false,
 }));
 vi.mock("@/app/(api)/generated", () => ({
   useGetOrganizationsByIdBilling: () => ({ data: api.billing }),
   useGetMePermissions: () => ({
     data: api.permissions,
-    isLoading: api.permissions === undefined,
+    isLoading: api.permissions === undefined && !api.permissionsFailed,
   }),
 }));
 
@@ -38,6 +40,7 @@ beforeEach(() => {
   route.params = { nodeId: "c1" };
   api.billing = billingOf();
   api.permissions = ["billing.manage"];
+  api.permissionsFailed = false;
 });
 afterEach(cleanup);
 
@@ -136,6 +139,18 @@ describe("PlanLimitDialog", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
+  it("does not tell who may be an administrator to ask when the permissions fail", () => {
+    api.permissions = undefined;
+    api.permissionsFailed = true;
+    renderDialog();
+
+    reach();
+
+    expect(dialog()).toHaveTextContent(PEOPLE.detail);
+    expect(dialog()).not.toHaveTextContent(ASK);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it.each(["Ahora no", "{Escape}"])(
     "closes with %s and leaves what was typed, with the focus back",
     async (how) => {
@@ -166,6 +181,28 @@ describe("PlanLimitDialog", () => {
     await user.keyboard("{Escape}");
 
     await waitFor(() => expect(input).toHaveFocus());
+  });
+
+  it("returns the focus to the button of another dialog that sent the request", async () => {
+    const user = userEvent.setup();
+    render(
+      <FlagsProvider values={{ release_plans_and_payments: true }}>
+        <Dialog open aria-label="Agregar visitante">
+          <button type="button">Guardar</button>
+        </Dialog>
+        <PlanLimitDialog />
+      </FlagsProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Guardar" });
+    await user.click(button);
+    // It is disabled while it sends, and the other dialog takes the focus.
+    act(() => button.blur());
+    await waitFor(() => expect(document.body).not.toHaveFocus());
+
+    reach();
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(button).toHaveFocus());
   });
 
   it("opens one dialog when two requests fail at once", () => {

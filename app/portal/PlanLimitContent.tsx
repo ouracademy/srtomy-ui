@@ -29,14 +29,14 @@ export const PlanLimitContent = ({
   onSeePlans,
   dismiss,
 }: PlanLimitContentProps) => {
-  const { can, isLoading } = usePermissions(nodeId);
+  const { can, isKnown } = usePermissions(nodeId);
   // The reason is enough if this read fails: no toast of the portal on top.
   const { data: billing } = useGetOrganizationsByIdBilling(nodeId ?? "", {
     swr: { enabled: Boolean(nodeId), onError: () => undefined },
   });
   const plan = billing && planThatSolves(billing, limit.code);
   const currency = billing?.currency ?? "PEN";
-  const known = Boolean(nodeId) && !isLoading;
+  const known = Boolean(nodeId) && isKnown;
   const canPay = known && can("billing.manage");
 
   return (

@@ -30,6 +30,8 @@ export const usePermissions = (organizationId: string | undefined) => {
   );
   return {
     isLoading,
+    // False while they load, without a node, and when reading them failed.
+    isKnown: data !== undefined,
     permissions: data ?? [],
     can: (permission: Permission) => (data ?? []).includes(permission),
   };

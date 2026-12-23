@@ -8,6 +8,8 @@ import { useFlag } from "./flags/FlagsProvider";
 import { PlanLimitContent } from "./PlanLimitContent";
 import { useLastFocused } from "./useLastFocused";
 
+const CLASS_NAME = "PlanLimitDialog";
+
 // The dialog for any 402 of srtomy-api (a limit of the plan). It does not decide
 // anything: the API says whether there is a limit. The screen behind stays as it
 // was. Hidden by the flag of plans and payments, like the screen it leads to.
@@ -21,7 +23,7 @@ export const PlanLimitDialog = () => {
     limit?: PlanLimit;
     open: boolean;
   }>({ open: false });
-  const restoreFocus = useLastFocused(on && !open);
+  const restoreFocus = useLastFocused(on && !open, CLASS_NAME);
 
   React.useEffect(
     () =>
@@ -41,6 +43,7 @@ export const PlanLimitDialog = () => {
 
   return (
     <Dialog
+      className={CLASS_NAME}
       open={open}
       onClose={close}
       fullWidth
