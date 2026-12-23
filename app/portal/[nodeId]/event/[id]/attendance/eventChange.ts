@@ -84,6 +84,10 @@ export const defaultEditOption = (change: EventChange): EditOption =>
     ? "THIS_EVENT"
     : "THIS_AND_THE_FOLLOWING_EVENTS";
 
+// Said before saving, and always at the top of the event for who edits it.
+export const EMAIL_NOTICE =
+  "Las personas inscritas recibirán un correo si cambia la fecha, la hora, el nombre, el lugar o los ponentes.";
+
 // What to tell the user before saving, so nothing happens by surprise.
 export const impactMessages = (
   change: EventChange,
@@ -109,9 +113,7 @@ export const impactMessages = (
     );
   }
   if (change.scheduleMoved || change.detailsChanged) {
-    messages.push(
-      "Las personas inscritas recibirán un correo si cambia la fecha, la hora, el nombre, el lugar o los ponentes.",
-    );
+    messages.push(EMAIL_NOTICE);
   }
   return messages;
 };
