@@ -17,6 +17,7 @@ import { EditEventDialog } from "./EditEventDialog";
 import { eventFormValues } from "./eventFormValues";
 import {
   describeChange,
+  EMAIL_NOTICE,
   STOP_REPEATING_MESSAGE,
   toEditRequest,
   type EditOption,
@@ -30,10 +31,6 @@ type EditableEventFormProps = Readonly<{
   editing: boolean;
   saved: (result: EditEventResponse) => void;
 }>;
-
-// Said on the form, before anything is changed, so nobody is surprised.
-const EMAIL_NOTICE =
-  "Las personas inscritas recibirán un correo si cambia la fecha, la hora, el nombre, el lugar o los ponentes.";
 
 // What the API answers, in a sentence for the snackbar.
 export const savedMessage = (result: EditEventResponse): string => {

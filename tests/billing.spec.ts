@@ -1,8 +1,10 @@
 import { CHURCH_ID, NODE_ID } from "./e2e-env";
 import { test, expect } from "./fixtures";
+import type { Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
-// The ticket of the plans is ouracademy/srtomy-api#212; there is no ticket of
-// this repo for it. The flag release_plans_and_payments is on in the e2e server
+// The plan screen is from ouracademy/srtomy-api#212 and the dialog of a limit
+// from ouracademy/srtomy-ui#303. The flag release_plans_and_payments is on in the e2e server
 // (playwright.config.ts).
 const story = {
   tag: "@story",
@@ -50,19 +52,19 @@ const freeChurch = {
   ],
 };
 
-test.describe("Iglesia › Plan y pagos", story, () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route(`**/v1/organizations/${CHURCH_ID}`, (route) =>
-      route.fulfill(
-        json({ id: CHURCH_ID, name: "Iglesia E2E", type: "CHURCH" }),
-      ),
-    );
-    await page.route(`**/v1/organizations/${CHURCH_ID}/billing`, (route) =>
-      route.fulfill(json(freeChurch)),
-    );
-  });
+const mockFreeChurch = async ({ page }: { page: Page }) => {
+  await page.route(`**/v1/organizations/${CHURCH_ID}`, (route) =>
+    route.fulfill(json({ id: CHURCH_ID, name: "Iglesia E2E", type: "CHURCH" })),
+  );
+  await page.route(`**/v1/organizations/${CHURCH_ID}/billing`, (route) =>
+    route.fulfill(json(freeChurch)),
+  );
+};
 
-  test("la iglesia gratis ve su plan, lo que usa contra los topes y los tres planes con su precio @captura", async ({
+test.describe("Iglesia › Plan y pagos", story, () => {
+  test.beforeEach(mockFreeChurch);
+
+  test("la iglesia gratis ve su plan, lo que usa contra los topes y los tres planes con su precio", async ({
     page,
   }) => {
     await page.goto(`/portal/${CHURCH_ID}`);
@@ -90,7 +92,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
       });
   });
 
-  test("«Plan y pagos» está en el menú de usuario, debajo de Perfil, y ya no en el menú lateral @captura", async ({
+  test("«Plan y pagos» está en el menú de usuario, debajo de Perfil, y ya no en el menú lateral", async ({
     page,
   }) => {
     // On a screen that loads with its data mocked, so the picture is not of an error.
@@ -134,40 +136,111 @@ test.describe("Iglesia › Plan y pagos", story, () => {
       page.getByRole("menuitem", { name: "Plan y pagos" }),
     ).toHaveCount(0);
   });
-
-  test("al llegar al tope el aviso dice el motivo y lleva a Plan y pagos @captura", async ({
-    page,
-  }) => {
-    await page.route("**/v1/organizations/locations", (route) =>
-      route.fulfill(
-        json(
-          {
-            status: 402,
-            title: "Payment Required",
-            detail:
-              "El plan Gratis incluye 1 sede. El plan Completo permite sedes sin límite.",
-            code: "limit.locations",
-          },
-          402,
-        ),
-      ),
-    );
-
-    await page.goto(`/portal/${CHURCH_ID}/location/new`);
-    await page.getByRole("textbox", { name: "Nombre" }).fill("Sede Norte");
-    await page.getByRole("button", { name: "Guardar" }).click();
-
-    const notice = page.getByRole("alert").filter({ hasText: "Completo" });
-    await expect(notice).toContainText("El plan Gratis incluye 1 sede.");
-    await test
-      .info()
-      .attach("captura: el aviso del tope de sedes, con «Ver planes»", {
-        body: await page.screenshot(),
-        contentType: "image/png",
-      });
-
-    await notice.getByRole("link", { name: "Ver planes" }).click();
-    await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
-    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
-  });
 });
+
+const reason =
+  "El plan Gratis incluye hasta 50 personas. Pasa al plan Básico para tener más.";
+
+// The church of 50 people on the free plan registers one more.
+const registerPerson51 = async (page: Page) => {
+  const uncaught: string[] = [];
+  page.on("pageerror", (error) => uncaught.push(error.message));
+  await page.route("**/v1/people/matches**", (route) =>
+    route.fulfill(json([])),
+  );
+  await page.route("**/v1/people", (route) =>
+    route.fulfill(
+      json(
+        {
+          status: 402,
+          title: "Payment Required",
+          detail: reason,
+          code: "limit.people",
+        },
+        402,
+      ),
+    ),
+  );
+  await page.goto(`/portal/${CHURCH_ID}/person/create`);
+  await page.getByRole("textbox", { name: /^Nombre/ }).fill("Rosa");
+  await page.getByRole("textbox", { name: /Apellido/ }).fill("Quispe");
+  await page.getByRole("button", { name: "Guardar" }).click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Llegaste al tope de tu plan",
+  });
+  await expect(dialog).toContainText(reason);
+  await expect(dialog).toContainText("Plan Básico");
+  await expect(dialog).toContainText("S/ 45 al mes o S/ 450 al año");
+  // Wait for the fade-in so the picture shows it whole.
+  await expect(dialog.locator("xpath=..")).toHaveCSS("opacity", "1");
+  expect(uncaught).toEqual([]);
+  return dialog;
+};
+
+const capture = async (page: Page, what: string) =>
+  test.info().attach(`captura: ${what}`, {
+    body: await page.screenshot(),
+    contentType: "image/png",
+  });
+
+test.describe(
+  "Iglesia › Plan y pagos",
+  { tag: "@story", annotation: { type: "issue", description: "#303" } },
+  () => {
+    test.beforeEach(mockFreeChurch);
+
+    test("al registrar a la persona 51 un diálogo dice el motivo, el plan que lo resuelve con su precio y lleva a Plan y pagos @captura", async ({
+      page,
+    }) => {
+      await page.route("**/v1/me/permissions**", (route) =>
+        route.fulfill(
+          json(["org.read", "members.read", "members.write", "billing.manage"]),
+        ),
+      );
+      const dialog = await registerPerson51(page);
+
+      const { violations } = await new AxeBuilder({ page })
+        .include('[role="dialog"]')
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze();
+      expect(violations).toEqual([]);
+      await capture(page, "el diálogo del tope de personas con el plan Básico");
+
+      // Closing it leaves what was typed and goes back to the button.
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(page.getByRole("textbox", { name: /^Nombre/ })).toHaveValue(
+        "Rosa",
+      );
+      await expect(page.getByRole("button", { name: "Guardar" })).toBeFocused();
+
+      await page.getByRole("button", { name: "Guardar" }).click();
+      await dialog.getByRole("link", { name: "Ver planes" }).click();
+      await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
+      await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+      await expect(dialog).toBeHidden();
+      await capture(page, "«Plan y pagos» después de «Ver planes»");
+    });
+
+    test("quien no administra los pagos ve el motivo y a quién pedirlo, sin botón de pago @captura", async ({
+      page,
+    }) => {
+      await page.route("**/v1/me/permissions**", (route) =>
+        route.fulfill(json(["org.read", "members.read", "members.write"])),
+      );
+      const dialog = await registerPerson51(page);
+
+      await expect(dialog).toContainText(
+        "Pide a un administrador de tu iglesia que cambie de plan",
+      );
+      await expect(
+        dialog.getByRole("link", { name: "Ver planes" }),
+      ).toHaveCount(0);
+      await expect(
+        dialog.getByRole("button", { name: "Ahora no" }),
+      ).toBeVisible();
+      await capture(page, "el diálogo de quien no administra los pagos");
+    });
+  },
+);

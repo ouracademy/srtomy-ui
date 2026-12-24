@@ -19,6 +19,7 @@ const setup = (props: Partial<React.ComponentProps<typeof EventHero>> = {}) => {
   const onEditDate = vi.fn();
   const onEditHours = vi.fn();
   const onEditPlace = vi.fn();
+  const onEditTitle = vi.fn();
   const onDelete = vi.fn();
   render(
     <EventHero
@@ -30,6 +31,7 @@ const setup = (props: Partial<React.ComponentProps<typeof EventHero>> = {}) => {
       onEditDate={onEditDate}
       onEditHours={onEditHours}
       onEditPlace={onEditPlace}
+      onEditTitle={onEditTitle}
       onDelete={onDelete}
       share={<button type="button">Compartir</button>}
       {...props}
@@ -40,6 +42,7 @@ const setup = (props: Partial<React.ComponentProps<typeof EventHero>> = {}) => {
     onEditDate,
     onEditHours,
     onEditPlace,
+    onEditTitle,
     onDelete,
     user: userEvent.setup(),
   };
@@ -74,6 +77,31 @@ describe("EventHero", () => {
     expect(screen.queryByText("Evento")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Curso" })).toBeNull();
     expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("changes the name from the title, which hands over its own element", async () => {
+    const { onEdit, onEditTitle, user } = setup();
+
+    await user.click(
+      screen.getByRole("button", { name: "Congreso Avivamiento 2026" }),
+    );
+
+    expect(onEditTitle).toHaveBeenCalledOnce();
+    expect(onEditTitle.mock.calls[0]?.[0]).toBe(
+      screen.getByRole("button", { name: "Congreso Avivamiento 2026" }),
+    );
+    expect(onEdit).not.toHaveBeenCalled();
+  });
+
+  it("shows the name as plain text to who cannot edit", () => {
+    setup({ canEdit: false });
+
+    expect(
+      screen.getByRole("heading", { name: "Congreso Avivamiento 2026" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Congreso Avivamiento 2026" }),
+    ).toBeNull();
   });
 
   it("edits from the button, and changes the day, the hours and the place from their own chips", async () => {

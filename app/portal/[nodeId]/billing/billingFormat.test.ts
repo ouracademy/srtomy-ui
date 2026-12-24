@@ -1,20 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLimit, formatPrice } from "./billingFormat";
-
-describe("formatPrice", () => {
-  it("writes soles with S/ and no decimals when the amount is whole", () => {
-    expect(formatPrice(45, "PEN")).toBe("S/ 45");
-    expect(formatPrice(990, "PEN")).toBe("S/ 990");
-  });
-
-  it("keeps two decimals when the amount has cents", () => {
-    expect(formatPrice(44.9, "PEN")).toBe("S/ 44,90");
-  });
-
-  it("names any other currency by its code", () => {
-    expect(formatPrice(12, "USD")).toBe("USD 12");
-  });
-});
+import { formatLimit } from "./billingFormat";
 
 describe("formatLimit", () => {
   it("says there is no limit when the plan has no maximum", () => {

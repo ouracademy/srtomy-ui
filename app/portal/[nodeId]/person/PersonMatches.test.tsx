@@ -4,6 +4,8 @@ import { AxiosError } from "axios";
 import { FormContainer } from "react-hook-form-mui";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
+import { planError } from "@/app/portal/planError.test-utils";
 import { PersonMatches, matchableEmail, matchableName } from "./PersonMatches";
 
 const api = vi.hoisted(() => ({
@@ -175,6 +177,26 @@ describe("PersonMatches", () => {
         "La persona ya pertenece a este grupo",
       ),
     );
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("leaves a limit of the plan to the dialog of the portal", async () => {
+    const user = userEvent.setup();
+    api.matches = [removed];
+    api.postPeopleByIdRestore.mockRejectedValue(planError("Sin lugar."));
+    render(
+      <FlagsProvider values={{ release_plans_and_payments: true }}>
+        <SnackbarContext.Provider value={{ message: "", showMessage }}>
+          <FormContainer defaultValues={{ firstName: "Ana", lastName: "Diaz" }}>
+            <PersonMatches nodeId="n1" />
+          </FormContainer>
+        </SnackbarContext.Provider>
+      </FlagsProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Reactivar" }));
+
+    expect(showMessage).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
   });
 

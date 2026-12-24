@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { comment, MARKER, pick, shots, type Spec } from "./evidence.mjs";
+import {
+  comment,
+  MARKER,
+  opens,
+  pick,
+  routeOf,
+  routesReached,
+  screens,
+  shots,
+  type Spec,
+  visits,
+} from "./evidence.mjs";
 
 const spec = (file: string, line: number, tags: string[] = []): Spec => ({
   file,
@@ -55,6 +66,140 @@ describe("pick", () => {
 
   it("takes nothing from an empty list", () => {
     expect(pick([])).toEqual([]);
+  });
+
+  it("given goto lines, takes the story or journey test around each one", () => {
+    const suites = [
+      {
+        specs: [
+          spec("events.spec.ts", 10, ["story"]),
+          spec("events.spec.ts", 30, ["story"]),
+          spec("events.spec.ts", 50, ["smoke"]),
+          spec("people.spec.ts", 5, ["captura", "story"]),
+        ],
+      },
+    ];
+
+    expect(
+      pick(suites, 2, ["tests/events.spec.ts:55", "tests/people.spec.ts:2"]),
+    ).toEqual(["tests/events.spec.ts:30", "tests/people.spec.ts:5"]);
+  });
+});
+
+describe("routeOf", () => {
+  it("turns a page into its route, without groups and with dynamic segments", () => {
+    expect(
+      routeOf("app/portal/[nodeId]/event/[id]/attendance/page.tsx"),
+    ).toEqual({
+      segments: ["portal", "*", "event", "*", "attendance"],
+      prefix: false,
+    });
+    expect(routeOf("app/(marketing)/[...slug]/page.tsx")).toEqual({
+      segments: ["**"],
+      prefix: false,
+    });
+  });
+
+  it("makes a layout wrap every route below it", () => {
+    expect(routeOf("app/portal/layout.tsx")).toEqual({
+      segments: ["portal"],
+      prefix: true,
+    });
+  });
+
+  it("gives nothing for a file that is not a route", () => {
+    expect(routeOf("app/portal/EventHero.tsx")).toBeUndefined();
+    expect(routeOf("tests/page.ts")).toBeUndefined();
+  });
+});
+
+describe("routesReached", () => {
+  const modules = [
+    {
+      source: "app/portal/[id]/page.tsx",
+      dependencies: [{ resolved: "app/portal/[id]/Hero.tsx" }],
+    },
+    {
+      source: "app/portal/[id]/Hero.tsx",
+      dependencies: [{ resolved: "app/(components)/Chip.tsx" }],
+    },
+    {
+      source: "app/(components)/Chip.test.tsx",
+      dependencies: [{ resolved: "app/(components)/Chip.tsx" }],
+    },
+  ];
+
+  it("follows the imports from a changed file up to the pages", () => {
+    expect(routesReached(modules, ["app/(components)/Chip.tsx"])).toEqual([
+      { segments: ["portal", "*"], prefix: false },
+    ]);
+  });
+
+  it("ignores changed tests and files outside app", () => {
+    expect(
+      routesReached(modules, ["app/(components)/Chip.test.tsx", "README.md"]),
+    ).toEqual([]);
+  });
+});
+
+describe("visits and opens", () => {
+  const content = [
+    'test("a", async ({ page }) => {',
+    "  await page.goto(`/portal/${NODE_ID}/event/${id}/attendance?tab=1`);",
+    '  await page.goto("/");',
+    "  await page.goto(link);",
+    "});",
+  ].join("\n");
+
+  it("reads each page a test opens, by line", () => {
+    expect(visits(content)).toEqual([
+      { line: 2, segments: ["portal", "*", "event", "*", "attendance"] },
+      { line: 3, segments: [] },
+    ]);
+  });
+
+  it("matches a page exactly, and a layout's routes below it", () => {
+    const page = { segments: ["portal", "*", "event"], prefix: false };
+    expect(opens(page, ["portal", "*", "event"])).toBe(true);
+    expect(opens(page, ["portal", "*", "event", "*"])).toBe(false);
+    expect(opens(page, ["portal", "me", "event"])).toBe(true);
+    expect(
+      opens({ segments: ["portal", "me"], prefix: false }, ["portal", "*"]),
+    ).toBe(false);
+    expect(opens({ segments: [], prefix: true }, ["portal"])).toBe(true);
+  });
+});
+
+describe("screens", () => {
+  const story = (gotos: string[]) =>
+    ['test("x @story", async ({ page }) => {', ...gotos, "});"].join("\n");
+  const route = { segments: ["portal", "*"], prefix: false };
+
+  it("gives the first goto of each story file that opens a route, most visits first", () => {
+    const files = [
+      {
+        path: "tests/a.spec.ts",
+        content: story(['  await page.goto("/portal/${x}");']),
+      },
+      {
+        path: "tests/b.spec.ts",
+        content: story([
+          '  await page.goto("/");',
+          "  await page.goto(`/portal/${x}`);",
+          "  await page.goto(`/portal/${y}`);",
+        ]),
+      },
+      {
+        path: "tests/smoke.spec.ts",
+        content:
+          'test("y @smoke", async ({ page }) => {\n  await page.goto(`/portal/${x}`);\n});',
+      },
+    ];
+
+    expect(screens([route], files)).toEqual([
+      "tests/b.spec.ts:3",
+      "tests/a.spec.ts:2",
+    ]);
   });
 });
 
@@ -156,6 +301,18 @@ describe("shots", () => {
 });
 
 describe("comment", () => {
+  it("says when the pictures are the screens the PR touches", () => {
+    const body = comment(
+      [{ title: "edita", name: "1.png" }],
+      "https://x",
+      true,
+    );
+
+    expect(body.startsWith(MARKER)).toBe(true);
+    expect(body).toContain("### 📸 Pantallas que toca este PR");
+    expect(body).toContain("no cambia pruebas `@story` ni `@journey`");
+  });
+
   it("starts with the marker and shows each picture with its caption", () => {
     const body = comment(
       [{ title: "registra [a] una persona", name: "1-test-finished-1.png" }],
