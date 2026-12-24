@@ -57,9 +57,25 @@ describe("SpeakersCard", () => {
     );
   });
 
+  it("marks each chip with a pencil when it may change them", () => {
+    render(
+      <SpeakersCard
+        speakers={[{ id: "s1", fullName: "Nijay Gupta" }]}
+        onEdit={vi.fn()}
+      />,
+    );
+
+    expect(
+      within(screen.getByRole("button", { name: /Nijay Gupta/ })).getByTestId(
+        "EditOutlinedIcon",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("only shows them when it may not change them", () => {
     render(<SpeakersCard speakers={[{ id: "s1", fullName: "Nijay Gupta" }]} />);
 
     expect(screen.queryByRole("button", { name: /Nijay Gupta/ })).toBeNull();
+    expect(screen.queryByTestId("EditOutlinedIcon")).toBeNull();
   });
 });

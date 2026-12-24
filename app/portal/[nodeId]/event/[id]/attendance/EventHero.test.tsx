@@ -1,5 +1,5 @@
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EventHero } from "./EventHero";
@@ -127,6 +127,25 @@ describe("EventHero", () => {
       screen.getByText("09:00 a 20:00").closest(".MuiChip-root"),
     );
     expect(onEdit).toHaveBeenCalledOnce();
+  });
+
+  it("marks the chips that open a card with a pencil, without changing their name", () => {
+    setup();
+
+    for (const name of [
+      "vie 13 nov a dom 15 nov",
+      "09:00 a 20:00",
+      "Sede Central, Lima",
+    ]) {
+      const chip = screen.getByRole("button", { name });
+      expect(within(chip).getByTestId("EditOutlinedIcon")).toBeInTheDocument();
+    }
+  });
+
+  it("shows no pencil on the chips to who cannot edit", () => {
+    setup({ canEdit: false });
+
+    expect(screen.queryByTestId("EditOutlinedIcon")).toBeNull();
   });
 
   it("deletes from the menu of more actions", async () => {
