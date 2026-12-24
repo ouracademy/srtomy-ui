@@ -109,6 +109,8 @@ test(
 
 Cambiar o borrar un `@story` o un `@journey` es cambiar lo que la app hace para sus usuarios. Por eso `scripts/story-changes.mts` lo avisa: el hook Stop de Claude Code se lo dice al agente una vez por cambio, para que lo confirme con la persona, y el CI deja un comentario en el PR con las pruebas tocadas. Solo avisa; no bloquea.
 
+El CI también comenta en cada PR capturas de lo que cambia, sin que quien lo abre haga nada: de sus propias pruebas `@story` o `@journey` nuevas o cambiadas (la que muestra lo principal se marca con `@captura`), o, si el PR solo cambia código de `app/`, de las pruebas que ya existen y abren las pantallas que toca. No agregues un e2e solo para tener capturas: un detalle de una pantalla sigue yendo a component. Cuáles se toman y cómo adjuntar los pasos de un flujo: la cabecera de `scripts/evidence.mts`.
+
 - **Al component, no al e2e**: un mensaje de validación de un formulario, lo que se ve u oculta según un permiso, los estados de carga, «No encontrado» y error (`Loading`, `ResourceError`), el formato de una fecha o un número.
 - **Al e2e `@story`**: lo que solo se ve con el router, el login simulado y varias peticiones juntas, y que un issue pide como criterio de aceptación.
 - **Al e2e `@journey`**: muy pocos, los recorridos que el negocio no puede perder (alta de iglesia, evento con inscripción y asistencia). Corren al final porque son los más lentos.
