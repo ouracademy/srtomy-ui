@@ -2,6 +2,7 @@ import type React from "react";
 import { Avatar, Chip, Paper, Stack, Typography } from "@mui/material";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { initials } from "@/app/(components)/initials";
+import { EditableLabel } from "./EditableLabel";
 
 type SpeakersCardProps = Readonly<{
   speakers: NonNullable<EventResponse["speakers"]>;
@@ -31,7 +32,7 @@ export const SpeakersCard = ({ speakers, onEdit }: SpeakersCardProps) => {
             return (
               <Chip
                 key={speaker.id}
-                label={name}
+                label={onEdit ? <EditableLabel>{name}</EditableLabel> : name}
                 avatar={<Avatar>{initials(name)}</Avatar>}
                 {...(onEdit
                   ? {

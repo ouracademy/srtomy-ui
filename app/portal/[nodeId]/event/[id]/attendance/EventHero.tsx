@@ -19,6 +19,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useState, type ReactNode } from "react";
+import { EditableLabel } from "./EditableLabel";
 import { accessLabel, dateRangeLabel, hoursLabel } from "./eventSummary";
 
 type EventHeroProps = Readonly<{
@@ -79,7 +80,7 @@ export const EventHero = ({
   ) => (
     <Chip
       icon={icon as React.ReactElement}
-      label={label}
+      label={canEdit ? <EditableLabel>{label}</EditableLabel> : label}
       sx={pillSx}
       {...(canEdit
         ? {
