@@ -1,13 +1,40 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Pricing } from "./Pricing";
+import { catalogFixture } from "./planCatalog.test-utils";
 
 afterEach(cleanup);
 
-const withFlag = (on: boolean) => render(<Pricing plansAndPayments={on} />);
+describe("Pricing", () => {
+  const renderOn = () => render(<Pricing catalog={catalogFixture} />);
 
-describe("Pricing with release_plans_and_payments on", () => {
-  const renderOn = () => withFlag(true);
+  it("shows exactly what the API sends: a new price needs no change here", () => {
+    const [, basic] = catalogFixture.plans!;
+    render(
+      <Pricing
+        catalog={{
+          ...catalogFixture,
+          plans: [
+            catalogFixture.plans![0]!,
+            { ...basic, monthlyPrice: 55, yearlyPrice: 550, maxPeople: 200 },
+          ],
+        }}
+      />,
+    );
+    const plans = screen.getAllByRole("article");
+    expect(plans).toHaveLength(2);
+    expect(within(plans[1]!).getByText("S/ 55")).toBeVisible();
+    expect(within(plans[1]!).getByText("S/ 550 al año")).toBeVisible();
+    expect(within(plans[1]!).getByText("Hasta 200 personas")).toBeVisible();
+  });
+
+  it("shows no plan and says so when the API did not answer", () => {
+    render(<Pricing />);
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    expect(
+      screen.getByText(/No pudimos cargar los precios en este momento/),
+    ).toBeVisible();
+  });
 
   it("shows Gratis, Básico and Completo with their monthly and yearly prices", () => {
     renderOn();
@@ -65,7 +92,11 @@ describe("Pricing with release_plans_and_payments on", () => {
 
   it("tells about the 15 days of Completo for a new church", () => {
     renderOn();
-    expect(screen.getByText(/15 días del plan Completo/)).toBeVisible();
+    expect(
+      screen.getByText(
+        "Tres planes por iglesia, en soles y con IGV incluido. Toda iglesia nueva empieza con 15 días del plan Completo, y si pagas un año te ahorras 2 meses.",
+      ),
+    ).toBeVisible();
   });
 
   it("marks only Completo as recommended", () => {
@@ -101,28 +132,9 @@ describe("Pricing with release_plans_and_payments on", () => {
   });
 });
 
-describe("Pricing with release_plans_and_payments off", () => {
-  it("keeps showing the plans that were there before", () => {
-    withFlag(false);
-    const plans = screen.getAllByRole("article");
-    expect(
-      plans.map(
-        (plan) => within(plan).getByRole("heading", { level: 3 }).textContent,
-      ),
-    ).toEqual(["Semilla", "Crecimiento", "Red"]);
-    expect(within(plans[1]!).getByText("S/ 69")).toBeVisible();
-    expect(screen.queryByText("Recomendado")).toBeVisible();
-  });
-
-  it("is off with no provider at all", () => {
-    render(<Pricing />);
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Semilla" }),
-    ).toBeVisible();
-  });
-
+describe("Pricing anchor", () => {
   it("is reachable from the page anchor", () => {
-    const { container } = withFlag(false);
+    const { container } = render(<Pricing catalog={catalogFixture} />);
     expect(container.querySelector("#precios")).not.toBeNull();
   });
 });

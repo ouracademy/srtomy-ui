@@ -1,5 +1,5 @@
+import { fetchPublicPlans } from "./(api)/publicPlans";
 import { LandingPage } from "./landing/LandingPage";
-import { getFlagValues } from "./portal/flags/flagValues";
 import { siteDescription, siteName, siteUrl } from "./site";
 
 const jsonLd = {
@@ -14,7 +14,8 @@ const jsonLd = {
 };
 
 export default async function Home() {
-  const flags = await getFlagValues();
+  // The prices exist only in srtomy-api (its plan templates).
+  const catalog = await fetchPublicPlans();
   return (
     <>
       <script
@@ -23,9 +24,7 @@ export default async function Home() {
           __html: JSON.stringify(jsonLd).replaceAll("<", String.raw`\u003c`),
         }}
       />
-      <LandingPage
-        plansAndPayments={flags.release_plans_and_payments ?? false}
-      />
+      <LandingPage catalog={catalog} />
     </>
   );
 }

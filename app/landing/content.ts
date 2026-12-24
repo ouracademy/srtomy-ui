@@ -105,9 +105,11 @@ export const roles = [
 export type Plan = Readonly<{
   name: string;
   tagline: string;
-  /** Monthly price in soles. */
+  /** Monthly price. */
   price: number;
-  /** Price in soles of a year (ten months); a plan with no yearly price has none. */
+  /** ISO 4217 code of the prices; soles when missing. */
+  currency?: string;
+  /** Price of a year; a plan with no yearly price has none. */
   yearlyPrice?: number;
   features: readonly string[];
   cta: string;
@@ -116,114 +118,10 @@ export type Plan = Readonly<{
 }>;
 
 // Paid plans are not self-service yet (billing is not connected), so their
-// buttons open a WhatsApp chat with the plan already named.
-const planInterest = (name: string) =>
+// buttons open a WhatsApp chat with the plan already named. The plans
+// themselves come from srtomy-api (planCatalog.ts); nothing of them is here.
+export const planInterest = (name: string) =>
   whatsappLink(`Hola, quiero el plan ${name} de ${brandName}`);
-
-const ownNumberExtra = "Número de WhatsApp propio: extra de S/ 49 al mes";
-
-// The plans of ouracademy/srtomy-api#211, shown while release_plans_and_payments is on.
-export const plans: readonly Plan[] = [
-  {
-    name: "Gratis",
-    tagline: "Para iglesias que recién empiezan.",
-    price: 0,
-    features: [
-      "Hasta 50 personas",
-      "1 sede",
-      "20 mensajes al mes del asistente de IA",
-      "Eventos y cursos con asistencia desde el celular",
-      "Enlace público para compartir tus eventos",
-    ],
-    cta: "Empezar gratis",
-    href: "/portal",
-  },
-  {
-    name: "Básico",
-    tagline: "Para iglesias con un equipo que ya se organiza.",
-    price: 45,
-    yearlyPrice: 450,
-    features: [
-      "Todo lo de Gratis",
-      "Hasta 150 personas",
-      "1 sede",
-      "150 mensajes al mes del asistente de IA",
-      "50 recordatorios por WhatsApp al mes",
-      "Niveles de acceso propios y exportar a Excel",
-      ownNumberExtra,
-    ],
-    cta: "Elegir Básico",
-    href: planInterest("Básico"),
-  },
-  {
-    name: "Completo",
-    tagline: "Para iglesias con varias sedes y mucha gente.",
-    price: 99,
-    yearlyPrice: 990,
-    features: [
-      "Todo lo de Básico",
-      "Personas sin límite",
-      "Sedes sin límite",
-      "800 mensajes al mes del asistente de IA",
-      "400 recordatorios por WhatsApp al mes",
-      "Correos a grupos, ofrendas, turnos y voluntarios",
-      ownNumberExtra,
-    ],
-    cta: "Elegir Completo",
-    href: planInterest("Completo"),
-    highlighted: true,
-  },
-];
-
-// The plans shown while release_plans_and_payments is off; removed with the flag.
-export const legacyPlans: readonly Plan[] = [
-  {
-    name: "Semilla",
-    tagline: "Para iglesias que recién empiezan.",
-    price: 0,
-    features: [
-      "Hasta 50 personas",
-      "1 sede",
-      "Eventos y cursos con asistencia desde el celular",
-      "Enlace público para compartir tus eventos",
-      "Soporte por correo",
-    ],
-    cta: "Empezar gratis",
-    href: "/portal",
-  },
-  {
-    name: "Crecimiento",
-    tagline: "Para iglesias con varios equipos y líderes.",
-    price: 69,
-    features: [
-      "Todo lo de Semilla",
-      "Hasta 250 personas",
-      "Hasta 3 sedes",
-      "Grupos y ministerios sin límite",
-      "Roles y permisos heredados",
-      "Invitaciones por correo para tu equipo",
-    ],
-    cta: "Elegir Crecimiento",
-    href: planInterest("Crecimiento"),
-    highlighted: true,
-  },
-  {
-    name: "Red",
-    tagline: "Para iglesias con varias sedes.",
-    price: 149,
-    features: [
-      "Todo lo de Crecimiento",
-      "Personas ilimitadas",
-      "Sedes ilimitadas",
-      "Visibilidad configurable por sede, grupo y ministerio",
-      "Soporte prioritario por WhatsApp",
-    ],
-    cta: "Elegir Red",
-    href: planInterest("Red"),
-  },
-];
-
-export const formatPrice = (price: number) => `S/ ${price}`;
 
 export const legalLinks = [
   { href: "/terms-conditions", text: "Términos y condiciones" },

@@ -1,6 +1,7 @@
 "use client";
 
 import Box from "@mui/material/Box";
+import type { PlansResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { ThemeProvider } from "@mui/material/styles";
 import { Features } from "./Features";
 import { FinalCta } from "./FinalCta";
@@ -15,8 +16,8 @@ import { landingTheme } from "./theme";
 // Client boundary of the landing: the theme object cannot cross from a server
 // component, and the header reads the Auth0 session.
 export function LandingPage({
-  plansAndPayments = false,
-}: Readonly<{ plansAndPayments?: boolean }>) {
+  catalog,
+}: Readonly<{ catalog?: PlansResponse }>) {
   return (
     <ThemeProvider theme={landingTheme}>
       <Box
@@ -35,7 +36,7 @@ export function LandingPage({
           <Features />
           <Steps />
           <Roles />
-          <Pricing plansAndPayments={plansAndPayments} />
+          <Pricing catalog={catalog} />
           <FinalCta />
         </Box>
         <LandingFooter />

@@ -29,7 +29,7 @@ app/
                                NotFoundMessage, ResourceError, SaveButton, ...
     organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
   (hooks)/                     Shared UI hooks: useDebounce, usePagination, ...
-  landing/                     Public landing (/): sections, content (`content.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
+  landing/                     Public landing (/): sections, content (`content.ts`), the plans read from srtomy-api by the server page (`planCatalog.ts`, `app/(api)/publicPlans.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
   e/[slug]/                    The page of an event's or course's link (see it and sign up)
   g/[slug]/                    The public page of a node (church, location, group or ministry)
   invitacion/[token]/          The public page of an invitation (accept it); returnTo.ts decides where to go back after login
@@ -124,7 +124,7 @@ if (!data) return <ResourceError error={error} />;
 
 All new behaviour ships behind a flag that is off. Flags are declared in one place, `app/portal/flags/registry.ts` (key `<type>_<feature>`, type, default off, ticket and, for `release`, expiry and cleanup ticket); `pnpm check:flags` enforces the rules written there.
 
-The portal layout and the landing page (server components) evaluate them with the Vercel Flags SDK and the PostHog adapter and hand the values to client components through `FlagsProvider`; read them with `useFlag(key)` or `<FlagGate flag="...">` (the landing cannot import the portal tree, so `app/page.tsx` passes its flag down as a prop). The SDK does not evaluate in the browser, and no PostHog script loads there. The landing is therefore rendered per request, not statically, while the registry has a flag.
+The portal layout (a server component) evaluates them with the Vercel Flags SDK and the PostHog adapter and hands the values to client components through `FlagsProvider`; read them with `useFlag(key)` or `<FlagGate flag="...">`. The SDK does not evaluate in the browser, and no PostHog script loads there. The landing reads no flag: its plans are always the ones srtomy-api answers.
 
 - Evaluation is remote, global and uses the constant id `ovejafiel`: no data of people or churches reaches PostHog. Geolocation and events are off; a PostHog call that fails or exceeds one second leaves every flag at its default (off).
 - Without `POSTHOG_PROJECT_API_KEY` and `POSTHOG_HOST` (`app/env.ts`, `.env.example`) nothing is called, which is how local machines and CI run.
