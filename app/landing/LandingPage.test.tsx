@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LandingPage } from "./LandingPage";
+import { catalogFixture } from "./planCatalog.test-utils";
 
 vi.mock("@auth0/auth0-react", () => ({
   useAuth0: () => ({ isAuthenticated: false, isLoading: false }),
@@ -29,11 +30,8 @@ describe("LandingPage", () => {
     }
   });
 
-  it("shows the old plans unless release_plans_and_payments is on", () => {
-    const { unmount } = render(<LandingPage />);
-    expect(screen.getByRole("heading", { name: "Semilla" })).toBeVisible();
-    unmount();
-    render(<LandingPage plansAndPayments />);
+  it("shows the plans of the API and none of the old ones", () => {
+    render(<LandingPage catalog={catalogFixture} />);
     expect(screen.getByRole("heading", { name: "Completo" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Semilla" })).toBeNull();
   });
