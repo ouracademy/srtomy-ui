@@ -235,6 +235,24 @@ describe("AssistantPanel", () => {
     );
   });
 
+  it("says a limit of the plan without offering to retry", () => {
+    renderPanel(
+      fakeAssistant({
+        messages: conversation.slice(0, 1),
+        problem: "plan-limit",
+        reason: "Tu iglesia usó todos los mensajes de este mes.",
+      }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Tu iglesia usó todos los mensajes de este mes.",
+    );
+    expect(screen.getByRole("alert")).not.toHaveTextContent("Inténtalo");
+    expect(
+      screen.queryByRole("button", { name: "Reintentar" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("asks to wait while sending is blocked, then offers to retry", () => {
     const blocked = fakeAssistant({
       messages: conversation.slice(0, 1),

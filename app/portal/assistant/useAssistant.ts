@@ -21,6 +21,7 @@ import { isWrite } from "./approval";
 export type AssistantProblem =
   | "session" // 401: sign in again; what was written stays
   | "forbidden" // 403: no access to the open node
+  | "plan-limit" // 402: the plan has nothing left, so retrying cannot help
   | "rate-limit" // 429: wait until Retry-After
   | "failed"; // anything else: retry
 
@@ -30,6 +31,7 @@ export const problemOf = (
   if (!error) return undefined;
   if (!(error instanceof AssistantRequestError)) return "failed";
   if (error.status === 401) return "session";
+  if (error.status === 402) return "plan-limit";
   if (error.status === 403) return "forbidden";
   if (error.status === 429) return "rate-limit";
   return "failed";

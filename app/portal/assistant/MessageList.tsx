@@ -68,7 +68,8 @@ type Respond = (approvalId: string, approved: boolean) => void;
 const AssistantPart = ({
   part,
   onApproval,
-}: Readonly<{ part: Part; onApproval: Respond }>) => {
+  busy,
+}: Readonly<{ part: Part; onApproval: Respond; busy: boolean }>) => {
   if (part.type === "text") {
     // Plain text: line breaks kept, nothing interpreted as markup.
     return (
@@ -90,6 +91,7 @@ const AssistantPart = ({
           approval: part.approval,
         }}
         onRespond={onApproval}
+        busy={busy}
       />
     );
   }
@@ -191,6 +193,7 @@ export const MessageList = ({
                   key={index}
                   part={part}
                   onApproval={onApproval}
+                  busy={busy}
                 />
               ))}
             </Box>
