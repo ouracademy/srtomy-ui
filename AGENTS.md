@@ -25,6 +25,8 @@ Before writing, changing or reviewing a test, follow the `testing` skill (`.clau
 
 Open a PR with `gh pr create`. Each PR delivers one usable function, end to end, never one technical layer; about 300 lines is a reference a PR may pass if it says why: the `small-prs` skill (`.claude/skills/small-prs/SKILL.md`).
 
+Every PR carries one origin label, added right after it is opened with `gh api -X POST repos/ouracademy/<repo>/issues/<n>/labels -f 'labels[]=origen:claude-code'`: `origen:claude-code` for a PR you open from a Claude Code session, or `origen:fabrica` when the role of the studio you were given says so. What each label means is in [srtomy-studio](https://github.com/ouracademy/srtomy-studio/blob/main/docs/agents/issue-tracker.md#origin-of-a-pr).
+
 ## Dependencies
 
 The product owner wants the latest versions at all times. When a dependency problem shows up (`pnpm audit` or Dependabot reports a vulnerability, a deprecation, a check failing because of an old package), do not patch around it with an `overrides` entry or by pinning only the vulnerable package: update it and its parents to the latest version, majors included, and fix what breaks; `pnpm outdated` shows the rest to update while you are at it. An override is the last resort: write it in the technical debt table with when to remove it.
