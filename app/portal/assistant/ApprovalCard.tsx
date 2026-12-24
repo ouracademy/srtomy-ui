@@ -16,12 +16,14 @@ type ApprovalCardProps = Readonly<{
   part: ApprovalPart;
   // Answers the request; the agent then runs the action or drops it.
   onRespond: (approvalId: string, approved: boolean) => void;
+  // A request is in flight: once it is over there is nothing to wait for.
+  busy: boolean;
 }>;
 
 // Shows what the assistant is about to change and waits for «Confirmar» or
-// «Cancelar». Once answered, the buttons stay (locked, with a spinner on the
-// chosen one) until the agent reports back.
-export const ApprovalCard = ({ part, onRespond }: ApprovalCardProps) => {
+// «Cancelar». Once answered, the buttons stay locked, with a spinner on the
+// chosen one while the request is in flight. If it fails, the panel says why.
+export const ApprovalCard = ({ part, onRespond, busy }: ApprovalCardProps) => {
   const { approval } = part;
   const deletion = isDeletion(part.toolName);
   const answered = approval.approved !== undefined;
@@ -44,7 +46,7 @@ export const ApprovalCard = ({ part, onRespond }: ApprovalCardProps) => {
             variant="contained"
             size="small"
             color={deletion ? "error" : "primary"}
-            loading={answered && approval.approved === true}
+            loading={busy && approval.approved === true}
             disabled={answered}
             onClick={() => onRespond(approval.id, true)}
           >
@@ -54,7 +56,7 @@ export const ApprovalCard = ({ part, onRespond }: ApprovalCardProps) => {
             variant="outlined"
             size="small"
             color="inherit"
-            loading={answered && approval.approved === false}
+            loading={busy && approval.approved === false}
             disabled={answered}
             onClick={() => onRespond(approval.id, false)}
           >
