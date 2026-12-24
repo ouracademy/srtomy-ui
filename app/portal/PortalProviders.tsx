@@ -10,8 +10,9 @@ import { apiClient } from "../(api)/client";
 import type { ApiRequestConfig } from "../(api)/errors";
 import { SnackbarContext } from "../(components)/SnackbarContext";
 import { AssistantButton } from "./assistant/AssistantButton";
-import { PlanLimitNotice } from "./PlanLimitNotice";
+import { PlanLimitDialog } from "./PlanLimitDialog";
 import { RequireAuth } from "./RequireAuth";
+import { useIsShownByPlanDialog } from "./useIsShownByPlanDialog";
 
 export const PortalProviders = ({
   children,
@@ -19,6 +20,7 @@ export const PortalProviders = ({
   children: React.ReactNode;
 }) => {
   const alert = React.useContext(SnackbarContext);
+  const isShownByPlanDialog = useIsShownByPlanDialog();
 
   const fetcher = async (key: string | [string, ApiRequestConfig]) => {
     const [url, config] = typeof key === "string" ? [key] : key;
@@ -31,7 +33,10 @@ export const PortalProviders = ({
     <SWRConfig
       value={{
         fetcher,
-        onError: () => alert.showMessage("No se pudo cargar la información"),
+        onError: (error: unknown) => {
+          if (!isShownByPlanDialog(error))
+            alert.showMessage("No se pudo cargar la información");
+        },
       }}
     >
       <LocalizationProvider
@@ -40,7 +45,7 @@ export const PortalProviders = ({
       >
         <RequireAuth>
           {children}
-          <PlanLimitNotice />
+          <PlanLimitDialog />
           {/* Hidden until srtomy-agent is deployed (NEXT_PUBLIC_AGENT_URL). */}
           {agentUrl && <AssistantButton />}
         </RequireAuth>

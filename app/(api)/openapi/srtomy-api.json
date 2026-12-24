@@ -2971,8 +2971,8 @@
         "tags": [
           "billing"
         ],
-        "summary": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year.",
-        "description": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year. During the first 15 days of a church the plan is COMPLETE with status TRIAL, and the answer says when the trial ends and how many days are left. Answers 404 while plans are not available. Needs `org.read`.",
+        "summary": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year, and which paid features (Excel export, group emails and the like, own WhatsApp number) the church may use today.",
+        "description": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year, and which paid features (Excel export, group emails and the like, own WhatsApp number) the church may use today. During the first 15 days of a church the plan is COMPLETE with status TRIAL, and the answer says when the trial ends and how many days are left. Answers 404 while plans are not available. Needs `org.read`.",
         "operationId": "get_2",
         "parameters": [
           {
@@ -6645,6 +6645,35 @@
             "items": {
               "$ref": "#/components/schemas/PlanResponse"
             }
+          },
+          "features": {
+            "type": "array",
+            "description": "every paid feature and whether the church may use it today with its plan",
+            "items": {
+              "$ref": "#/components/schemas/FeatureResponse"
+            }
+          }
+        }
+      },
+      "FeatureResponse": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "string",
+            "description": "EXCEL_EXPORT, CHURCH_FEATURES or OWN_NUMBER",
+            "enum": [
+              "EXCEL_EXPORT",
+              "CHURCH_FEATURES",
+              "OWN_NUMBER"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "how the feature is called for the end user, in Spanish"
+          },
+          "included": {
+            "type": "boolean",
+            "description": "whether the church may use it today"
           }
         }
       },
@@ -6678,6 +6707,18 @@
           "yearlyPrice": {
             "type": "number",
             "description": "what a year costs; null when the plan cannot be paid by the year"
+          },
+          "features": {
+            "type": "array",
+            "description": "the paid features the plan includes: EXCEL_EXPORT or CHURCH_FEATURES",
+            "items": {
+              "type": "string",
+              "enum": [
+                "EXCEL_EXPORT",
+                "CHURCH_FEATURES",
+                "OWN_NUMBER"
+              ]
+            }
           }
         }
       },

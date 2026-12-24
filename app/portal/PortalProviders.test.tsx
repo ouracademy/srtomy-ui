@@ -3,6 +3,8 @@ import useSWR from "swr";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SnackbarContext } from "../(components)/SnackbarContext";
 import { apiClient } from "../(api)/client";
+import { FlagsProvider } from "./flags/FlagsProvider";
+import { planError } from "./planError.test-utils";
 import { PortalProviders } from "./PortalProviders";
 
 const agent = vi.hoisted(() => ({ url: undefined as string | undefined }));
@@ -15,7 +17,7 @@ vi.mock("../(api)/client", () => ({ apiClient: { get: vi.fn() } }));
 vi.mock("./RequireAuth", () => ({
   RequireAuth: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-vi.mock("./PlanLimitNotice", () => ({ PlanLimitNotice: () => null }));
+vi.mock("./PlanLimitDialog", () => ({ PlanLimitDialog: () => null }));
 vi.mock("./assistant/AssistantButton", () => ({
   AssistantButton: () => <button type="button">Abrir asistente</button>,
 }));
@@ -64,5 +66,29 @@ describe("PortalProviders", () => {
         "No se pudo cargar la información",
       ),
     );
+  });
+
+  it("leaves a read that hit a limit of the plan to its dialog", async () => {
+    vi.mocked(apiClient.get).mockRejectedValueOnce(planError("Sin lugar."));
+    const showMessage = vi.fn();
+    const failed = vi.fn();
+    const Reader = () => {
+      const { error } = useSWR("/organizations/n1/limited");
+      if (error) failed();
+      return null;
+    };
+
+    render(
+      <FlagsProvider values={{ release_plans_and_payments: true }}>
+        <SnackbarContext.Provider value={{ message: "", showMessage }}>
+          <PortalProviders>
+            <Reader />
+          </PortalProviders>
+        </SnackbarContext.Provider>
+      </FlagsProvider>,
+    );
+
+    await waitFor(() => expect(failed).toHaveBeenCalled());
+    expect(showMessage).not.toHaveBeenCalled();
   });
 });

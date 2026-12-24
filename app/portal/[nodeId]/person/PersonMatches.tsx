@@ -27,6 +27,7 @@ import {
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { DEBOUNCE_WAIT_MS } from "@/app/(components)/helpers/debouncing";
+import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
 import { AddToNodeDialog } from "./AddToNodeDialog";
 
 // Fewer letters would match half the church.
@@ -52,6 +53,7 @@ export const matchableEmail = (email: string) => {
 export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);
+  const isShownByPlanDialog = useIsShownByPlanDialog();
   const { control } = useFormContext<NameFields>();
   const [firstName = "", lastName = "", email = ""] = useWatch({
     control,
@@ -83,9 +85,10 @@ export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
     try {
       await postPeopleByIdRestore(match.id ?? "", { organizationId: nodeId });
     } catch (error_) {
-      alert.showMessage(
-        apiErrorMessage(error_, "No se pudo reactivar. Intenta de nuevo."),
-      );
+      if (!isShownByPlanDialog(error_))
+        alert.showMessage(
+          apiErrorMessage(error_, "No se pudo reactivar. Intenta de nuevo."),
+        );
       return;
     } finally {
       setRestoringId(undefined);

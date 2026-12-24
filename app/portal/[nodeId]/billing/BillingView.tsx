@@ -8,7 +8,8 @@ import {
   Typography,
 } from "@mui/material";
 import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { formatLimit, formatPrice, formatUsage } from "./billingFormat";
+import { formatPrice } from "@/app/(components)/formatPrice";
+import { formatLimit, formatUsage } from "./billingFormat";
 
 type Usage = Readonly<{
   label: string;
