@@ -253,8 +253,10 @@ jobs:
           retention-days: 30
 
   # One or two pictures of what the PR adds, from its own new or changed @story and @journey
-  # tests, posted as a comment (which tests: the header of scripts/evidence.mts). The pictures go
-  # to the branch `evidence`, which never merges and which Vercel does not deploy (its vercel.json).
+  # tests; a PR that changes a screen without such a test gets the screens it touches, from the
+  # existing tests that open them, so whoever opens the PR does nothing (the header of
+  # scripts/evidence.mts). Posted as a comment. The pictures go to the branch `evidence`, which
+  # never merges and which Vercel does not deploy (its vercel.json).
   capturas:
     name: capturas de lo principal
     needs: e2e
@@ -278,50 +280,72 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: pruebas cambiadas
+      # own: the PR's own @story or @journey files. screens: it only changes files of app/.
+      - name: qué mostrar
         id: files
         run: |
-          git diff --name-only --diff-filter=AMR "$BASE...HEAD" -- tests > cambiados.txt
-          echo "files=$(xargs -r node scripts/evidence.mts files < cambiados.txt)" >> "$GITHUB_OUTPUT"
-      - if: steps.files.outputs.files != ''
+          git diff --name-only --diff-filter=AMR "$BASE...HEAD" > cambiados.txt
+          files=$({ grep '^tests/' cambiados.txt || true; } | xargs -r node scripts/evidence.mts files)
+          if [ -n "$files" ]; then
+            echo "mode=own" >> "$GITHUB_OUTPUT"
+            echo "files=$files" >> "$GITHUB_OUTPUT"
+          elif grep -q '^app/' cambiados.txt; then
+            echo "mode=screens" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.files.outputs.mode != ''
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - if: steps.files.outputs.files != ''
+      - if: steps.files.outputs.mode != ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-      - if: steps.files.outputs.files != ''
+      - if: steps.files.outputs.mode != ''
         run: pnpm install --frozen-lockfile
+      - name: pantallas que toca
+        if: steps.files.outputs.mode == 'screens'
+        id: screens
+        run: |
+          node node_modules/dependency-cruiser/bin/dependency-cruiser.mjs app \
+            --config .dependency-cruiser.cjs --output-type json > deps.json
+          gotos=$(grep '^app/' cambiados.txt | xargs -d '\n' node scripts/evidence.mts screens deps.json)
+          [ -n "$gotos" ] || echo "::notice::Ninguna prueba @story o @journey abre las pantallas que cambia este PR."
+          echo "gotos=$gotos" >> "$GITHUB_OUTPUT"
+          echo "files=$(for g in $gotos; do echo "${g%:*}"; done | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
       - name: versión de Playwright
-        if: steps.files.outputs.files != ''
+        if: steps.files.outputs.files != '' || steps.screens.outputs.files != ''
         id: playwright-version
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
       - name: caché de los navegadores
-        if: steps.files.outputs.files != ''
+        if: steps.files.outputs.files != '' || steps.screens.outputs.files != ''
         id: playwright-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
       - name: instalar Chromium
-        if: steps.files.outputs.files != '' && steps.playwright-cache.outputs.cache-hit != 'true'
+        if: (steps.files.outputs.files != '' || steps.screens.outputs.files != '') && steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
       - name: dependencias del sistema de Chromium
-        if: steps.files.outputs.files != '' && steps.playwright-cache.outputs.cache-hit == 'true'
+        if: (steps.files.outputs.files != '' || steps.screens.outputs.files != '') && steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
       - name: capturar
-        if: steps.files.outputs.files != ''
+        id: capture
+        if: steps.files.outputs.files != '' || steps.screens.outputs.files != ''
         env:
-          FILES: ${{ steps.files.outputs.files }}
+          FILES: ${{ steps.files.outputs.files }}${{ steps.screens.outputs.files }}
+          GOTOS: ${{ steps.screens.outputs.gotos }}
           CAPTURAS: "1"
         run: |
-          # shellcheck disable=SC2086 # FILES and TESTS are lists of paths without spaces
+          # shellcheck disable=SC2086 # FILES, GOTOS and TESTS are lists of paths without spaces
           pnpm exec playwright test --list --reporter=json --project=chromium $FILES > lista.json
-          TESTS=$(node scripts/evidence.mts pick lista.json)
+          # shellcheck disable=SC2086
+          TESTS=$(node scripts/evidence.mts pick lista.json $GOTOS)
           # shellcheck disable=SC2086
           PLAYWRIGHT_JSON_OUTPUT_NAME=capturas.json pnpm exec playwright test --reporter=json --project=chromium $TESTS
       - name: publicar las capturas
-        if: steps.files.outputs.files != ''
+        if: steps.capture.outcome == 'success'
+        env:
+          FLAG: ${{ steps.files.outputs.mode == 'screens' && '--screens' || '' }}
         run: |
           dir="$RUNNER_TEMP/evidence"
           if git ls-remote --exit-code --heads origin evidence > /dev/null; then
@@ -334,8 +358,9 @@ jobs:
             echo '{ "git": { "deploymentEnabled": false } }' > "$dir/vercel.json"
           fi
           sub="pr-$PR/${SHA:0:7}"
+          # shellcheck disable=SC2086 # FLAG is empty or one word
           node scripts/evidence.mts comment capturas.json "$dir/$sub" \
-            "https://raw.githubusercontent.com/$REPO/evidence/$sub" > comentario.md
+            "https://raw.githubusercontent.com/$REPO/evidence/$sub" $FLAG > comentario.md
           if [ ! -s comentario.md ]; then
             echo "::warning::Las pruebas no dejaron capturas."
             exit 0
