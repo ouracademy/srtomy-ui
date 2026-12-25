@@ -98,6 +98,51 @@ describe("BillingView", () => {
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
+  const only = (over: NonNullable<BillingResponse["plans"]>[number]) =>
+    render(<BillingView billing={{ ...free, plans: [over] }} />);
+  const card = (name: string) =>
+    within(screen.getByRole("heading", { name }).closest("article")!);
+
+  it("calls free a plan that costs 0 a month", () => {
+    only({ plan: "FREE", name: "Semilla", monthlyPrice: 0, yearlyPrice: 0 });
+
+    expect(card("Semilla").getByText("Gratis")).toBeInTheDocument();
+    expect(card("Semilla").queryByText(/S\//)).not.toBeInTheDocument();
+  });
+
+  // The API sends null for what a plan does not have.
+  it.each([undefined, null as unknown as undefined])(
+    "shows neither «Gratis» nor a price for a plan without monthly price (%s)",
+    (monthlyPrice) => {
+      only({ plan: "BASIC", name: "Básico", monthlyPrice, yearlyPrice: 450 });
+
+      expect(card("Básico").queryByText("Gratis")).not.toBeInTheDocument();
+      expect(card("Básico").queryByText(/S\//)).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([undefined, null as unknown as undefined])(
+    "writes no yearly line for a plan without yearly price (%s)",
+    (yearlyPrice) => {
+      only({ plan: "BASIC", name: "Básico", monthlyPrice: 45, yearlyPrice });
+
+      expect(card("Básico").getByText("S/ 45 al mes")).toBeInTheDocument();
+      expect(card("Básico").queryByText(/al año/)).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    { used: 0, max: 0, filled: "0" },
+    { used: 30, max: 0, filled: "100" },
+    { used: 60, max: 50, filled: "100" },
+  ])("draws a valid bar with $used used of $max", ({ used, max, filled }) => {
+    render(<BillingView billing={{ ...free, people: used, maxPeople: max }} />);
+
+    expect(
+      screen.getByRole("progressbar", { name: "Personas" }),
+    ).toHaveAttribute("aria-valuenow", filled);
+  });
+
   it("offers no payment button: this screen only reads", () => {
     render(<BillingView billing={free} />);
 
