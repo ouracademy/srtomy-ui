@@ -38,13 +38,15 @@ describe("SaveButton", () => {
     });
   });
 
-  it("while loading hides the label behind a paper spinner", () => {
+  it("while loading swaps the label for a paper spinner", () => {
     renderWithTheme(<SaveButton name="Guardar" loading />);
 
     const button = screen.getByRole("button", { name: "Guardar" });
-    expect(button).toHaveStyle({ backgroundColor: palette.ink });
-    expect(button).not.toHaveStyle({ color: palette.paper });
-    expect(screen.getByRole("progressbar").parentElement).toHaveStyle({
+    expect(button).toHaveStyle({
+      backgroundColor: palette.ink,
+      color: "rgba(0, 0, 0, 0)",
+    });
+    expect(screen.getByRole("progressbar")).toHaveStyle({
       color: palette.paper,
     });
   });
