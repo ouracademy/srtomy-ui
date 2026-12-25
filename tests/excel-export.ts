@@ -4,7 +4,7 @@ import { palette } from "../app/src/palette";
 
 // The browser reports a computed color as `rgb(r, g, b)`.
 const asCss = (hex: string) =>
-  `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
+  `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
 
 export const json = (body: unknown) => ({
   status: 200,

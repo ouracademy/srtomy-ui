@@ -17,6 +17,7 @@ import {
   MenuItem,
   Typography,
 } from "@mui/material";
+import type { Theme } from "@mui/material/styles";
 import Link from "next/link";
 import type { OrganizationResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { PlaceIcon } from "@/app/(components)/placeIcon";
@@ -25,8 +26,13 @@ import { nodeTypeLabels } from "@/app/(components)/organizationTree";
 type Tone = "info" | "secondary" | "neutral";
 
 // Groups and ministries have their own tone; sedes and churches stay neutral.
-const toneOf = (type: string | undefined): Tone =>
-  type === "GROUP" ? "info" : type === "MINISTRY" ? "secondary" : "neutral";
+const toneOf = (type: string | undefined): Tone => {
+  if (type === "GROUP") return "info";
+  return type === "MINISTRY" ? "secondary" : "neutral";
+};
+
+const toneFill = (theme: Theme, tone: Tone) =>
+  tone === "neutral" ? "action.hover" : alpha(theme.palette[tone].main, 0.12);
 
 // The yellow accent does not read on white: its text has a color of its own.
 const toneText = (tone: Tone, neutral: string) =>
@@ -69,10 +75,7 @@ export const GroupRow = ({ group, canDelete, onDelete }: GroupRowProps) => {
             width: 44,
             height: 44,
             borderRadius: 3,
-            bgcolor:
-              tone === "neutral"
-                ? "action.hover"
-                : alpha(theme.palette[tone].main, 0.12),
+            bgcolor: toneFill(theme, tone),
             color: toneText(tone, "text.secondary"),
           })}
         >
@@ -113,10 +116,7 @@ export const GroupRow = ({ group, canDelete, onDelete }: GroupRowProps) => {
             label={nodeTypeLabels[group.type] ?? group.type}
             sx={(theme) => ({
               fontWeight: 500,
-              bgcolor:
-                tone === "neutral"
-                  ? "action.hover"
-                  : alpha(theme.palette[tone].main, 0.12),
+              bgcolor: toneFill(theme, tone),
               color: toneText(tone, "text.primary"),
             })}
           />
