@@ -123,6 +123,12 @@ const Problem = ({
           No tienes acceso a {nodeName ?? "este lugar"} desde el asistente.
         </Alert>
       );
+    case "plan-limit":
+      return (
+        <Alert severity="info">
+          {assistant.reason ?? "Tu plan llegó al límite del asistente."}
+        </Alert>
+      );
     case "rate-limit":
       return (
         <Alert severity="info" action={assistant.blocked ? undefined : retry}>
