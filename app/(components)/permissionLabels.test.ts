@@ -30,9 +30,19 @@ describe("permission labels", () => {
     ]);
   });
 
+  it("names the follow-up alerts and the plan of the church", () => {
+    expect(permissionLabel("members.follow_up")).toBe(
+      "Recibir alertas de seguimiento",
+    );
+    expect(permissionLabel("billing.manage")).toBe(
+      "Administrar el plan y los pagos",
+    );
+    expect(resourceLabel("billing")).toBe("Plan y pagos");
+  });
+
   it("falls back to the raw value for unknown ones", () => {
     expect(permissionLabel("billing.read")).toBe("billing.read");
-    expect(resourceLabel("billing")).toBe("billing");
+    expect(resourceLabel("reports")).toBe("reports");
   });
 
   it("words the node permissions for any kind of node", () => {

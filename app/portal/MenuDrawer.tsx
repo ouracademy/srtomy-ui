@@ -116,7 +116,9 @@ export default function MenuDrawer({
               <EventsBell />
               <UserMenu
                 nodeId={nodeId}
-                isChurch={nodeId ? isChurch(nodes, nodeId) : false}
+                billingChurchId={
+                  nodeId && isChurch(nodes, nodeId) ? nodeId : undefined
+                }
               />
             </Stack>
             <OrganizationPicker

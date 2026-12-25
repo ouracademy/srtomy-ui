@@ -47,6 +47,7 @@ export const MODULES = [
   "Eventos",
   "Mi espacio",
   "WhatsApp",
+  "Notificaciones",
   "Asistente",
   "Portal",
 ] as const;

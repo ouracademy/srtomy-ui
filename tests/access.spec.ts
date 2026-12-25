@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, permissionCatalog } from "./fixtures";
 import { CHURCH_ID, NODE_ID } from "./e2e-env";
 
 /** Level of the test pyramid and the issue it checks (the `testing` skill). */
@@ -178,3 +178,56 @@ test.describe("Accesos › Cargos y permisos", story, () => {
     await expect(menu.getByText("Accesos", { exact: true })).toHaveCount(0);
   });
 });
+
+test.describe(
+  "Accesos › Cargos y permisos",
+  { tag: "@story", annotation: { type: "issue", description: "#332" } },
+  () => {
+    test("un cargo nombra en español las alertas de seguimiento y el plan de la iglesia @captura", async ({
+      page,
+    }) => {
+      await page.route(`**/organizations/${NODE_ID}`, (route) =>
+        route.fulfill(
+          json({ id: NODE_ID, name: "Sede Central", type: "LOCATION" }),
+        ),
+      );
+      await page.route("**/v1/iam/permissions", (route) =>
+        route.fulfill(
+          json([
+            ...permissionCatalog.filter(({ resource }) => resource !== "org"),
+            { resource: "members", permissions: ["members.follow_up"] },
+            { resource: "billing", permissions: ["billing.manage"] },
+          ]),
+        ),
+      );
+
+      // Tall enough for the two new names to fit in the same picture.
+      await page.setViewportSize({ width: 1280, height: 1000 });
+      await page.goto(`/portal/${NODE_ID}/positions`);
+      await page.getByRole("button", { name: "Abrir Pastor" }).click();
+
+      await expect(
+        page.getByRole("checkbox", { name: "Recibir alertas de seguimiento" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("group", { name: "Plan y pagos" }),
+      ).toBeVisible();
+      const billing = page.getByRole("checkbox", {
+        name: "Administrar el plan y los pagos",
+      });
+      await billing.scrollIntoViewIfNeeded();
+      await expect(billing).toBeVisible();
+      await expect(page.getByText(/members\.follow_up|billing/)).toHaveCount(0);
+
+      await test
+        .info()
+        .attach(
+          "captura: Cargos y accesos nombra las alertas de seguimiento y el plan y los pagos",
+          {
+            body: await page.screenshot(),
+            contentType: "image/png",
+          },
+        );
+    });
+  },
+);
