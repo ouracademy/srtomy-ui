@@ -1,41 +1,67 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import MenuDrawer from "./MenuDrawer";
+
+const api = vi.hoisted(() => ({
+  isLoading: false,
+  nodes: [
+    { id: "c", name: "Iglesia Vida", type: "CHURCH", accessible: true },
+    {
+      id: "s",
+      name: "Sede Centro",
+      type: "LOCATION",
+      parentId: "c",
+      accessible: true,
+    },
+    {
+      id: "y",
+      name: "Jóvenes",
+      type: "MINISTRY",
+      parentId: "s",
+      accessible: true,
+    },
+    {
+      id: "g",
+      name: "Célula Norte",
+      type: "GROUP",
+      parentId: "s",
+      accessible: true,
+    },
+  ],
+}));
+const push = vi.hoisted(() => vi.fn());
 
 vi.mock("@/app/(api)/generated", () => ({
   useGetMeOrganizations: () => ({
-    data: [
-      { id: "c", name: "Iglesia Vida", type: "CHURCH", accessible: true },
-      {
-        id: "s",
-        name: "Sede Centro",
-        type: "LOCATION",
-        parentId: "c",
-        accessible: true,
-      },
-      {
-        id: "y",
-        name: "Jóvenes",
-        type: "MINISTRY",
-        parentId: "s",
-        accessible: true,
-      },
-    ],
+    data: api.isLoading ? undefined : api.nodes,
   }),
 }));
+vi.mock("@auth0/auth0-react", () => ({
+  useAuth0: () => ({ user: { name: "Ana Díaz" }, logout: vi.fn() }),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("../(hooks)/usePermissions", () => ({
   usePermissions: () => ({ can: () => false, isLoading: false }),
 }));
-// The bell and the user menu have their own tests.
+// The bell has its own tests.
 vi.mock("./EventsBell", () => ({ EventsBell: () => null }));
-vi.mock("./UserMenu", () => ({
-  UserMenu: ({ isChurch }: { isChurch?: boolean }) => (
-    <span data-testid="user-menu">{isChurch ? "iglesia" : "otro nodo"}</span>
-  ),
-}));
+beforeEach(() => {
+  api.isLoading = false;
+  push.mockClear();
+});
 
 afterEach(cleanup);
+
+const withPlansOn = (nodeId?: string) => (
+  <FlagsProvider values={{ release_plans_and_payments: true }}>
+    <MenuDrawer nodeId={nodeId}>contenido</MenuDrawer>
+  </FlagsProvider>
+);
+
+const userMenuEntries = () =>
+  screen.getAllByRole("menuitem").map((item) => item.textContent);
 
 describe("MenuDrawer", () => {
   it("shows where the user is in the top bar and opens the picker from it", async () => {
@@ -67,14 +93,34 @@ describe("MenuDrawer", () => {
     ).toBeInTheDocument();
   });
 
-  it("tells the user menu whether the current node is a church", () => {
-    const { rerender } = render(<MenuDrawer nodeId="c">contenido</MenuDrawer>);
-    expect(screen.getByTestId("user-menu")).toHaveTextContent("iglesia");
+  it("offers in the open user menu what each node allows as the user changes node", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(withPlansOn("c"));
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    expect(userMenuEntries()).toEqual([
+      "Perfil",
+      "Plan y pagos",
+      "Cerrar sesión",
+    ]);
 
-    rerender(<MenuDrawer nodeId="s">contenido</MenuDrawer>);
-    expect(screen.getByTestId("user-menu")).toHaveTextContent("otro nodo");
+    // Location, ministry, group and Mi espacio (no node).
+    for (const nodeId of ["s", "y", "g", undefined]) {
+      rerender(withPlansOn(nodeId));
+      expect(userMenuEntries()).toEqual(["Perfil", "Cerrar sesión"]);
+    }
 
-    rerender(<MenuDrawer>contenido</MenuDrawer>);
-    expect(screen.getByTestId("user-menu")).toHaveTextContent("otro nodo");
+    rerender(withPlansOn("c"));
+    await user.click(screen.getByRole("menuitem", { name: "Plan y pagos" }));
+    expect(push).toHaveBeenCalledWith("/portal/c/billing");
+  });
+
+  it("does not offer «Plan y pagos» while the organizations of the user load", async () => {
+    api.isLoading = true;
+    const user = userEvent.setup();
+    render(withPlansOn("c"));
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+
+    expect(userMenuEntries()).toEqual(["Perfil", "Cerrar sesión"]);
   });
 });

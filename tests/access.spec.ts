@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, permissionCatalog } from "./fixtures";
 import { CHURCH_ID, NODE_ID } from "./e2e-env";
 
 /** Level of the test pyramid and the issue it checks (the `testing` skill). */
@@ -178,3 +178,74 @@ test.describe("Accesos › Cargos y permisos", story, () => {
     await expect(menu.getByText("Accesos", { exact: true })).toHaveCount(0);
   });
 });
+
+test.describe(
+  "Accesos › Cargos y permisos",
+  { tag: "@story", annotation: { type: "issue", description: "#332" } },
+  () => {
+    test("un cargo nombra en español las alertas de seguimiento y el plan de la iglesia @captura", async ({
+      page,
+    }) => {
+      await page.route(`**/organizations/${NODE_ID}`, (route) =>
+        route.fulfill(
+          json({ id: NODE_ID, name: "Sede Central", type: "LOCATION" }),
+        ),
+      );
+      // As the API sends it: one group per module, with every permission of it.
+      const catalog = permissionCatalog
+        .filter(({ resource }) => resource !== "org")
+        .map((group) =>
+          group.resource === "members"
+            ? {
+                ...group,
+                permissions: [...group.permissions, "members.follow_up"],
+              }
+            : group,
+        );
+      await page.route("**/v1/iam/permissions", (route) =>
+        route.fulfill(
+          json([
+            ...catalog,
+            { resource: "billing", permissions: ["billing.manage"] },
+          ]),
+        ),
+      );
+      const errors: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+
+      // Tall enough for the two new names to fit in the same picture.
+      await page.setViewportSize({ width: 1280, height: 1150 });
+      await page.goto(`/portal/${NODE_ID}/positions`);
+      await page.getByRole("button", { name: "Abrir Pastor" }).click();
+
+      // Without scrolling: the picture has to show the whole list, from
+      // Personas down to the plan, once the panel of the position has grown.
+      for (const name of [
+        "Ver personas",
+        "Recibir alertas de seguimiento",
+        "Administrar el plan y los pagos",
+      ]) {
+        await expect(page.getByRole("checkbox", { name })).toBeInViewport({
+          ratio: 1,
+        });
+      }
+      await expect(
+        page.getByRole("group", { name: "Plan y pagos" }),
+      ).toBeVisible();
+      await expect(page.getByText(/members\.follow_up|billing/)).toHaveCount(0);
+      expect(errors).toEqual([]);
+
+      await test
+        .info()
+        .attach(
+          "captura: Cargos y accesos nombra las alertas de seguimiento y el plan y los pagos",
+          {
+            body: await page.screenshot(),
+            contentType: "image/png",
+          },
+        );
+    });
+  },
+);
