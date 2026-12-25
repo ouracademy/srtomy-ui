@@ -7,9 +7,12 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import type {
+  BillingResponse,
+  PlanResponse,
+} from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { formatPrice } from "@/app/(components)/formatPrice";
-import { formatLimit, formatUsage } from "./billingFormat";
+import { formatLimit, formatUsage, usagePercent } from "./billingFormat";
 
 type Usage = Readonly<{
   label: string;
@@ -25,7 +28,7 @@ const UsageRow = ({ label, what, used, max }: Usage) => (
       <LinearProgress
         aria-label={label}
         variant="determinate"
-        value={Math.min(100, Math.round((used / max) * 100))}
+        value={usagePercent(used, max)}
         color={used >= max ? "warning" : "primary"}
         sx={{ mt: 0.5, height: 8, borderRadius: 4 }}
       />
@@ -33,12 +36,34 @@ const UsageRow = ({ label, what, used, max }: Usage) => (
   </Box>
 );
 
+// Only a monthly price of 0 is free: a plan without price (null in the API)
+// shows none, never «Gratis» nor «S/ 0».
+const PlanPrice = ({
+  plan: { monthlyPrice, yearlyPrice },
+  currency,
+}: Readonly<{ plan: PlanResponse; currency: string }>) => {
+  if (monthlyPrice == null) return null;
+  if (monthlyPrice === 0) return <Typography>Gratis</Typography>;
+  return (
+    <>
+      <Typography>{formatPrice(monthlyPrice, currency)} al mes</Typography>
+      {yearlyPrice != null && (
+        <Typography variant="body2" color="text.secondary">
+          {formatPrice(yearlyPrice, currency)} al año
+        </Typography>
+      )}
+    </>
+  );
+};
+
 // «Plan y pagos» of a church, read only: the plan it is on, what it uses
 // against the limits of that plan, and the three plans to compare. Every number
 // and price is what srtomy-api answered.
 export const BillingView = ({
   billing,
 }: Readonly<{ billing: BillingResponse }>) => {
+  // Shown in the order of the API, which sends them from the cheapest to the
+  // most expensive: the portal does not sort them.
   const plans = billing.plans ?? [];
   const current = plans.find((plan) => plan.plan === billing.plan);
   const currency = billing.currency ?? "PEN";
@@ -102,18 +127,7 @@ export const BillingView = ({
                     <Chip size="small" color="primary" label="Tu plan" />
                   )}
                 </Stack>
-                {plan.monthlyPrice ? (
-                  <>
-                    <Typography>
-                      {formatPrice(plan.monthlyPrice, currency)} al mes
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {formatPrice(plan.yearlyPrice ?? 0, currency)} al año
-                    </Typography>
-                  </>
-                ) : (
-                  <Typography>Gratis</Typography>
-                )}
+                <PlanPrice plan={plan} currency={currency} />
                 <Typography variant="body2">
                   {formatLimit(plan.maxPeople ?? undefined, "personas")}
                 </Typography>
