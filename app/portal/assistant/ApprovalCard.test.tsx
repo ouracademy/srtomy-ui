@@ -15,7 +15,7 @@ describe("ApprovalCard", () => {
   afterEach(cleanup);
 
   it("shows only the server's words, a line per datum", () => {
-    render(<ApprovalCard part={create} onRespond={vi.fn()} />);
+    render(<ApprovalCard part={create} onRespond={vi.fn()} busy={false} />);
 
     const text = screen.getByText(/Crear evento:/);
     expect(text.textContent).toBe("Crear evento:\nNombre: Ensayo de alabanza");
@@ -25,7 +25,7 @@ describe("ApprovalCard", () => {
   it("confirms", async () => {
     const user = userEvent.setup();
     const onRespond = vi.fn();
-    render(<ApprovalCard part={create} onRespond={onRespond} />);
+    render(<ApprovalCard part={create} onRespond={onRespond} busy={false} />);
 
     await user.click(screen.getByRole("button", { name: "Confirmar" }));
 
@@ -35,7 +35,7 @@ describe("ApprovalCard", () => {
   it("cancels", async () => {
     const user = userEvent.setup();
     const onRespond = vi.fn();
-    render(<ApprovalCard part={create} onRespond={onRespond} />);
+    render(<ApprovalCard part={create} onRespond={onRespond} busy={false} />);
 
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
@@ -53,6 +53,7 @@ describe("ApprovalCard", () => {
           },
         }}
         onRespond={vi.fn()}
+        busy={false}
       />,
     );
 
@@ -68,6 +69,7 @@ describe("ApprovalCard", () => {
       <ApprovalCard
         part={{ ...create, approval: { ...create.approval, approved: true } }}
         onRespond={onRespond}
+        busy
       />,
     );
 
@@ -77,5 +79,19 @@ describe("ApprovalCard", () => {
     expect(confirm.querySelector('[role="progressbar"]')).not.toBeNull();
     await expect(user.click(confirm)).rejects.toThrow(/pointer-events/);
     expect(onRespond).not.toHaveBeenCalled();
+  });
+
+  it("stops spinning when the request is over without an answer", () => {
+    render(
+      <ApprovalCard
+        part={{ ...create, approval: { ...create.approval, approved: true } }}
+        onRespond={vi.fn()}
+        busy={false}
+      />,
+    );
+
+    const confirm = screen.getByRole("button", { name: "Confirmar" });
+    expect(confirm).toBeDisabled();
+    expect(confirm.querySelector('[role="progressbar"]')).toBeNull();
   });
 });

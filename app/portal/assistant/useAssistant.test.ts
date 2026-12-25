@@ -415,6 +415,7 @@ describe("useAssistant errors", () => {
 describe("problemOf", () => {
   it.each([
     [401, "session"],
+    [402, "plan-limit"],
     [403, "forbidden"],
     [429, "rate-limit"],
     [422, "failed"],
