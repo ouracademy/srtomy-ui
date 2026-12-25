@@ -1,6 +1,7 @@
-// The «Medianoche» brand palette (ouracademy/srtomy-ui#291), light theme only:
-// the one place where a color value is written. Screens read these through the
-// theme (theme.ts); the contrast each pair promises is pinned in palette.test.ts.
+// The «Medianoche» brand palette (ouracademy/srtomy-ui#291), light theme only.
+// The theme (theme.ts) and the installed app's colors (site.ts, manifest.ts)
+// read it; screens that still write their own colors move to it in
+// ouracademy/srtomy-ui#294. palette.test.ts pins the contrast each pair promises.
 export const palette = {
   // Main brand color: text, main button and top bar.
   ink: "#0A0A0A",
