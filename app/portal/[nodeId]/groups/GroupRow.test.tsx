@@ -35,7 +35,8 @@ describe("GroupRow", () => {
   it("writes a ministry's type in the readable yellow", () => {
     renderRow({ id: "g1", name: "Alabanza", type: "MINISTRY" });
 
-    expect(screen.getByText("Ministerio").parentElement).toHaveStyle({
+    // The label inherits the chip's color.
+    expect(screen.getByText("Ministerio")).toHaveStyle({
       color: palette.yellowText,
     });
   });
