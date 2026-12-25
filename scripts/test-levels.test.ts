@@ -95,7 +95,7 @@ describe("unnamedStories", () => {
         inFile({ title: "Calendario › Inscripción", specs: [story("#165")] }),
       ),
     ).toEqual([
-      `${where} es del módulo «Calendario», que no está en la lista (Iglesia, Personas, Accesos, Eventos, Mi espacio, WhatsApp, Asistente, Portal)`,
+      `${where} es del módulo «Calendario», que no está en la lista (Iglesia, Personas, Accesos, Eventos, Mi espacio, WhatsApp, Notificaciones, Asistente, Portal)`,
     ]);
   });
 

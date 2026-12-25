@@ -5,6 +5,7 @@ import {
   APP_ORIGIN,
   CHURCH_ID,
   NODE_ID,
+  USER_NAME,
 } from "./e2e-env";
 
 // Auth0 silent login (prompt=none, response_mode=web_message) answers in an
@@ -49,7 +50,7 @@ async function mockAuth0(page: import("@playwright/test").Page) {
         iat: now,
         exp: now + 3600,
         nonce,
-        name: "E2E User",
+        name: USER_NAME,
         email: "e2e@example.com",
       });
       await route.fulfill({

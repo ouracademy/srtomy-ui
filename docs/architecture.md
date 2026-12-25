@@ -186,7 +186,7 @@ The person form shows, when a position is chosen, how many permissions it grants
 
 **How permissions are named.** `app/(components)/permissionLabels.ts` translates the API's catalogue into Spanish with `permissionLabel(permission)`. A permission holds on the node where it is granted **and on everything below it**, so the text is neutral: it says «la iglesia, sede, grupo o ministerio».
 
-When a permission is added to the API's catalogue, add it to `permissionLabels`; if it is missing, the screen shows the technical value instead of breaking.
+When a permission is added to the API's catalogue, add it to the `Permission` type of `app/(hooks)/usePermissions.ts`: `pnpm typecheck` then fails until `permissionLabels` names it. A permission the UI does not know yet shows its technical value instead of breaking.
 
 ## People per node
 

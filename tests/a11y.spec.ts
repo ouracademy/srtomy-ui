@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { firstCalendarSlot } from "./calendar";
 import { CHAT_URL, eventsThisWeek, fulfillChat } from "./chatStream";
+import { USER_NAME } from "./e2e-env";
 import { test, expect } from "./fixtures";
 
 const story = {
@@ -77,7 +78,7 @@ test.describe("Portal › Accesibilidad", story, () => {
             },
             { id: "p2", fullName: "Beto Ruiz", memberState: "VISITOR" },
             // The signed-in user of tests/fixtures.ts: shows the header color.
-            { id: "p4", fullName: "E2E User", memberState: "MEMBER" },
+            { id: "p4", fullName: USER_NAME, memberState: "MEMBER" },
             {
               id: "p3",
               fullName: "Carla Paz",

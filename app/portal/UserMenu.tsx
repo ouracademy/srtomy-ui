@@ -18,14 +18,15 @@ import { useFlag } from "@/app/portal/flags/FlagsProvider";
 import { initialsOf } from "./[nodeId]/person/PersonHeader";
 
 type UserMenuProps = Readonly<{
+  // The node whose profile «Perfil» opens; none outside a node (Mi espacio).
   nodeId?: string;
-  // The plan belongs to the church, so only its node offers «Plan y pagos».
-  isChurch?: boolean;
+  // The plan belongs to the church: its id on a church's node, nothing elsewhere.
+  billingChurchId?: string;
 }>;
 
 // Name of the signed-in user with a menu to open the profile, the plan of the
 // church (behind the flag of plans and payments) or log out.
-export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
+export const UserMenu = ({ nodeId, billingChurchId }: UserMenuProps) => {
   const { user, logout } = useAuth0();
   const router = useRouter();
   const plansOn = useFlag("release_plans_and_payments");
@@ -101,11 +102,11 @@ export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
           </ListItemIcon>
           Perfil
         </MenuItem>
-        {plansOn && isChurch && nodeId && (
+        {plansOn && billingChurchId && (
           <MenuItem
             onClick={() => {
               close();
-              router.push(`/portal/${nodeId}/billing`);
+              router.push(`/portal/${billingChurchId}/billing`);
             }}
           >
             <ListItemIcon>

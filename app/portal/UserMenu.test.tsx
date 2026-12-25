@@ -104,7 +104,7 @@ describe("UserMenu", () => {
 
 describe("UserMenu entry «Plan y pagos»", () => {
   const open = async (
-    props: { nodeId?: string; isChurch?: boolean },
+    props: { nodeId?: string; billingChurchId?: string },
     plansOn: boolean,
   ) => {
     const user = userEvent.setup();
@@ -118,7 +118,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   };
 
   it("is a menu item below Perfil in a church while the flag is on", async () => {
-    await open({ nodeId: "42", isChurch: true }, true);
+    await open({ nodeId: "42", billingChurchId: "42" }, true);
 
     const names = screen
       .getAllByRole("menuitem")
@@ -127,7 +127,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   });
 
   it("leads to the plan of that church", async () => {
-    const user = await open({ nodeId: "42", isChurch: true }, true);
+    const user = await open({ nodeId: "42", billingChurchId: "42" }, true);
 
     await user.click(screen.getByRole("menuitem", { name: "Plan y pagos" }));
 
@@ -135,7 +135,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   });
 
   it("is not offered outside a church (location, group, ministry)", async () => {
-    await open({ nodeId: "42", isChurch: false }, true);
+    await open({ nodeId: "42" }, true);
 
     expect(
       screen.queryByRole("menuitem", { name: "Plan y pagos" }),
@@ -151,7 +151,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   });
 
   it("is not offered in a church while the flag is off, and the other options stay", async () => {
-    await open({ nodeId: "42", isChurch: true }, false);
+    await open({ nodeId: "42", billingChurchId: "42" }, false);
 
     expect(
       screen.queryByRole("menuitem", { name: "Plan y pagos" }),
