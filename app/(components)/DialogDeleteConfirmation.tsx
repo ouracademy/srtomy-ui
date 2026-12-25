@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from "@mui/material";
 import { useState, type ReactNode } from "react";
+import { filledButtonSx } from "./buttonStyles";
 import { DialogCloseButton } from "./DialogCloseButton";
 
 type DialogDeleteConfirmationProps = Readonly<{
@@ -54,10 +55,7 @@ export const DialogDeleteConfirmation = ({
         <Button
           onClick={handleDelete}
           loading={deleting}
-          sx={{
-            color: "#fff",
-            background: "#ff385c",
-          }}
+          sx={filledButtonSx("error")}
         >
           {confirmLabel}
         </Button>

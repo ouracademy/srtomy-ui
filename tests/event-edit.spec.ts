@@ -79,7 +79,7 @@ test.describe("Eventos › Edición", story, () => {
     });
   });
 
-  test("edita un evento suelto y lo guarda con el botón Guardar", async ({
+  test("edita un evento suelto y lo guarda con el botón Guardar @captura", async ({
     page,
   }) => {
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);

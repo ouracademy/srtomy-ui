@@ -1,6 +1,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
+import { palette } from "@/app/src/palette";
 import MenuDrawer from "./MenuDrawer";
 
 vi.mock("@/app/(api)/generated", () => ({
@@ -57,6 +59,14 @@ describe("MenuDrawer", () => {
     expect(
       within(picker).getByRole("link", { name: /jóvenes/i }),
     ).toBeInTheDocument();
+  });
+
+  it("divides the dark side menu with its own faint line", () => {
+    renderWithTheme(<MenuDrawer nodeId="s">contenido</MenuDrawer>);
+
+    expect(screen.getByRole("separator", { hidden: true })).toHaveStyle({
+      borderColor: palette.nightLine,
+    });
   });
 
   it("asks to choose a church or location outside a node", () => {

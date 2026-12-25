@@ -1,7 +1,9 @@
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { palette } from "@/app/src/palette";
 import { DialogDeleteConfirmation } from "./DialogDeleteConfirmation";
+import { renderWithTheme } from "./renderWithTheme.test-utils";
 
 afterEach(cleanup);
 
@@ -70,6 +72,22 @@ describe("DialogDeleteConfirmation", () => {
       screen.queryByRole("button", { name: "Eliminar" }),
     ).not.toBeInTheDocument();
   });
+
+  it("confirms in the danger color", () => {
+    renderWithTheme(
+      <DialogDeleteConfirmation
+        open
+        close={() => undefined}
+        onDelete={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Eliminar" })).toHaveStyle({
+      backgroundColor: palette.danger,
+      color: palette.paper,
+    });
+  });
+
   it("closes with the X without deleting", async () => {
     const user = userEvent.setup();
     const close = vi.fn();
