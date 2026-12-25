@@ -1,6 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
+import { palette } from "@/app/src/palette";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { UserMenu } from "./UserMenu";
 
@@ -38,11 +40,11 @@ describe("UserMenu", () => {
     expect(screen.getByText("Ana Díaz")).toBeTruthy();
   });
 
-  it("paints the avatar with the blue of the signed-in user in Personas (#1976d2)", () => {
-    render(<UserMenu />);
+  it("paints the avatar in ink, the primary color of the portal theme", () => {
+    renderWithTheme(<UserMenu />);
 
     expect(screen.getByText("A")).toHaveStyle({
-      backgroundColor: "rgb(25, 118, 210)",
+      backgroundColor: palette.ink,
     });
   });
 
