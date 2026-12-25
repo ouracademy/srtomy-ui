@@ -1,7 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { palette } from "@/app/src/palette";
 import { AddButton } from "./AddButton";
+import { renderWithTheme } from "./renderWithTheme.test-utils";
 
 afterEach(cleanup);
 
@@ -26,8 +28,8 @@ describe("AddButton", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("is blue with a white label and icon, in both forms", () => {
-    render(
+  it("is ink with a paper label and icon, in both forms", () => {
+    renderWithTheme(
       <>
         <AddButton href="/x">Agregar</AddButton>
         <AddButton onClick={vi.fn()}>Agregar evento</AddButton>
@@ -38,10 +40,10 @@ describe("AddButton", () => {
       screen.getByRole("link", { name: "Agregar" }),
       screen.getByRole("button", { name: "Agregar evento" }),
     ]) {
-      // #1976D2 on #FFFFFF; the icon takes the label's colour.
+      // The icon takes the label's colour.
       expect(button).toHaveStyle({
-        backgroundColor: "rgb(25, 118, 210)",
-        color: "rgb(255, 255, 255)",
+        backgroundColor: palette.ink,
+        color: palette.paper,
       });
     }
   });

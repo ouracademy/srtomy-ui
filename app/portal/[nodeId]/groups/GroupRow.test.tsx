@@ -1,13 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
+import { palette } from "@/app/src/palette";
 import { GroupRow } from "./GroupRow";
 
 afterEach(cleanup);
 
 const renderRow = (group: object, canDelete = true) => {
   const onDelete = vi.fn();
-  render(
+  renderWithTheme(
     <ul>
       <GroupRow group={group} canDelete={canDelete} onDelete={onDelete} />
     </ul>,
@@ -28,6 +30,14 @@ describe("GroupRow", () => {
     expect(link).toHaveAttribute("href", "/portal/g1/location");
     expect(link).toHaveTextContent("Ministerio");
     expect(link).toHaveTextContent("Domingos 8 am");
+  });
+
+  it("writes a ministry's type in the readable yellow", () => {
+    renderRow({ id: "g1", name: "Alabanza", type: "MINISTRY" });
+
+    expect(screen.getByText("Ministerio").parentElement).toHaveStyle({
+      color: palette.yellowText,
+    });
   });
 
   it("names one that has no name", () => {

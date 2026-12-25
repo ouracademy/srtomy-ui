@@ -51,7 +51,9 @@ test.describe("Personas › Eliminación", story, () => {
     });
   });
 
-  test("confirma y quita a la persona de la sede", async ({ page }) => {
+  test("confirma y quita a la persona de la sede @captura", async ({
+    page,
+  }) => {
     await page.goto(`/portal/${NODE_ID}/person`);
     await openDeleteMenu(page);
 
@@ -59,6 +61,13 @@ test.describe("Personas › Eliminación", story, () => {
       name: "Quitar a Ana Diaz de esta sede",
     });
     await expect(dialog).toBeVisible();
+    await test
+      .info()
+      .attach("captura: la confirmación de quitar a una persona", {
+        // Without the fade of the dialog, which would photograph it half drawn.
+        body: await page.screenshot({ animations: "disabled" }),
+        contentType: "image/png",
+      });
     await dialog.getByRole("button", { name: "Quitar" }).click();
 
     await expect(page.getByText("Eliminado exitosamente")).toBeVisible();

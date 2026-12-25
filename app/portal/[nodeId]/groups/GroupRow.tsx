@@ -24,9 +24,13 @@ import { nodeTypeLabels } from "@/app/(components)/organizationTree";
 
 type Tone = "info" | "secondary" | "neutral";
 
-// Groups are blue and ministries purple; sedes and churches stay neutral.
+// Groups and ministries have their own tone; sedes and churches stay neutral.
 const toneOf = (type: string | undefined): Tone =>
   type === "GROUP" ? "info" : type === "MINISTRY" ? "secondary" : "neutral";
+
+// The yellow accent does not read on white: its text has a color of its own.
+const toneText = (tone: Tone, neutral: string) =>
+  ({ info: "info.dark", secondary: "yellow.text", neutral })[tone];
 
 export type GroupToDelete = { id: string; name: string };
 
@@ -69,7 +73,7 @@ export const GroupRow = ({ group, canDelete, onDelete }: GroupRowProps) => {
               tone === "neutral"
                 ? "action.hover"
                 : alpha(theme.palette[tone].main, 0.12),
-            color: tone === "neutral" ? "text.secondary" : `${tone}.dark`,
+            color: toneText(tone, "text.secondary"),
           })}
         >
           <PlaceIcon name={group.name} type={group.type} />
@@ -113,7 +117,7 @@ export const GroupRow = ({ group, canDelete, onDelete }: GroupRowProps) => {
                 tone === "neutral"
                   ? "action.hover"
                   : alpha(theme.palette[tone].main, 0.12),
-              color: tone === "neutral" ? "text.primary" : `${tone}.dark`,
+              color: toneText(tone, "text.primary"),
             })}
           />
         )}

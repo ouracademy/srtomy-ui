@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { palette } from "../app/src/palette";
+
+// The browser reports a computed color as `rgb(r, g, b)`.
+const asCss = (hex: string) =>
+  `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
 
 export const json = (body: unknown) => ({
   status: 200,
@@ -35,5 +40,5 @@ export async function exportToExcel(
   // While busy MUI fades the icon to transparent: wait for its color
   // (primary) to return.
   await expect(button).toBeEnabled();
-  await expect(button).toHaveCSS("color", "rgb(25, 118, 210)");
+  await expect(button).toHaveCSS("color", asCss(palette.ink));
 }
