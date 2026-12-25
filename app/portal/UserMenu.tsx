@@ -64,7 +64,8 @@ export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
             height: 32,
             fontSize: 14,
             fontWeight: 700,
-            // The same blue as the avatar of the user in the list of Personas.
+            // The list of Personas colors its avatars on its own, so they differ
+            // until ouracademy/srtomy-ui#294.
             bgcolor: "primary.main",
             color: "primary.contrastText",
           }}
