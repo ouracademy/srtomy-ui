@@ -12,11 +12,16 @@ import type {
   PlanResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { formatPrice } from "@/app/(components)/formatPrice";
-import { formatLimit, formatUsage, usagePercent } from "./billingFormat";
+import {
+  formatLimit,
+  formatUsage,
+  usagePercent,
+  type Unit,
+} from "./billingFormat";
 
 type Usage = Readonly<{
   label: string;
-  what: "personas" | "sedes";
+  what: Unit;
   used: number;
   max: number | undefined;
 }>;

@@ -50,6 +50,11 @@ describe("usagePercent", () => {
     expect(usagePercent(60, 50)).toBe(100);
   });
 
+  it("never goes below 0", () => {
+    expect(usagePercent(-5, 50)).toBe(0);
+    expect(usagePercent(5, -1)).toBe(0);
+  });
+
   it("is empty or full when the maximum is 0", () => {
     expect(usagePercent(0, 0)).toBe(0);
     expect(usagePercent(30, 0)).toBe(100);

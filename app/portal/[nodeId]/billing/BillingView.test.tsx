@@ -42,6 +42,13 @@ const free: BillingResponse = {
   plans,
 };
 
+// The card of a plan, found by its name: the order is the one of the API.
+const card = (name: string) => {
+  const article = screen.getByRole("heading", { name }).closest("article");
+  if (!article) throw new Error(`No card for the plan ${name}`);
+  return within(article);
+};
+
 describe("BillingView", () => {
   it("tells the plan of the church and what it uses against its limits", () => {
     render(<BillingView billing={free} />);
@@ -60,23 +67,17 @@ describe("BillingView", () => {
   it("shows the three plans with the prices the API sends, and marks the current one", () => {
     render(<BillingView billing={free} />);
 
-    const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(3);
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+    expect(card("Gratis").getByText("Tu plan")).toBeInTheDocument();
+    expect(card("Básico").getByText("S/ 45 al mes")).toBeInTheDocument();
+    expect(card("Básico").getByText("S/ 450 al año")).toBeInTheDocument();
+    expect(card("Básico").getByText("Hasta 150 personas")).toBeInTheDocument();
+    expect(card("Completo").getByText("S/ 99 al mes")).toBeInTheDocument();
+    expect(card("Completo").getByText("S/ 990 al año")).toBeInTheDocument();
     expect(
-      within(cards[0]!).getByRole("heading", { name: "Gratis" }),
+      card("Completo").getByText("Personas sin límite"),
     ).toBeInTheDocument();
-    expect(within(cards[0]!).getByText("Tu plan")).toBeInTheDocument();
-    expect(within(cards[1]!).getByText("S/ 45 al mes")).toBeInTheDocument();
-    expect(within(cards[1]!).getByText("S/ 450 al año")).toBeInTheDocument();
-    expect(
-      within(cards[1]!).getByText("Hasta 150 personas"),
-    ).toBeInTheDocument();
-    expect(within(cards[2]!).getByText("S/ 99 al mes")).toBeInTheDocument();
-    expect(within(cards[2]!).getByText("S/ 990 al año")).toBeInTheDocument();
-    expect(
-      within(cards[2]!).getByText("Personas sin límite"),
-    ).toBeInTheDocument();
-    expect(within(cards[1]!).queryByText("Tu plan")).not.toBeInTheDocument();
+    expect(card("Básico").queryByText("Tu plan")).not.toBeInTheDocument();
   });
 
   it("does not draw a bar for what has no maximum", () => {
@@ -100,9 +101,6 @@ describe("BillingView", () => {
 
   const only = (over: NonNullable<BillingResponse["plans"]>[number]) =>
     render(<BillingView billing={{ ...free, plans: [over] }} />);
-  const card = (name: string) =>
-    within(screen.getByRole("heading", { name }).closest("article")!);
-
   it("calls free a plan that costs 0 a month", () => {
     only({ plan: "FREE", name: "Semilla", monthlyPrice: 0, yearlyPrice: 0 });
 
