@@ -42,6 +42,13 @@ const free: BillingResponse = {
   plans,
 };
 
+// The card of a plan, found by its name: the order is the one of the API.
+const card = (name: string) => {
+  const article = screen.getByRole("heading", { name }).closest("article");
+  if (!article) throw new Error(`No card for the plan ${name}`);
+  return within(article);
+};
+
 describe("BillingView", () => {
   it("tells the plan of the church and what it uses against its limits", () => {
     render(<BillingView billing={free} />);
@@ -60,23 +67,17 @@ describe("BillingView", () => {
   it("shows the three plans with the prices the API sends, and marks the current one", () => {
     render(<BillingView billing={free} />);
 
-    const cards = screen.getAllByRole("article");
-    expect(cards).toHaveLength(3);
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+    expect(card("Gratis").getByText("Tu plan")).toBeInTheDocument();
+    expect(card("Básico").getByText("S/ 45 al mes")).toBeInTheDocument();
+    expect(card("Básico").getByText("S/ 450 al año")).toBeInTheDocument();
+    expect(card("Básico").getByText("Hasta 150 personas")).toBeInTheDocument();
+    expect(card("Completo").getByText("S/ 99 al mes")).toBeInTheDocument();
+    expect(card("Completo").getByText("S/ 990 al año")).toBeInTheDocument();
     expect(
-      within(cards[0]!).getByRole("heading", { name: "Gratis" }),
+      card("Completo").getByText("Personas sin límite"),
     ).toBeInTheDocument();
-    expect(within(cards[0]!).getByText("Tu plan")).toBeInTheDocument();
-    expect(within(cards[1]!).getByText("S/ 45 al mes")).toBeInTheDocument();
-    expect(within(cards[1]!).getByText("S/ 450 al año")).toBeInTheDocument();
-    expect(
-      within(cards[1]!).getByText("Hasta 150 personas"),
-    ).toBeInTheDocument();
-    expect(within(cards[2]!).getByText("S/ 99 al mes")).toBeInTheDocument();
-    expect(within(cards[2]!).getByText("S/ 990 al año")).toBeInTheDocument();
-    expect(
-      within(cards[2]!).getByText("Personas sin límite"),
-    ).toBeInTheDocument();
-    expect(within(cards[1]!).queryByText("Tu plan")).not.toBeInTheDocument();
+    expect(card("Básico").queryByText("Tu plan")).not.toBeInTheDocument();
   });
 
   it("does not draw a bar for what has no maximum", () => {
@@ -96,6 +97,48 @@ describe("BillingView", () => {
     expect(screen.getByText("400 personas, sin límite")).toBeInTheDocument();
     expect(screen.getByText("3 sedes, sin límite")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  const only = (over: NonNullable<BillingResponse["plans"]>[number]) =>
+    render(<BillingView billing={{ ...free, plans: [over] }} />);
+  it("calls free a plan that costs 0 a month", () => {
+    only({ plan: "FREE", name: "Semilla", monthlyPrice: 0, yearlyPrice: 0 });
+
+    expect(card("Semilla").getByText("Gratis")).toBeInTheDocument();
+    expect(card("Semilla").queryByText(/S\//)).not.toBeInTheDocument();
+  });
+
+  // The API sends null for what a plan does not have.
+  it.each([undefined, null as unknown as undefined])(
+    "shows neither «Gratis» nor a price for a plan without monthly price (%s)",
+    (monthlyPrice) => {
+      only({ plan: "BASIC", name: "Básico", monthlyPrice, yearlyPrice: 450 });
+
+      expect(card("Básico").queryByText("Gratis")).not.toBeInTheDocument();
+      expect(card("Básico").queryByText(/S\//)).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([undefined, null as unknown as undefined])(
+    "writes no yearly line for a plan without yearly price (%s)",
+    (yearlyPrice) => {
+      only({ plan: "BASIC", name: "Básico", monthlyPrice: 45, yearlyPrice });
+
+      expect(card("Básico").getByText("S/ 45 al mes")).toBeInTheDocument();
+      expect(card("Básico").queryByText(/al año/)).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    { used: 0, max: 0, filled: "0" },
+    { used: 30, max: 0, filled: "100" },
+    { used: 60, max: 50, filled: "100" },
+  ])("draws a valid bar with $used used of $max", ({ used, max, filled }) => {
+    render(<BillingView billing={{ ...free, people: used, maxPeople: max }} />);
+
+    expect(
+      screen.getByRole("progressbar", { name: "Personas" }),
+    ).toHaveAttribute("aria-valuenow", filled);
   });
 
   it("offers no payment button: this screen only reads", () => {
