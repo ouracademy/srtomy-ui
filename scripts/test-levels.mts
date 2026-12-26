@@ -52,8 +52,37 @@ export const MODULES = [
   "Portal",
 ] as const;
 
-const TITLE = new RegExp(`^([^›]+\\S)${SEPARATOR}(\\S[^›]*)$`);
+const TITLE = new RegExp(String.raw`^([^›]+\S)${SEPARATOR}(\S[^›]*)$`);
 const ISSUE = /^#[1-9]\d*$/;
+
+/** What one @story, inside the given describes, does not say about itself. */
+function storyProblems(
+  spec: NonNullable<ListedSuite["specs"]>[number],
+  describes: string[],
+): string[] {
+  const problems: string[] = [];
+  const where = `tests/${spec.file}: «${spec.title}»`;
+  const named = describes.findLast((title) => title.includes(SEPARATOR));
+  const match = named?.match(TITLE);
+  if (!match) {
+    problems.push(`${where} no está en un describe «Módulo › Funcionalidad»`);
+  } else if (!(MODULES as readonly string[]).includes(match[1] ?? "")) {
+    problems.push(
+      `${where} es del módulo «${match[1]}», que no está en la lista (${MODULES.join(", ")})`,
+    );
+  }
+  const issues = (spec.tests ?? []).flatMap((test) =>
+    (test.annotations ?? [])
+      .filter(({ type }) => type === "issue")
+      .map(({ description }) => description ?? ""),
+  );
+  if (issues.length === 0)
+    problems.push(`${where} no tiene la anotación issue`);
+  for (const issue of new Set(issues))
+    if (!ISSUE.test(issue))
+      problems.push(`${where} cita el issue «${issue}», que no es #N`);
+  return problems;
+}
 
 /**
  * The @story tests that do not say what they are (the `testing` skill): a describe titled
@@ -63,29 +92,8 @@ export function unnamedStories(suites: ListedSuite[]): string[] {
   const problems: string[] = [];
   const walk = (suite: ListedSuite, describes: string[]) => {
     for (const spec of suite.specs ?? []) {
-      if (!spec.tags.includes("story")) continue;
-      const where = `tests/${spec.file}: «${spec.title}»`;
-      const named = describes.findLast((title) => title.includes(SEPARATOR));
-      const match = named?.match(TITLE);
-      if (!match) {
-        problems.push(
-          `${where} no está en un describe «Módulo › Funcionalidad»`,
-        );
-      } else if (!(MODULES as readonly string[]).includes(match[1] ?? "")) {
-        problems.push(
-          `${where} es del módulo «${match[1]}», que no está en la lista (${MODULES.join(", ")})`,
-        );
-      }
-      const issues = (spec.tests ?? []).flatMap((test) =>
-        (test.annotations ?? [])
-          .filter(({ type }) => type === "issue")
-          .map(({ description }) => description ?? ""),
-      );
-      if (issues.length === 0)
-        problems.push(`${where} no tiene la anotación issue`);
-      for (const issue of new Set(issues))
-        if (!ISSUE.test(issue))
-          problems.push(`${where} cita el issue «${issue}», que no es #N`);
+      if (spec.tags.includes("story"))
+        problems.push(...storyProblems(spec, describes));
     }
     for (const child of suite.suites ?? [])
       walk(child, child.title ? [...describes, child.title] : describes);
