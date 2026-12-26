@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
@@ -87,6 +87,16 @@ describe("UserMenu", () => {
     await user.click(screen.getByRole("menuitem", { name: "Perfil" }));
 
     expect(push).toHaveBeenCalledWith("/portal/42/profile");
+  });
+
+  it("closes the menu when Perfil is clicked", async () => {
+    const user = userEvent.setup();
+    render(<UserMenu nodeId="42" />);
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    await user.click(screen.getByRole("menuitem", { name: "Perfil" }));
+
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 
   it("logs out when Cerrar sesión is clicked", async () => {
