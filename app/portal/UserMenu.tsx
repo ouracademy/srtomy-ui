@@ -91,11 +91,12 @@ export const UserMenu = ({ nodeId, billingChurchId }: UserMenuProps) => {
         slotProps={{ list: { "aria-labelledby": "user-menu-button" } }}
       >
         <MenuItem
-          onClick={() =>
+          onClick={() => {
+            close();
             router.push(
               nodeId ? `/portal/${nodeId}/profile` : "/portal/profile",
-            )
-          }
+            );
+          }}
         >
           <ListItemIcon>
             <PersonIcon />
