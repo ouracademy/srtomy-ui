@@ -90,3 +90,12 @@ describe("EventTitlePopover", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("EventTitlePopover required fields", () => {
+  it("marks the name, without the note of a longer form", () => {
+    openCard(EventTitlePopover, oneOff);
+
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+});

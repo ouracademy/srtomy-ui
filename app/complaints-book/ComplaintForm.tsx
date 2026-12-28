@@ -5,6 +5,7 @@ import { Typography, Grid } from "@mui/material";
 import Button from "@mui/material/Button";
 import { postComplaints } from "@/app/(api)/generated";
 import React from "react";
+import { RequiredFieldsNote } from "../(components)/RequiredFieldsNote";
 import { SnackbarContext } from "../(components)/SnackbarContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
@@ -63,6 +64,9 @@ export default function ComplaintForm({
         <Grid size={{ xs: 12 }}>
           <Typography sx={{ fontSize: "40px" }}>Ingresa tus datos</Typography>
         </Grid>
+        <Grid size={{ xs: 12 }}>
+          <RequiredFieldsNote />
+        </Grid>
         <Grid size={{ xs: 12, sm: 6 }}>
           <TextFieldElement
             name="firstName"
@@ -104,7 +108,6 @@ export default function ComplaintForm({
             name="email"
             label="Email"
             type="email"
-            required
             fullWidth
             style={{ marginTop: "5px" }}
           />

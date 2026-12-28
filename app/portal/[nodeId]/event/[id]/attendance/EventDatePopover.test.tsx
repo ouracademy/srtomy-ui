@@ -131,3 +131,23 @@ describe("EventDatePopover", () => {
     expect(screen.queryByRole("combobox", { name: "Se repite" })).toBeNull();
   });
 });
+
+describe("EventDatePopover required fields", () => {
+  it("marks both days, not how it repeats, and says what the asterisk means", () => {
+    openCard(EventDatePopover, oneOff);
+
+    for (const name of ["Fecha", "Hasta"]) {
+      expect(
+        screen
+          .getByRole("group", { name })
+          .parentElement?.querySelector("input"),
+      ).toBeRequired();
+    }
+    expect(
+      screen.getByRole("combobox", { name: "Se repite" }),
+    ).not.toBeRequired();
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+  });
+});

@@ -39,6 +39,8 @@ type RegistrationFieldsProps = Readonly<{
   // The sub-events of the program of the event: each ticket can give access to
   // only some of them.
   subEvents?: readonly { id: string; title: string }[];
+  // Off inside a form that already explains the asterisk at its top.
+  requiredNote?: boolean;
 }>;
 
 // One ticket called General is the usual case: the screen then asks only for
@@ -57,6 +59,7 @@ export const RegistrationFields = ({
   errors = [],
   heldTicketIds = [],
   subEvents = [],
+  requiredNote = true,
 }: RegistrationFieldsProps) => {
   // Only what the user does moves between the two forms (typing a name must not).
   const [list, setList] = React.useState(!isJustGeneral(value.tickets));
@@ -105,7 +108,7 @@ export const RegistrationFields = ({
         <>
           {list ? (
             <Stack spacing={1} role="group" aria-label="Tipos de ticket">
-              <RequiredFieldsNote />
+              {requiredNote && <RequiredFieldsNote />}
               {value.tickets.map((ticket, index) => (
                 <TicketFields
                   key={ticket.id ?? `new-${index}`}

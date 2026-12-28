@@ -17,6 +17,7 @@ import {
 import React from "react";
 import type { CheckInResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { primaryButtonSx } from "@/app/(components)/buttonStyles";
+import { requiredMarkSx } from "@/app/(components)/requiredMark";
 import { canScanWithCamera, useQrScanner } from "./useQrScanner";
 
 type TicketScannerProps = Readonly<{
@@ -121,7 +122,8 @@ export const TicketScanner = ({
               size="small"
               value={code}
               onChange={(change) => setCode(change.target.value)}
-              sx={{ flex: 1 }}
+              slotProps={{ htmlInput: { required: true } }}
+              sx={[{ flex: 1 }, requiredMarkSx]}
             />
             <LoadingButton
               type="submit"
