@@ -18,7 +18,7 @@ export const SocialLinksSection = ({
 }: SocialLinksSectionProps) => (
   <FormSection
     title="Redes sociales y sitio web"
-    description="Dónde más encuentran a la iglesia."
+    description="Dónde más los encuentran."
   >
     <Box
       sx={{

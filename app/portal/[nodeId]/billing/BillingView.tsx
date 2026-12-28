@@ -12,6 +12,7 @@ import type {
   PlanResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { formatPrice } from "@/app/(components)/formatPrice";
+import { visuallyHidden } from "@/app/(components)/visuallyHidden";
 import { PageHeader } from "@/app/(components)/PageHeader";
 import { StatStrip, type Stat } from "@/app/(components)/StatStrip";
 import {
@@ -171,24 +172,28 @@ export const BillingView = ({
         subtitle="El plan es de toda la iglesia."
       />
       <Stack spacing={3}>
-        <StatStrip
-          label="Tu plan actual"
-          stats={[
-            { label: "Tu plan", value: current?.name ?? billing.plan },
-            usageStat(
-              "Personas",
-              "personas",
-              billing.people ?? 0,
-              billing.maxPeople ?? undefined,
-            ),
-            usageStat(
-              "Sedes",
-              "sedes",
-              billing.locations ?? 0,
-              billing.maxLocations ?? undefined,
-            ),
-          ]}
-        />
+        <Box component="section" aria-labelledby="current-plan">
+          <Box component="h2" id="current-plan" sx={visuallyHidden}>
+            Tu plan actual
+          </Box>
+          <StatStrip
+            stats={[
+              { label: "Tu plan", value: current?.name ?? billing.plan },
+              usageStat(
+                "Personas",
+                "personas",
+                billing.people ?? 0,
+                billing.maxPeople ?? undefined,
+              ),
+              usageStat(
+                "Sedes",
+                "sedes",
+                billing.locations ?? 0,
+                billing.maxLocations ?? undefined,
+              ),
+            ]}
+          />
+        </Box>
         <Typography component="h2" variant="h6" sx={{ fontSize: 22 }}>
           Los planes
         </Typography>

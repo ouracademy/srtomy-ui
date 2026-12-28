@@ -53,7 +53,7 @@ export const ChildrenRanking = ({
   return (
     <Card component="section">
       <CardContent sx={{ p: 3 }}>
-        <Typography variant="h6" component="h2" sx={{ mb: 2 }}>
+        <Typography variant="h6" component="h3" sx={{ mb: 2 }}>
           Por grupo
         </Typography>
         <Box

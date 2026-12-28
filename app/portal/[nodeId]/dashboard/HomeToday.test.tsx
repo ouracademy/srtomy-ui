@@ -29,7 +29,7 @@ const at = (hours: number, minutes = 0) =>
     minutes,
     seconds: 0,
     milliseconds: 0,
-  }).toISOString();
+  });
 
 // Both end late in the day, so the first one is still the next whenever this runs.
 const service = {
@@ -94,6 +94,24 @@ describe("HomeToday", () => {
         .getByRole("link", { name: "Tomar asistencia" })
         .getAttribute("href"),
     ).toBe("/portal/n1/event/e1/attendance");
+  });
+
+  it.each([
+    ["the one going on or next", 12, "Discipulado"],
+    ["the last once all are over", 22, "Discipulado"],
+    ["the first while it lasts", 9, "Servicio dominical"],
+  ])("puts first %s", (_case, hour, title) => {
+    vi.useFakeTimers({ now: at(hour), toFake: ["Date"] });
+    hooks.useGetEvents.mockReturnValue(
+      answer([
+        { ...course, start: at(18), end: at(20) },
+        { ...service, start: at(8), end: at(10) },
+      ]),
+    );
+    renderHome();
+    vi.useRealTimers();
+
+    expect(screen.getByRole("heading", { level: 2, name: title })).toBeTruthy();
   });
 
   it("does not offer to take attendance without attendance.write", () => {

@@ -1,23 +1,11 @@
 "use client";
 
+import { visuallyHidden } from "@/app/(components)/visuallyHidden";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import * as React from "react";
 import { ApprovalCard } from "./ApprovalCard";
 import { toolActivityLabel } from "./toolActivity";
-
-// Read by screen readers, not shown.
-export const visuallyHidden = {
-  border: 0,
-  clip: "rect(0 0 0 0)",
-  height: "1px",
-  margin: "-1px",
-  overflow: "hidden",
-  padding: 0,
-  position: "absolute",
-  whiteSpace: "nowrap",
-  width: "1px",
-} as const;
 
 type Part = UIMessage["parts"][number];
 

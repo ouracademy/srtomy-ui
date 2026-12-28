@@ -37,6 +37,26 @@ describe("SegmentedFilter", () => {
     );
   });
 
+  it("brings the chosen option into sight when it starts outside", () => {
+    const at = (left: number, right: number) => ({ left, right }) as DOMRect;
+    const rect = vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: Element) {
+        return this.textContent === "Miembros" ? at(300, 420) : at(0, 350);
+      });
+    render(
+      <SegmentedFilter
+        label="Estado"
+        value="members"
+        options={options}
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("group", { name: "Estado" }).scrollLeft).toBe(70);
+    rect.mockRestore();
+  });
+
   it("reports the option picked, and not a click on the pressed one", async () => {
     const user = userEvent.setup();
     const onChange = renderFilter();

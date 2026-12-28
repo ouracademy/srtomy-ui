@@ -74,7 +74,11 @@ const contentSx = {
 const actionSx = {
   ...contentSx,
   "&:hover": { bgcolor: "mist" },
-  "&.Mui-focusVisible": { outlineOffset: -3, boxShadow: "none" },
+  "&.Mui-focusVisible": {
+    outlineColor: "text.primary",
+    outlineOffset: -3,
+    boxShadow: "none",
+  },
 } as const;
 
 export const ListRow = ({
