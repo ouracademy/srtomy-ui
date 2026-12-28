@@ -27,6 +27,9 @@ app/
     planLimit.ts               A 402 of the API is a limit of the plan: `client.ts` announces it, `PlanLimitDialog` (portal) shows it
   (components)/                Shared by 2+ screens: Loading, ErrorMessage,
                                NotFoundMessage, ResourceError, SaveButton, ...
+                               and the pieces a screen is made of: PageHeader,
+                               FormSection, ListCard, StatStrip, SegmentedFilter,
+                               SearchField, StatusTag, EmptyState
     organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
   (hooks)/                     Shared UI hooks: useDebounce, usePagination, ...
   landing/                     Public landing (/): sections, content (`content.ts`), the plans read from srtomy-api by the server page (`planCatalog.ts`, `app/(api)/publicPlans.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
@@ -37,10 +40,10 @@ app/
     me/                        "Mi espacio" (/portal/me): my events and courses, my groups, shared with me and invitations
     layout.tsx                 Server component: evaluates the feature flags, then PortalProviders (SWR, dates in Spanish, RequireAuth)
     flags/                     Feature flags: `registry.ts` (the one list), `flagValues.ts` (server evaluation), `FlagsProvider` / `useFlag` / `FlagGate` (client)
-    MenuDrawer.tsx             The frame: top bar, side menu and content
+    MenuDrawer.tsx             The frame: side menu (bottom bar on phones), top bar and content, which it centers and limits in width
     OrganizationPicker.tsx     Switch church, location or group (MenuDrawer uses it)
     CreateChurchForm.tsx       Create a church with its first location, its positions with their level and the user's own position (page /portal)
-    UserMenu.tsx               Profile and sign out (MenuDrawer uses it)
+    UserMenu.tsx               Mi espacio, profile, plan and sign out (the top bar uses it)
     [nodeId]/                  A node: church, location, group or ministry (nestable)
       person/ location/ event/ positions/ whatsapp/ billing/
                                One folder per section, with its components, forms and tables
@@ -132,7 +135,7 @@ The portal layout (a server component) evaluates them with the Vercel Flags SDK 
 
 ## The AI assistant (a second backend)
 
-The assistant panel (`app/portal/assistant/`, a floating button mounted in `PortalProviders`) talks to **srtomy-agent**, a separate service with its own `POST /chat` (contract archived in ouracademy/srtomy-ui#168). It is a second backend, so its transport lives in `app/(api)/assistant.ts` and not in the components: there are the URL (`NEXT_PUBLIC_AGENT_URL`; without it the button does not show) and the `authorization` with the user's Auth0 token, from `getAccessToken` of `client.ts` (the same provider srtomy-api uses). Components neither read tokens nor build URLs.
+The assistant panel (`app/portal/assistant/`, mounted in `PortalProviders` and opened from the top bar) talks to **srtomy-agent**, a separate service with its own `POST /chat` (contract archived in ouracademy/srtomy-ui#168). It is a second backend, so its transport lives in `app/(api)/assistant.ts` and not in the components: there are the URL (`NEXT_PUBLIC_AGENT_URL`; without it the button does not show) and the `authorization` with the user's Auth0 token, from `getAccessToken` of `client.ts` (the same provider srtomy-api uses). Components neither read tokens nor build URLs.
 
 - `useAssistant` wraps the AI SDK's `useChat`; each message carries the screen's context (`screenContext.ts`: the route's node, event or person, and the time zone). The agent does not use it for permissions: srtomy-api decides them with the token.
 - The conversation lives in the tab (the state of `useChat`), per user; it is not saved on the server or in `localStorage`.
@@ -150,7 +153,7 @@ Google Tag Manager, the only script that tracks visitors, loads only after the v
 2. `app/portal/layout.tsx` wraps the portal in `PortalProviders`, which includes `RequireAuth`: without a session it redirects to Auth0 and **renders** neither the pages nor their requests until there is one.
 3. The frontend guard improves the experience; it is not security: **the API authorizes**.
 
-The user's churches are **not** in the token: `GET /me/organizations` returns the nodes they can reach (churches, locations, groups and ministries, with their `parentId`) and `organizationTree.ts` builds the tree and the path of the top bar. After signing in, everyone lands on Mi espacio. A user with no church sees the create-a-church form at `/portal`.
+The user's churches are **not** in the token: `GET /me/organizations` returns the nodes they can reach (churches, locations, groups and ministries, with their `parentId`) and `organizationTree.ts` builds the tree and the breadcrumb of the top bar. After signing in, everyone lands on Mi espacio. A user with no church sees the create-a-church form at `/portal`.
 
 ### Permissions
 
@@ -172,7 +175,7 @@ The person form shows, when a position is chosen, how many permissions it grants
 
 **Visibility.** Each node decides who sees its list of people (`memberVisibility`: anyone with the link, the whole church, only members, only leaders) and has a schedule; its basic information and its leaders are always in the church's **Directorio**. The forms edit it with `VisibilityFields` (section «Horario y visibilidad»). The UI does not work out who sees what: the API already sends the empty list and `membersVisible=false` when it applies. `/g/{slug}` is the public page (no session); the API only names known adults and never gives age, phone or email.
 
-**Mi espacio.** `/portal/me` is open to anyone signed in and shows only their own: `GET /me/events` (where they signed up or attended), `GET /me/nodes` (where their linked person is a member or leader), `GET /me/shared-events` and `GET /me/invitations`. Everyone lands there from `/portal` after signing in and opens their node from there; a member's menu (only `org.read` and `events.read`) has no «Cargos y accesos», «Personas» or Dashboard. Each section loads and fails on its own.
+**Mi espacio.** `/portal/me` is open to anyone signed in and shows only their own: `GET /me/events` (where they signed up or attended), `GET /me/nodes` (where their linked person is a member or leader), `GET /me/shared-events` and `GET /me/invitations`. Everyone lands there from `/portal` after signing in and opens their node from there; a member's menu (only `org.read` and `events.read`) has no «Cargos y accesos», «Personas» or «Inicio». Each section loads and fails on its own.
 
 **Sharing.** An event or course is shared from its detail (`ShareEventButton` → `ShareEventDialog`): with people by email (Reader or Editor), with the church, or with anyone who has the link, and the link only lets them see. The dialog works on a draft and saves with **Guardar**. `/e/{slug}` is the link's page: the API decides whether the visitor may open it (404 if not) and whether they may sign up (`canRegister`).
 
@@ -196,9 +199,9 @@ There is only one person per church; what changes is where they are and how they
 - **The list of people**: each row carries its status in the node; the filter Todos / Visitantes / Asistentes / Miembros travels in the URL (`?estado=`).
 - **Person → «Pertenece a»**: the person's church, locations, groups and ministries, each with its status and positions; it is changed or removed there, and the person can be added to another place of the same church.
 - **Leading is a position**: there is no leader flag and no `LEADER`. When a church is created, a single position is suggested, «Líder de grupo o ministerio», and a group can have as many as it wants (treasurer, etc.). The directory and the public page show the «Equipo» (whoever holds a position in the node), and «Mis grupos» lists where the person is registered or holds a position.
-- **The node's menu**: «Resumen» (formerly Dashboard), the node's data, a «Sedes» or «Grupos» tab, «Personas», «Eventos y cursos», «Cargos y accesos» and «Directorio».
+- **The node's menu** (`[nodeId]/layout.tsx`): «Inicio», «Personas», «Sedes» or «Grupos», «Eventos y cursos» and «Directorio», and under «Administrar» the node's data, «Cargos y accesos» and «WhatsApp».
 - **Exportar a Excel** (ouracademy/srtomy-ui#244): `PeopleExportButton` reads every page of the list with the filters on screen and downloads `personas-<nodo>-<fecha>.xlsx`, with the same columns the list shows. `AttendanceExportButton`, in the list of the attendance tab, does the same for the event or session on screen: every page of the list with its search, how and when each person came in, and the totals of `AttendanceTotal`, in `asistencia-<evento>-<fecha>.xlsx`. The file is built in the browser (`ExcelExportButton`, `xlsx.ts`, [ADR 0003](adr/0003-xlsx-con-write-excel-file.md)); nothing goes to a URL or a log.
-- **Resumen** (`dashboard/`): cards per status and month-by-month growth from `GET /organizations/{id}/growth`. Those with `members.read` on the node see it.
+- **Inicio** (`dashboard/`): cards per status and month-by-month growth from `GET /organizations/{id}/growth`. Those with `members.read` on the node see it.
 
 ## Import rules
 

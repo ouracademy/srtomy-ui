@@ -54,7 +54,7 @@ Prettier, TypeScript (`tsconfig.json`) and ESLint (`eslint.config.mjs`) enforce 
 - Text contrast of at least 4.5:1 (WCAG AA). `tests/a11y.spec.ts` checks it with axe on the main screens; if you add a form screen, add it there.
 - Do not nest interactive elements (a `<button>` inside an `<a>`): use `<Button component={NextLink} href=...>`.
 - Images with `next/image`, not `<img>`.
-- Styles with MUI's `sx`. Avoid new loose colors: use the theme or, if there is no other way, check the contrast.
+- Styles with MUI's `sx`. The design tokens are the colors of `app/src/palette.ts` and, in `app/src/theme.ts`, type, radii and the look of MUI's components: use them instead of loose values, and change the theme rather than restyle one screen.
 
 ## Tests
 

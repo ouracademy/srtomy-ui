@@ -75,10 +75,9 @@ const EmptyState = ({
           <li key={text}>
             <Button
               variant="outlined"
-              size="small"
               disabled={disabled}
               onClick={() => onPick(text)}
-              sx={{ textTransform: "none", textAlign: "left" }}
+              sx={{ textAlign: "left", fontWeight: 500, py: 1 }}
             >
               {text}
             </Button>
@@ -203,15 +202,20 @@ export const AssistantPanel = ({
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1,
-          px: 2,
+          gap: 0.5,
+          pl: 2.5,
+          pr: 1.5,
           py: 1.5,
           borderBottom: 1,
           borderColor: "divider",
         }}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography id={titleId} variant="h6" component="h2">
+          <Typography
+            id={titleId}
+            component="h2"
+            sx={{ fontWeight: 600, fontSize: 17 }}
+          >
             Asistente
           </Typography>
           {nodeName && (
@@ -236,7 +240,7 @@ export const AssistantPanel = ({
         </IconButton>
       </Box>
 
-      <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
+      <Box sx={{ flex: 1, overflowY: "auto", p: 2.5 }}>
         <Stack spacing={2}>
           {empty ? (
             <EmptyState
@@ -259,6 +263,7 @@ export const AssistantPanel = ({
 
       <Box
         component="form"
+        noValidate
         onSubmit={(event: React.FormEvent) => {
           event.preventDefault();
           submit();
@@ -274,10 +279,12 @@ export const AssistantPanel = ({
       >
         <TextField
           label="Escribe tu pregunta"
+          required
           multiline
           maxRows={4}
           fullWidth
           size="small"
+          sx={{ "& .MuiInputBase-root": { minHeight: 46 } }}
           inputRef={fieldRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -301,11 +308,12 @@ export const AssistantPanel = ({
         <Button
           type="submit"
           variant="contained"
+          aria-label="Enviar"
           loading={busy}
           disabled={!canSend || !draft.trim()}
-          endIcon={<SendIcon />}
+          sx={{ minWidth: 46, height: 46, px: 0, flexShrink: 0 }}
         >
-          Enviar
+          <SendIcon fontSize="small" />
         </Button>
       </Box>
     </Drawer>

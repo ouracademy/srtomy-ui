@@ -52,6 +52,20 @@ describe("OrganizationPicker", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("marks where the user is", () => {
+    render(
+      <OrganizationPicker open onClose={vi.fn()} nodes={nodes} currentId="y" />,
+    );
+
+    expect(screen.getByRole("link", { name: /jóvenes/i })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(
+      screen.getByRole("link", { name: /sede centro/i }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
   it("filters by name", async () => {
     const user = userEvent.setup();
     render(

@@ -3,12 +3,13 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import LogoutIcon from "@mui/icons-material/Logout";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
-import PersonIcon from "@mui/icons-material/Person";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import {
   Avatar,
-  Box,
-  Button,
+  IconButton,
   ListItemIcon,
+  ListSubheader,
   Menu,
   MenuItem,
 } from "@mui/material";
@@ -23,8 +24,8 @@ type UserMenuProps = Readonly<{
   isChurch?: boolean;
 }>;
 
-// Name of the signed-in user with a menu to open the profile, the plan of the
-// church (behind the flag of plans and payments) or log out.
+// The signed-in user's avatar with a menu to open their space, the profile, the
+// plan of the church (behind the flag of plans and payments) or log out.
 export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
   const { user, logout } = useAuth0();
   const router = useRouter();
@@ -38,32 +39,30 @@ export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
     user?.family_name ?? "",
   );
 
+  const go = (href: string) => {
+    close();
+    router.push(href);
+  };
+
   return (
     <>
-      <Button
+      <IconButton
         id="user-menu-button"
-        sx={{
-          fontSize: { xs: "10px", sm: "12px" },
-          gap: 1,
-          textTransform: "none",
-        }}
-        variant="text"
         color="inherit"
-        // startIcon={<AccountCircle />}
         aria-label={user?.name}
         aria-haspopup="true"
         aria-expanded={Boolean(anchorEl)}
         aria-controls={anchorEl ? "user-menu" : undefined}
         onClick={(event) => setAnchorEl(event.currentTarget)}
+        sx={{ width: 44, height: 44, p: 0 }}
       >
-        {/* On phones only the initial fits next to the icon. */}
         <Avatar
           aria-hidden="true"
           sx={{
-            width: 32,
-            height: 32,
+            width: 34,
+            height: 34,
             fontSize: 14,
-            fontWeight: 700,
+            fontWeight: 600,
             // The list of Personas colors its avatars on its own, so they differ
             // until ouracademy/srtomy-ui#294.
             bgcolor: "primary.main",
@@ -72,43 +71,42 @@ export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
         >
           {initials || undefined}
         </Avatar>
-        <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-          {user?.name}
-        </Box>
-        {/* <Box
-          component="span"
-          aria-hidden="true"
-          sx={{ display: { xs: "inline", sm: "none" } }}
-        >
-          {initial}
-        </Box> */}
-      </Button>
+      </IconButton>
       <Menu
         id="user-menu"
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={close}
-        slotProps={{ list: { "aria-labelledby": "user-menu-button" } }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        slotProps={{
+          paper: { sx: { width: 280 } },
+          list: { "aria-labelledby": "user-menu-button" },
+        }}
       >
+        {user?.name && (
+          <ListSubheader sx={{ lineHeight: 1.4, py: 1, color: "text.primary" }}>
+            {user.name}
+          </ListSubheader>
+        )}
+        <MenuItem onClick={() => go("/portal/me")}>
+          <ListItemIcon>
+            <HomeOutlinedIcon />
+          </ListItemIcon>
+          Mi espacio
+        </MenuItem>
         <MenuItem
           onClick={() =>
-            router.push(
-              nodeId ? `/portal/${nodeId}/profile` : "/portal/profile",
-            )
+            go(nodeId ? `/portal/${nodeId}/profile` : "/portal/profile")
           }
         >
           <ListItemIcon>
-            <PersonIcon />
+            <PersonOutlinedIcon />
           </ListItemIcon>
           Perfil
         </MenuItem>
         {plansOn && isChurch && nodeId && (
-          <MenuItem
-            onClick={() => {
-              close();
-              router.push(`/portal/${nodeId}/billing`);
-            }}
-          >
+          <MenuItem onClick={() => go(`/portal/${nodeId}/billing`)}>
             <ListItemIcon>
               <PaymentsOutlinedIcon />
             </ListItemIcon>

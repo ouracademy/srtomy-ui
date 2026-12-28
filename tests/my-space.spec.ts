@@ -160,7 +160,7 @@ test.describe("Mi espacio › Página de inicio", story, () => {
     await expect(
       menu.getByText("Grupos y ministerios", { exact: true }),
     ).toHaveCount(0);
-    await expect(menu.getByText("Resumen", { exact: true })).toHaveCount(0);
+    await expect(menu.getByText("Inicio", { exact: true })).toHaveCount(0);
   });
 
   test("quien administra también aterriza en Mi espacio y de ahí abre su sede", async ({

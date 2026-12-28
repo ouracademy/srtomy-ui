@@ -73,7 +73,17 @@ const AssistantPart = ({
   if (part.type === "text") {
     // Plain text: line breaks kept, nothing interpreted as markup.
     return (
-      <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
+      <Typography
+        variant="body2"
+        sx={{
+          alignSelf: "flex-start",
+          whiteSpace: "pre-wrap",
+          bgcolor: "mist",
+          borderRadius: "16px 16px 16px 4px",
+          px: 2,
+          py: 1.5,
+        }}
+      >
         {part.text}
       </Typography>
     );
@@ -159,9 +169,9 @@ export const MessageList = ({
               sx={{
                 alignSelf: "flex-end",
                 maxWidth: "85%",
-                px: 1.5,
-                py: 1,
-                borderRadius: 2,
+                px: 2,
+                py: 1.25,
+                borderRadius: "16px 16px 4px 16px",
                 bgcolor: "primary.main",
                 color: "primary.contrastText",
               }}

@@ -11,6 +11,7 @@ type PhoneFieldProps = Readonly<{
   // "" when there is none.
   onChange: (value: string) => void;
   size?: "small" | "medium";
+  required?: boolean;
   error?: boolean;
   helperText?: string;
   sx?: SxProps<Theme>;
@@ -38,6 +39,7 @@ export const PhoneField = ({
   value,
   onChange,
   size,
+  required,
   error,
   helperText,
   sx,
@@ -63,6 +65,7 @@ export const PhoneField = ({
       forceCallingCode
       onlyCountries={["PE", "CO"]}
       size={size}
+      required={required}
       error={error}
       helperText={helperText}
       sx={sx}

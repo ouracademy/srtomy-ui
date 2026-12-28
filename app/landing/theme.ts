@@ -24,7 +24,7 @@ export const landingTheme = createTheme({
     divider: "#E4E2DA",
   },
   typography: {
-    fontFamily: "var(--font-roboto)",
+    fontFamily: "var(--font-sans)",
     button: { textTransform: "none", fontWeight: 500 },
   },
   components: {

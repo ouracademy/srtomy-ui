@@ -1,7 +1,6 @@
 "use client";
 
 import { useAuth0 } from "@auth0/auth0-react";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import { Box, Stack, Typography } from "@mui/material";
 import React from "react";
 import {
@@ -19,16 +18,11 @@ import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import MenuDrawer from "../MenuDrawer";
 import { PendingInvitations } from "../PendingInvitations";
-import { PortalMenu } from "../PortalMenu";
 import { SharedWithMe } from "../SharedWithMe";
 import { useAcceptInvitation } from "../useAcceptInvitation";
 import { suggestedNames } from "@/app/(components)/userNames";
 import { MyEvents } from "./MyEvents";
 import { MyNodes } from "./MyNodes";
-
-const menu = [
-  { label: "Mi espacio", href: "/portal/me", Icon: HomeOutlinedIcon },
-];
 
 // "Mi espacio": what concerns the signed-in user whatever their access is, so
 // it is open to anyone with a session. Only shows their own data (the API
@@ -75,7 +69,7 @@ export default function MySpacePage() {
   });
 
   return (
-    <MenuDrawer listDrawer={<PortalMenu items={menu} />}>
+    <MenuDrawer>
       <Box sx={{ maxWidth: 900 }}>
         <Typography variant="h4" component="h1" gutterBottom>
           Mi espacio

@@ -36,35 +36,47 @@ test.describe("Portal › Menú en móvil", story, () => {
 
   test("las opciones del menú se ven al abrirlo", async ({ page }) => {
     await page.goto(`/portal/${nodeId}/location`);
-    await page.getByRole("button", { name: "Abrir menú" }).click();
 
-    const navigation = page.getByRole("list", { name: "Menú principal" });
+    const bar = page.getByRole("navigation", { name: "Menú del celular" });
+    for (const label of ["Inicio", "Personas", "Eventos", "Grupos"]) {
+      await expect(bar.getByText(label, { exact: true })).toBeVisible();
+    }
+    await bar.getByRole("button", { name: "Más" }).click();
+
+    const sheet = page.getByRole("dialog", { name: "Más opciones" });
     for (const label of [
-      "Resumen",
-      "Sede",
-      "Grupos y ministerios",
-      "Personas",
-      "Eventos y cursos",
+      "Directorio",
+      "Datos de la sede",
       "Cargos y accesos",
+      "WhatsApp",
+      "Mi espacio",
     ]) {
-      await expect(navigation.getByText(label, { exact: true })).toBeVisible();
+      await expect(sheet.getByText(label, { exact: true })).toBeVisible();
     }
   });
 
   test("el texto del menú tiene contraste suficiente", async ({ page }) => {
     await page.goto(`/portal/${nodeId}/location`);
-    await page.getByRole("button", { name: "Abrir menú" }).click();
-    await expect(
-      page.getByRole("list", { name: "Menú principal" }),
-    ).toBeVisible();
+    const bar = page.getByRole("navigation", { name: "Menú del celular" });
+    await expect(bar).toBeVisible();
+    const inBar = await new AxeBuilder({ page })
+      .include('nav[aria-label="Menú del celular"]')
+      .withRules(["color-contrast"])
+      .analyze();
 
-    const { violations } = await new AxeBuilder({ page })
+    await bar.getByRole("button", { name: "Más" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Más opciones" }),
+    ).toBeVisible();
+    const inSheet = await new AxeBuilder({ page })
       .include(".MuiDrawer-paper")
       .withRules(["color-contrast"])
       .analyze();
 
     expect(
-      violations.flatMap((v) => v.nodes.map((n) => n.target.join(" "))),
+      [...inBar.violations, ...inSheet.violations].flatMap((v) =>
+        v.nodes.map((n) => n.target.join(" ")),
+      ),
     ).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@ import { Providers } from "./Providers";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
 import theme from "./src/theme";
-import { Roboto } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import {
   siteDescription,
   siteKeywords,
@@ -15,11 +15,10 @@ import {
   themeColor,
 } from "./site";
 
-const roboto = Roboto({
-  weight: ["300", "400", "500", "700", "900"],
+const sans = Instrument_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-roboto",
+  variable: "--font-sans",
 });
 
 export const metadata: Metadata = {
@@ -45,7 +44,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor };
+// `cover` lets env(safe-area-inset-bottom) reach the phone's bottom bar.
+export const viewport: Viewport = { themeColor, viewportFit: "cover" };
 
 export default function RootLayout({
   children,
@@ -53,7 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={roboto.variable}>
+    <html lang="es" className={sans.variable}>
       <body>
         <ThemeProvider theme={theme}>
           <AppRouterCacheProvider>
