@@ -55,6 +55,24 @@ test.describe("Portal › Menú en móvil", story, () => {
     }
   });
 
+  test("el botón de agregar un evento se ve sobre la barra sin bajar la página", async ({
+    page,
+  }) => {
+    await page.route("**/v1/events?*", (route) => route.fulfill(json([])));
+    await page.goto(`/portal/${nodeId}/event`);
+
+    const add = page.getByRole("button", { name: "Agregar evento" });
+    await expect(add).toBeInViewport({ ratio: 1 });
+    const button = await add.boundingBox();
+    const bar = await page
+      .getByRole("navigation", { name: "Menú del celular" })
+      .boundingBox();
+    expect(button!.y + button!.height).toBeLessThanOrEqual(bar!.y);
+
+    await add.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+
   test("el texto del menú tiene contraste suficiente", async ({ page }) => {
     await page.goto(`/portal/${nodeId}/location`);
     const bar = page.getByRole("navigation", { name: "Menú del celular" });
