@@ -32,4 +32,13 @@ export const flagRegistry: readonly FlagDefinition[] = [
     expires: "2027-04-30",
     cleanupTicket: "ouracademy/srtomy-ui#282",
   },
+  {
+    // The bell shows the notices of srtomy-api instead of the sign-ups.
+    key: "release_notifications",
+    type: "release",
+    defaultValue: false,
+    ticket: "ouracademy/srtomy-api#249",
+    expires: "2027-04-30",
+    cleanupTicket: "ouracademy/srtomy-ui#318",
+  },
 ];

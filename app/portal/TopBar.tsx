@@ -5,6 +5,8 @@ import { Box, Breadcrumbs, Typography } from "@mui/material";
 import type { OrganizationNode } from "@/app/(components)/organizationTree";
 import { AssistantTrigger } from "./assistant/AssistantProvider";
 import { EventsBell } from "./EventsBell";
+import { useFlag } from "./flags/FlagsProvider";
+import { NotificationsBell } from "./NotificationsBell";
 import { OrganizationSwitcher } from "./OrganizationSwitcher";
 import { UserMenu } from "./UserMenu";
 
@@ -24,6 +26,7 @@ export const TopBar = ({
   nodeId,
   isChurch,
 }: TopBarProps) => {
+  const notificationsOn = useFlag("release_notifications");
   const crumbs = [
     ...path.map((node) => node.name ?? ""),
     ...(section ? [section] : []),
@@ -79,7 +82,7 @@ export const TopBar = ({
         )}
       </Box>
       <AssistantTrigger />
-      <EventsBell />
+      {notificationsOn ? <NotificationsBell /> : <EventsBell />}
       <UserMenu nodeId={nodeId} isChurch={isChurch} />
     </Box>
   );
