@@ -115,6 +115,17 @@ test.describe("Portal › Iglesia de una sola sede", story("#322"), () => {
     ).not.toContainText("Sede Principal");
   });
 
+  test("una dirección desconocida de la iglesia también lleva a la sede", async ({
+    page,
+  }) => {
+    await page.goto(`/portal/${CHURCH_ID}/no-existe`);
+
+    await expect(page).toHaveURL(`/portal/${NODE_ID}/no-existe`);
+    await expect(
+      page.getByRole("heading", { name: "Página no encontrada" }),
+    ).toBeVisible();
+  });
+
   test("en un grupo se lee iglesia y grupo", async ({ page }) => {
     await page.goto(`/portal/${GROUP_ID}`);
 

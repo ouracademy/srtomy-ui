@@ -65,8 +65,13 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
   // Removing from the only location of a church removes from the church.
   const sole = useSoleLocation().soleOf(nodeId);
   const { can: canInChurch } = usePermissions(sole?.church.id);
+  // At the only location of a church, what changes the church takes the
+  // permission on the church.
+  const cannotChange = (id: string) =>
+    id === sole?.church.id && !canInChurch("members.write");
   const cannotRemove = (id: string) =>
-    id === sole?.location.id && !canInChurch("members.delete");
+    (id === sole?.location.id || id === sole?.church.id) &&
+    !canInChurch("members.delete");
 
   if (!memberships) return <Loading />;
 
@@ -158,7 +163,7 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
                     <Select
                       size="small"
                       value={state}
-                      disabled={savingId === id}
+                      disabled={savingId === id || cannotChange(id)}
                       inputProps={{
                         "aria-label": `Estado en ${membership.organizationName}`,
                       }}

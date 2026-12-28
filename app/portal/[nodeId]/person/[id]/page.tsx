@@ -69,7 +69,8 @@ export default function PersonEdit(
     isLoading: membershipsLoading,
   } = useGetPeopleByIdMemberships(id);
 
-  const found = useSoleLocation().soleOf(nodeId);
+  const { soleOf, isUnknown } = useSoleLocation();
+  const found = soleOf(nodeId);
   const sole = found?.location.id === nodeId ? found : undefined;
   const { can: canInChurch } = usePermissions(sole?.church.id);
 
@@ -84,7 +85,17 @@ export default function PersonEdit(
     sole && memberships?.every((each) => each.organizationId !== nodeId)
       ? sole.church.id
       : undefined;
-  const canSave = !fromChurch || canInChurch("members.write");
+  // Saving sends the state: without knowing where they stand it would make them
+  // a visitor, so there is nothing to save.
+  const standsUnknown =
+    isUnknown ||
+    Boolean(sole && !memberships) ||
+    Boolean(
+      fromChurch &&
+      !memberships?.some((each) => each.organizationId === fromChurch),
+    );
+  const canSave =
+    !standsUnknown && (!fromChurch || canInChurch("members.write"));
   const standing = standingIn(memberships ?? [], fromChurch ?? nodeId);
 
   if (!person) return <div>El usuario no ha esta registrado</div>;

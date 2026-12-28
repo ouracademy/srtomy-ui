@@ -13,6 +13,8 @@ import { EmptyState } from "@/app/(components)/EmptyState";
 import { IconTile, ListCard, ListRow } from "@/app/(components)/ListCard";
 import Loading from "@/app/(components)/Loading";
 import { BlockError } from "./BlockError";
+import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 
 const hours = ({ start, end }: EventResponse) => {
   if (!start || !end) return "Hoy";
@@ -87,6 +89,13 @@ export const TodayEvents = ({
     events.find((event) => event.end && event.end >= new Date()) ??
     events.at(-1);
   const others = events.filter((event) => event !== main);
+  // The only location of a church also lists the church's events, whose
+  // attendance takes the permission held where the event is.
+  const owner = useSoleLocation().atSole(nodeId)
+    ? main?.organization?.id
+    : undefined;
+  const { can } = usePermissions(owner);
+  const takes = owner ? can("attendance.write") : canTakeAttendance;
   const href = (event: EventResponse) =>
     `/portal/${nodeId}/event/${event.id}/attendance`;
 
@@ -153,7 +162,7 @@ export const TodayEvents = ({
                 mt: 3,
               }}
             >
-              {canTakeAttendance && (
+              {takes && (
                 <Button
                   component={NextLink}
                   href={href(main)}

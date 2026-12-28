@@ -62,7 +62,8 @@ export const QuickEventDialog = ({
       const result = await putEventsById(
         eventId,
         toEditRequest({
-          nodeId,
+          // The API refuses to move an event, and it may hang from another node.
+          nodeId: event.organization?.id ?? nodeId,
           initial,
           values,
           option: repeats ? "ALL_EVENTS" : "THIS_EVENT",

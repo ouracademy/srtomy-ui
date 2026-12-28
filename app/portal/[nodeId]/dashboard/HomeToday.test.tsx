@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { set } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
+import { flag, soleChurchNodes } from "@/app/portal/soleLocation.test-utils";
 import { HomeToday } from "./HomeToday";
 
 const hooks = vi.hoisted(() => ({
@@ -10,6 +12,7 @@ const hooks = vi.hoisted(() => ({
   useGetEventsByIdAttendanceSummary: vi.fn(),
   useGetOrganizationsByIdInvitations: vi.fn(),
   useGetMePermissions: vi.fn(),
+  useGetMeOrganizations: vi.fn(() => ({ data: [] as object[] })),
 }));
 vi.mock("@/app/(api)/generated", () => hooks);
 vi.mock("@auth0/auth0-react", () => ({
@@ -189,6 +192,36 @@ describe("HomeToday", () => {
     ).toBeTruthy();
     expect(screen.getAllByText("No se pudo cargar la asistencia").length).toBe(
       2,
+    );
+  });
+});
+
+describe("HomeToday at the only location of a church", () => {
+  it.each([
+    ["is not offered without the permission on the church", [], false],
+    ["is offered with it", ["attendance.write"], true],
+  ])("taking the attendance of its event %s", (_case, onChurch, offered) => {
+    hooks.useGetMeOrganizations.mockReturnValue({ data: soleChurchNodes(1) });
+    hooks.useGetMePermissions.mockImplementation(
+      ({ organizationId }: { organizationId: string }) =>
+        answer(
+          organizationId === "church"
+            ? onChurch
+            : ["events.read", "attendance.write"],
+        ),
+    );
+    hooks.useGetEvents.mockReturnValue(
+      answer([{ ...service, organization: { id: "church" } }]),
+    );
+
+    renderWithTheme(
+      <FlagsProvider values={flag}>
+        <HomeToday nodeId="location" />
+      </FlagsProvider>,
+    );
+
+    expect(screen.queryByRole("link", { name: /asistencia/i }) !== null).toBe(
+      offered,
     );
   });
 });

@@ -71,6 +71,21 @@ describe("QuickEventDialog", () => {
     expect(screen.queryByPlaceholderText(/Agregar ponente/)).toBeNull();
   });
 
+  it("saves a place of an event of another node without moving it", async () => {
+    const { user, saved } = open("place", {
+      ...event,
+      organization: { id: "church", name: "Iglesia" },
+    });
+
+    await user.type(screen.getByPlaceholderText(/Agregar lugar/), "Sede norte");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+    expect(api.putEventsById.mock.calls[0]?.[1]).toMatchObject({
+      organizationId: "church",
+    });
+  });
+
   it("asks only for the speakers when it adds speakers", () => {
     open("speakers");
 

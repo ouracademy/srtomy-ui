@@ -39,7 +39,13 @@ const api = vi.hoisted(() => ({
   nodes: [] as { id: string }[],
   held: {} as Record<string, string[]>,
   owners: [] as object[],
-  memberships: [] as object[],
+  memberships: [] as object[] | undefined,
+  positions: [] as object[],
+  form: undefined as
+    | { initialValues: object; submit: (values: object) => Promise<void> }
+    | undefined,
+  updatePerson: vi.fn(),
+  invite: vi.fn(),
   eventNode: "church",
   put: vi.fn(),
   post: vi.fn(),
@@ -84,11 +90,16 @@ vi.mock("@/app/(api)/generated", () => {
         id: "p1",
         firstName: "Ana",
         lastName: "Díaz",
+        email: "ana@x.org",
         age: null,
         birthdate: null,
       }),
     useGetPeopleByIdMemberships: () => read(api.memberships),
-    useGetOrganizationsByIdPeopleByPersonIdPositions: () => read([]),
+    useGetOrganizationsByIdPeopleByPersonIdPositions: () => read(api.positions),
+    putPeopleById: (...args: unknown[]) => api.updatePerson(...args),
+    useGetPeople: () => read(undefined),
+    postOrganizationsByIdInvitations: (...args: unknown[]) =>
+      api.invite(...args),
     postOrganizationsByIdOwners: (...args: unknown[]) => api.addOwner(...args),
     useGetEventsById: () =>
       read({ id: "e1", title: "Culto", organization: { id: api.eventNode } }),
@@ -114,9 +125,24 @@ vi.mock("./positions/PositionsManager", () => ({
   PositionsManager: () => null,
 }));
 vi.mock("./person/PersonForm", () => ({
-  PersonForm: ({ canSave }: { canSave?: boolean }) => (
-    <span>{canSave ? "se puede guardar" : "solo lectura"}</span>
-  ),
+  // The real payload of the form, without its fields: what saving would send.
+  toPersonPayload: (
+    values: { memberState: string },
+    nodeId: string,
+    positionIds: string[],
+  ) => ({
+    memberState: values.memberState,
+    organizationId: nodeId,
+    positionIds,
+  }),
+  PersonForm: (props: {
+    canSave?: boolean;
+    initialValues: object;
+    submit: (values: object) => Promise<void>;
+  }) => {
+    api.form = props;
+    return <span>{props.canSave ? "se puede guardar" : "solo lectura"}</span>;
+  },
 }));
 vi.mock("./event/[id]/attendance/DetailTab", () => ({
   DetailTab: () => null,
@@ -131,7 +157,11 @@ beforeEach(() => {
   api.nodes = soleChurchNodes(1);
   api.held = locationAdmin;
   api.owners = [];
-  api.memberships = [];
+  api.memberships = [{ organizationId: "church", memberState: "MEMBER" }];
+  api.positions = [];
+  api.updatePerson.mockReset().mockResolvedValue("p1");
+  api.invite.mockReset().mockResolvedValue({ invitation: {} });
+  globalThis.history.replaceState(null, "", "/");
   api.eventNode = "church";
   api.put.mockReset().mockResolvedValue({});
   api.post.mockReset().mockResolvedValue({ id: "new" });
@@ -208,11 +238,86 @@ describe("a person who hangs only from the church", () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
 
+  it("keeps their state and positions of the church when saved", async () => {
+    api.held = churchAdmin;
+    api.positions = [{ id: "pos-1", name: "Diácono", permissions: [] }];
+    await show(<PersonPage params={params()} />);
+
+    await act(async () => api.form?.submit(api.form.initialValues));
+
+    expect(api.updatePerson).toHaveBeenCalledWith("p1", {
+      memberState: "MEMBER",
+      organizationId: "location",
+      positionIds: ["pos-1"],
+    });
+  });
+
+  it.each([
+    ["their places could not be read", undefined],
+    ["their place in the church could not be read", []],
+    [
+      "they are only in a group that hangs from the church",
+      [{ organizationId: "group-of-the-church" }],
+    ],
+  ])("is not saved as a visitor when %s", async (_case, memberships) => {
+    api.held = churchAdmin;
+    api.memberships = memberships;
+    await show(<PersonPage params={params()} />);
+
+    expect(screen.getByText("solo lectura")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["is closed without the church's permissions", ["members.read"], true],
+    ["is open with them", everything, false],
+  ])("their row of the church %s", async (_case, onChurch, closed) => {
+    api.held = { ...locationAdmin, church: onChurch };
+    api.memberships = [
+      {
+        organizationId: "church",
+        organizationName: "Iglesia Vida Nueva",
+        organizationType: "CHURCH",
+        memberState: "MEMBER",
+      },
+    ];
+    await show(
+      <PersonMemberships personId="p1" personName="Ana" nodeId="location" />,
+    );
+
+    const state = screen.getByRole("combobox", {
+      name: "Estado en Iglesia Vida Nueva",
+    });
+    expect(state.getAttribute("aria-disabled") === "true").toBe(closed);
+    expect(button("Quitar de Iglesia Vida Nueva") === null).toBe(closed);
+  });
+
   it("is not mistaken for someone of the location", async () => {
     api.memberships = [{ organizationId: "location" }];
     await show(<PersonPage params={params()} />);
 
     expect(screen.getByText("se puede guardar")).toBeInTheDocument();
+  });
+});
+
+describe("inviting from the only location", () => {
+  // The API takes, on the only location, who is of the church and not of it.
+  it("offers who hangs only from the church, on the location", async () => {
+    api.held = {
+      location: [...everything, "invitations.send"],
+      church: [...everything, "invitations.send"],
+    };
+    globalThis.history.replaceState(null, "", "?tab=invitaciones&persona=p1");
+    await show(<PositionsPage params={at("location")} />);
+    const user = userEvent.setup();
+
+    await user.click(button("Enviar invitación")!);
+
+    await waitFor(() =>
+      expect(api.invite).toHaveBeenCalledWith(
+        "location",
+        expect.objectContaining({ personId: "p1" }),
+      ),
+    );
   });
 });
 

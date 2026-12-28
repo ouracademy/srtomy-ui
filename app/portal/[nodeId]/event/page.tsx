@@ -9,6 +9,7 @@ import {
 } from "@/app/(components)/recurrence";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 import { noRegistration } from "@/app/(components)/registration";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 import { Dialog, Stack, Typography } from "@mui/material";
@@ -46,6 +47,12 @@ export default function EventListPage(props: Readonly<RouteProps<"nodeId">>) {
   }>();
   // Changes after creating an event, so the calendar shows it.
   const [eventsVersion, setEventsVersion] = useState(0);
+
+  // A program may be of the church's event: its own node says what is offered.
+  const programNode = useSoleLocation().atSole(nodeId)
+    ? programOf?.event.organization?.id
+    : undefined;
+  const { can: canInProgram } = usePermissions(programNode);
 
   const close = () => setSpanSelected(undefined);
   // Stable, so the calendar does not render again when the dialog opens.
@@ -145,7 +152,9 @@ export default function EventListPage(props: Readonly<RouteProps<"nodeId">>) {
             setEventsVersion((version) => version + 1);
             alert.showMessage("Se agregó al programa");
           }}
-          showRegistration={can("registrations.configure")}
+          showRegistration={(programNode ? canInProgram : can)(
+            "registrations.configure",
+          )}
           initialRange={{ start: programOf.start, end: programOf.end }}
         />
       )}

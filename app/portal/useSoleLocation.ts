@@ -20,6 +20,8 @@ export const useSoleLocation = () => {
   return {
     /** The list that answers is still on its way: decide nothing yet. */
     isPending: on && isLoading,
+    /** The list is missing, loading or failed: a node may be a sole location. */
+    isUnknown: on && !data,
     nodes,
     churchOf: (id: string) => churchOf(nodes, id),
     soleOf,
