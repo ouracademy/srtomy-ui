@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   data: undefined as unknown,
   error: undefined as unknown,
   loading: false,
+  growth: vi.fn(),
 }));
 const defaultGroups = [
   {
@@ -31,6 +32,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/app/(api)/generated", () => ({
   deleteOrganizationsById: api.deleteOrganizationsById,
+  getOrganizationsByIdGrowthRange: api.growth,
   useGetOrganizationsByIdChilds: () => ({
     data: api.loading || api.error ? undefined : (api.data ?? defaultGroups),
     error: api.error,
@@ -53,6 +55,7 @@ beforeEach(() => {
   showMessage.mockClear();
   api.deleteOrganizationsById.mockReset().mockResolvedValue(undefined);
   api.mutate.mockReset();
+  api.growth.mockReset();
   api.data = undefined;
   api.error = undefined;
   api.loading = false;
@@ -97,6 +100,31 @@ describe("Groups", () => {
       "Sin horario",
     );
     expect(screen.getByText("Mostrando 2 de 2")).toBeInTheDocument();
+  });
+
+  it("adds the people of each, leaving out the one that fails", async () => {
+    api.growth.mockImplementation((id: string) =>
+      id === "1"
+        ? Promise.resolve({ current: { total: 24 } })
+        : Promise.reject(new Error("boom")),
+    );
+    renderGroups({ canCountPeople: true });
+
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: /Jóvenes/ })).toHaveTextContent(
+        "24 personas",
+      ),
+    );
+    expect(
+      screen.getByRole("link", { name: /Alabanza/ }),
+    ).not.toHaveTextContent("persona");
+  });
+
+  it("does not ask for people without the permission to see them", () => {
+    renderGroups();
+
+    expect(api.growth).not.toHaveBeenCalled();
+    expect(screen.getByRole("link", { name: /Jóvenes/ })).toBeVisible();
   });
 
   it("shows the address of a sede, not a schedule", () => {

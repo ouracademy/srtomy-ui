@@ -57,9 +57,6 @@ test.describe("Iglesia › Sedes", story, () => {
 
     await nameInput.fill("Sede Norte");
     await page
-      .getByRole("button", { name: /Redes sociales y sitio web/ })
-      .click();
-    await page
       .getByRole("textbox", { name: "Facebook" })
       .fill("https://facebook.com/sedenorte");
 
