@@ -20,7 +20,10 @@ const api = vi.hoisted(() => {
     count: vi.fn(async () => ({
       count: state.notices.filter((notice) => !notice.read).length,
     })),
-    list: vi.fn(async () => ({ content: state.notices })),
+    list: vi.fn(async ({ page, size }: { page: number; size: number }) => ({
+      content: state.notices.slice(page * size, (page + 1) * size),
+      last: (page + 1) * size >= state.notices.length,
+    })),
     markRead: vi.fn(async (id: string) => read((other) => other === id)),
     markAllRead: vi.fn(async () => read(() => true)),
   };
@@ -29,10 +32,8 @@ const api = vi.hoisted(() => {
 vi.mock("@/app/(api)/generated", () => ({
   useGetMeNotificationsUnreadCount: ({ swr }: { swr: SWRConfiguration }) =>
     useSWR("unread-count", api.count, swr),
-  useGetMeNotifications: (
-    _params: undefined,
-    { swr }: { swr: SWRConfiguration & { enabled: boolean } },
-  ) => useSWR(swr.enabled ? "notifications" : null, api.list, swr),
+  getMeNotifications: api.list,
+  getGetMeNotificationsKey: (params: object) => ["notifications", params],
   postMeNotificationsByIdRead: api.markRead,
   usePostMeNotificationsReadAll: () =>
     useSWRMutation("read-all", api.markAllRead),
@@ -55,6 +56,19 @@ const old: NotificationResponse = {
   read: true,
   target: { screen: "ORGANIZATION", organizationId: "iglesia" },
 };
+
+// Twenty to a page: these fill one and start the next.
+const many = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...old,
+    id: `m${index}`,
+    title: `Aviso ${index}`,
+    read: false,
+  }));
+const titles = () =>
+  screen
+    .getAllByRole("listitem")
+    .map((item) => item.textContent?.match(/Aviso \d+/)?.[0]);
 
 const showMessage = vi.fn();
 const renderBell = () =>
@@ -219,6 +233,66 @@ describe("NotificationsBell", () => {
 
     expect(await notice("Invitación aceptada")).toBeTruthy();
     expect(document.activeElement?.textContent).toBe("Avisos");
+  });
+
+  it("adds the next page below with «Ver más», until there are no more", async () => {
+    api.state.notices = many(25);
+    const user = await openBell();
+    await notice("Aviso 0");
+    expect(titles()).toHaveLength(20);
+
+    await user.click(screen.getByRole("button", { name: "Ver más" }));
+
+    await notice("Aviso 24");
+    expect(titles()).toEqual(many(25).map((n) => n.title));
+    expect(api.list).toHaveBeenLastCalledWith({ page: 1, size: 20 });
+    expect(screen.queryByRole("button", { name: "Ver más" })).toBeNull();
+    expect(document.activeElement?.textContent).toContain("Aviso 20");
+  });
+
+  it("neither repeats nor skips a notice when one arrives between pages", async () => {
+    api.state.notices = many(25);
+    const user = await openBell();
+    await notice("Aviso 0");
+
+    const arrived = { ...old, id: "new", title: "Aviso 99" };
+    api.state.notices = [arrived, ...api.state.notices];
+    await user.click(screen.getByRole("button", { name: "Ver más" }));
+
+    await notice("Aviso 99");
+    expect(titles()).toEqual([arrived, ...many(25)].map((n) => n.title));
+  });
+
+  it("keeps what is shown when the next page fails, and tries again", async () => {
+    api.state.notices = many(25);
+    const user = await openBell();
+    await notice("Aviso 0");
+    api.list.mockRejectedValueOnce(new Error("sin red"));
+
+    await user.click(screen.getByRole("button", { name: "Ver más" }));
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "No se pudieron cargar más avisos.",
+    );
+    expect(titles()).toHaveLength(20);
+
+    await user.click(screen.getByRole("button", { name: "Ver más" }));
+    await notice("Aviso 24");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("marks as read the notices of every page shown", async () => {
+    api.state.notices = many(25);
+    const user = await openBell();
+    await notice("Aviso 0");
+    await user.click(screen.getByRole("button", { name: "Ver más" }));
+    await notice("Aviso 24");
+
+    await user.click(
+      screen.getByRole("button", { name: "Marcar todo como leído" }),
+    );
+
+    await waitFor(() => expect(screen.queryByText("Nuevo")).toBeNull());
+    expect(titles()).toHaveLength(25);
   });
 
   it("asks for the count every minute, only while the tab is visible", async () => {
