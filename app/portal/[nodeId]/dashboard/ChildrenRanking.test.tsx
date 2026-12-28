@@ -30,6 +30,10 @@ describe("ChildrenRanking", () => {
     );
 
     await waitFor(() => expect(screen.getByText("Por grupo")).toBeTruthy());
+    // The one with more people goes first, each with its number.
+    expect(
+      screen.getAllByRole("listitem").map((item) => item.textContent),
+    ).toEqual(["Grupo B20", "Grupo A5"]);
 
     expect(api.getOrganizationsByIdGrowthRange).toHaveBeenCalledWith("a", {
       startDate: "2026-10-24",
