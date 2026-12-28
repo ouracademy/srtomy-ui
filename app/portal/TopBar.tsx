@@ -5,6 +5,8 @@ import { Box, Breadcrumbs, Typography } from "@mui/material";
 import type { OrganizationNode } from "@/app/(components)/organizationTree";
 import { AssistantTrigger } from "./assistant/AssistantProvider";
 import { EventsBell } from "./EventsBell";
+import { useFlag } from "./flags/FlagsProvider";
+import { NotificationsBell } from "./NotificationsBell";
 import { OrganizationSwitcher } from "./OrganizationSwitcher";
 import { UserMenu } from "./UserMenu";
 import { useSoleLocation } from "./useSoleLocation";
@@ -29,6 +31,7 @@ export const TopBar = ({
   billingChurchId,
 }: TopBarProps) => {
   const { atSole } = useSoleLocation();
+  const notificationsOn = useFlag("release_notifications");
   const crumbs = [
     // The only location of a church is left out: the church stands for both.
     ...path.filter((node) => !atSole(node.id)).map((node) => node.name ?? ""),
@@ -89,7 +92,7 @@ export const TopBar = ({
         )}
       </Box>
       <AssistantTrigger />
-      <EventsBell />
+      {notificationsOn ? <NotificationsBell /> : <EventsBell />}
       <UserMenu nodeId={nodeId} billingChurchId={billingChurchId} />
     </Box>
   );

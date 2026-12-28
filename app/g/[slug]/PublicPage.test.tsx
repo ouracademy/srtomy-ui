@@ -127,6 +127,7 @@ describe("PublicPage of a church with several locations", () => {
               schedule: "Domingos 9 am",
             },
             { name: "Sede Este", slug: "este-slug" },
+            { name: "Sede sin enlace" },
           ],
         }}
       />,
@@ -138,6 +139,7 @@ describe("PublicPage of a church with several locations", () => {
     ).toBe("/g/sur-slug");
     expect(within(list).getByText("Av. 2 · Domingos 9 am")).toBeTruthy();
     expect(within(list).getByRole("link", { name: "Sede Este" })).toBeTruthy();
+    expect(within(list).getByText("Sede sin enlace")).toBeTruthy();
   });
 
   it("has no list without them", () => {

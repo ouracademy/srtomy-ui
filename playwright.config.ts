@@ -81,8 +81,9 @@ export default defineConfig({
         // FLAGS_FIXED_VALUES here, e.g. '{"release_<feature>":true}'.
         // release_plans_and_payments: tests/billing.spec.ts.
         // release_single_location: tests/single-location.spec.ts.
+        // release_notifications: tests/notifications.spec.ts.
         FLAGS_FIXED_VALUES:
-          '{"release_plans_and_payments":true,"release_single_location":true}',
+          '{"release_plans_and_payments":true,"release_single_location":true,"release_notifications":true}',
       },
     },
   ],

@@ -60,21 +60,6 @@ Lo que se dejó fuera del asistente del portal y del agente unificado. Plan y de
 - **Conversación del portal guardada en el servidor**: hoy vive en la pestaña; guardarla permitiría seguirla en otro dispositivo, pero conserva datos de personas y necesita retención acordada.
 - **Activar las trazas de LangSmith con iglesias reales**: falta que el dueño elija región y retención; al activarlas, revisar la política de privacidad (hoy solo nombra a Claude).
 
-## Trabajo futuro: centro de notificaciones (campana)
-
-No se construye en 005-009; queda documentado para no perder la idea. Una campana en la cabecera de la app, **genérica**: no pensada solo para invitaciones, sino para cualquier aviso dirigido a un usuario.
-
-- **Modelo**: tabla `app_notification` (`id`, `user_id`, `type`, `payload` JSON, `created_at`, `read_at`), con tipo y datos mínimos para armar el texto y el enlace en la UI. El módulo `notification` (hoy solo el `EmailGateway`) crece con un `NotificationGateway` por canal: campana, correo y, más adelante, push.
-- **API**: `GET /v1/me/notifications` (paginado, con contador de no leídas), `POST /v1/me/notifications/{id}/read` y `POST /v1/me/notifications/read-all`. La UI consulta el contador con SWR (polling suave) y abre un menú con la lista.
-- **Tipos iniciales**:
-  - Invitación aceptada: avisa a quien invitó ("Ana aceptó tu invitación a la sede X").
-  - Invitación recibida: avisa al invitado que ya tiene cuenta ("Te invitaron a unirte a la iglesia XYZ"), con acceso directo a aceptar. Sustituye al aviso solo por correo y alimenta «Mi espacio» (008).
-  - Cumpleaños cercanos: se calculan desde `person.birthdate` con un job diario por nodo, solo para quienes tienen permiso de ver a las personas (y sin exponer menores a quien no deba verlos, según la regla de visibilidad de la 006). Cada usuario puede silenciarlos.
-  - Avisos del sistema: mantenimiento, novedades y cambios de términos, enviados por el equipo a todos o a un grupo de usuarios.
-  - Otros candidatos: evento compartido contigo (007), inscripción nueva a un curso, cargo asignado o retirado.
-- **Preferencias**: pantalla para elegir qué tipos recibir y por qué canal; los avisos del sistema no se pueden silenciar.
-- **Decisiones abiertas**: retención (p. ej. 90 días), si el cumpleaños se genera al vuelo (sin guardar filas) y si hace falta tiempo real (SSE) o basta el polling.
-
 ## Trabajo futuro: pantalla del evento
 
 La pantalla del evento se rediseñó con un encabezado de color, dos pestañas (Detalle y Asistencia) y el programa como calendario donde se crean sesiones arrastrando. Queda para después, sin construir:

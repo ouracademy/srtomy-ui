@@ -282,7 +282,7 @@
           "people"
         ],
         "summary": "Removes a person from a node and from what hangs from it.",
-        "description": "Removes a person from a node and from what hangs from it. From the church itself it removes them from the church altogether; if the person has an account it answers 409 `PERSON_HAS_ACCOUNT` until `confirmUnlinkUser` is sent. Needs `members.delete` on the node.",
+        "description": "Removes a person from a node and from what hangs from it. From the church itself it removes them from the church altogether; if the person has an account it answers 409 `PERSON_HAS_ACCOUNT` until `confirmUnlinkUser` is sent. Needs `members.delete` on the node. While the single-location function is available, removing from the only location of a church is removing from the church, and the permission is then needed on the church.",
         "operationId": "delete_1",
         "parameters": [
           {
@@ -1341,7 +1341,7 @@
           "people"
         ],
         "summary": "Registers a new person in a node and returns their id.",
-        "description": "Registers a new person in a node and returns their id. Look for people who look alike first (`GET /v1/people/matches`) so nobody is registered twice. Needs `members.write` on the node.",
+        "description": "Registers a new person in a node and returns their id. Look for people who look alike first (`GET /v1/people/matches`) so nobody is registered twice. Needs `members.write` on the node. When the church already has as many people as its plan allows, it answers 402 `limit.people` and nobody is registered.",
         "operationId": "create",
         "requestBody": {
           "content": {
@@ -1374,7 +1374,7 @@
           "people"
         ],
         "summary": "Brings back a removed person as a visitor of a node.",
-        "description": "Brings back a removed person as a visitor of a node. It is a new membership; their history is kept. Needs `members.write` on the node.",
+        "description": "Brings back a removed person as a visitor of a node. It is a new membership; their history is kept. Needs `members.write` on the node. When the church already has as many people as its plan allows and does not count this person, it answers 402 `limit.people`.",
         "operationId": "restore",
         "parameters": [
           {
@@ -1837,7 +1837,7 @@
           "organizations"
         ],
         "summary": "Creates a location (sede) under a church.",
-        "description": "Creates a location (sede) under a church. Needs `org.create_child` on the church.",
+        "description": "Creates a location (sede) under a church. Needs `org.create_child` on the church. When the church already has as many locations as its plan allows, it answers 402 `limit.locations`.",
         "operationId": "createLocation",
         "requestBody": {
           "content": {
@@ -1895,13 +1895,55 @@
         }
       }
     },
+    "/v1/me/notifications/{id}/read": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Marks one notice of the signed-in user as read; marking it again changes nothing.",
+        "description": "Marks one notice of the signed-in user as read; marking it again changes nothing. Answers 404 if the user has no such notice or notices are not available.",
+        "operationId": "markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the notice, from the list of notices.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/v1/me/notifications/read-all": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Marks every notice of the signed-in user as read.",
+        "description": "Marks every notice of the signed-in user as read. Answers 404 while notices are not available.",
+        "operationId": "markAllRead",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/v1/me/invitations/{id}/accept": {
       "post": {
         "tags": [
           "invitations"
         ],
         "summary": "Accepts one of the invitations waiting for the signed-in user.",
-        "description": "Accepts one of the invitations waiting for the signed-in user. The user becomes that person of the node.",
+        "description": "Accepts one of the invitations waiting for the signed-in user. The user becomes that person of the node. When accepting has to create the person's record and the church already has as many people as its plan allows, it answers 402 `limit.people` and the invitation is not accepted.",
         "operationId": "acceptMine",
         "parameters": [
           {
@@ -1966,7 +2008,7 @@
           "invitations"
         ],
         "summary": "Accepts an invitation with the token of its link.",
-        "description": "Accepts an invitation with the token of its link. The signed-in user's verified email must be the invited one; the user then becomes that person of the node.",
+        "description": "Accepts an invitation with the token of its link. The signed-in user's verified email must be the invited one; the user then becomes that person of the node. When accepting has to create the person's record and the church already has as many people as its plan allows, it answers 402 `limit.people` and the invitation is not accepted.",
         "operationId": "accept",
         "parameters": [
           {
@@ -2246,7 +2288,7 @@
           "events"
         ],
         "summary": "Registers someone who comes for the first time as a visitor of the node of the event and marks them present.",
-        "description": "Registers someone who comes for the first time as a visitor of the node of the event and marks them present. Returns the id of the new person. Needs `attendance.write`.",
+        "description": "Registers someone who comes for the first time as a visitor of the node of the event and marks them present. Returns the id of the new person. Needs `attendance.write`. When the church already has as many people as its plan allows, it answers 402 `limit.people` and nobody is registered.",
         "operationId": "addVisitor",
         "parameters": [
           {
@@ -2971,8 +3013,8 @@
         "tags": [
           "billing"
         ],
-        "summary": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year, and which paid features (Excel export, group emails and the like, own WhatsApp number) the church may use today.",
-        "description": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, and every plan with what it includes and what it costs a month and a year, and which paid features (Excel export, group emails and the like, own WhatsApp number) the church may use today. During the first 15 days of a church the plan is COMPLETE with status TRIAL, and the answer says when the trial ends and how many days are left. Answers 404 while plans are not available. Needs `org.read`.",
+        "summary": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, the AI assistant messages and WhatsApp reminders used this month against theirs (the reminders used may exceed their maximum if the plan dropped during the month), and every plan with what it includes and what it costs a month and a year, and which paid features (Excel export, group emails and the like, own WhatsApp number) the church may use today.",
+        "description": "Shows the plan of the church: the plan it is on (FREE, BASIC or COMPLETE) and its status, how many people and locations it uses against the maximum of the plan, the AI assistant messages and WhatsApp reminders used this month against theirs (the reminders used may exceed their maximum if the plan dropped during the month), and every plan with what it includes and what it costs a month and a year, and which paid features (Excel export, group emails and the like, own WhatsApp number) the church may use today. During the first 15 days of a church the plan is COMPLETE with status TRIAL, and the answer says when the trial ends and how many days are left. Answers 404 while plans are not available. Needs `org.read`.",
         "operationId": "get_2",
         "parameters": [
           {
@@ -3181,7 +3223,7 @@
           "me"
         ],
         "summary": "Lists the permissions the signed-in user holds on a node, inherited ones included.",
-        "description": "Lists the permissions the signed-in user holds on a node, inherited ones included. They are values such as `members.read` or `events.write`.",
+        "description": "Lists the permissions the signed-in user holds on a node, inherited ones included. They are values such as `members.read` or `events.write`. While the single-location function is available, on the only location of a church `members.delete` is listed only if the user holds it on the church, because removing there is removing from the church.",
         "operationId": "permissions",
         "parameters": [
           {
@@ -3218,7 +3260,7 @@
           "me"
         ],
         "summary": "Lists the churches, locations, groups and ministries the signed-in user can reach, with the parent of each one and the roles the user has there.",
-        "description": "Lists the churches, locations, groups and ministries the signed-in user can reach, with the parent of each one and the roles the user has there. Start here to find the ids of the nodes.",
+        "description": "Lists the churches, locations, groups and ministries the signed-in user can reach, with the parent of each one and the roles the user has there. A church row may also say how many locations it has (`locationCount`). Start here to find the ids of the nodes.",
         "operationId": "organizations",
         "responses": {
           "200": {
@@ -3230,6 +3272,86 @@
                   "items": {
                     "$ref": "#/components/schemas/MyOrganizationResponse"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Lists the signed-in user's notices of the last 90 days, newest first, each with its title, text, date, whether it was read and the screen it links to.",
+        "description": "Lists the signed-in user's notices of the last 90 days, newest first, each with its title, text, date, whether it was read and the screen it links to. Answers 404 while notices are not available.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index (0..N)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The size of the page to be returned",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/notifications/unread-count": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Counts the signed-in user's unread notices of the last 90 days.",
+        "description": "Counts the signed-in user's unread notices of the last 90 days. Answers 404 while notices are not available.",
+        "operationId": "unreadCount",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadNotificationsResponse"
                 }
               }
             }
@@ -3339,8 +3461,8 @@
         "tags": [
           "iam"
         ],
-        "summary": "Lists every permission an access level may include, grouped by what it is about (people, events, attendance...).",
-        "description": "Lists every permission an access level may include, grouped by what it is about (people, events, attendance...).",
+        "summary": "Lists every permission an access level may include, grouped by what it is about (people, events, attendance...), each with its value and its Spanish name.",
+        "description": "Lists every permission an access level may include, grouped by what it is about (people, events, attendance...), each with its value and its Spanish name.",
         "operationId": "permissions_1",
         "responses": {
           "200": {
@@ -5702,7 +5824,7 @@
       },
       "PublicPageResponse": {
         "type": "object",
-        "description": "The public page of a node, with only adults named; see `GetPublicPageResult`.",
+        "description": "The public page of a node, with only adults named; see `GetPublicPageResult`. `canonicalSlug` and `locations` are absent when they do not apply.",
         "properties": {
           "name": {
             "type": "string"
@@ -5753,14 +5875,12 @@
             "$ref": "#/components/schemas/OrgChartNode"
           },
           "canonicalSlug": {
-            "type": "string",
-            "description": "The page to show instead of this one, when there is one."
+            "type": "string"
           },
           "locations": {
             "type": "array",
-            "description": "The public locations of a church with two or more.",
             "items": {
-              "$ref": "#/components/schemas/PublicLocation"
+              "$ref": "#/components/schemas/Location"
             }
           }
         }
@@ -6650,6 +6770,16 @@
             "format": "int32",
             "description": "messages the AI assistant may answer each month on the plan"
           },
+          "whatsappReminders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp reminders queued for the church this month (the calendar of Lima); higher than maxWhatsappReminders when the plan dropped during the month, such as at the end of the trial"
+          },
+          "maxWhatsappReminders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp reminders the plan allows each month; 0 when it has none"
+          },
           "plans": {
             "type": "array",
             "description": "every plan with what it includes and what it costs, to compare them",
@@ -6718,6 +6848,11 @@
           "yearlyPrice": {
             "type": "number",
             "description": "what a year costs; null when the plan cannot be paid by the year"
+          },
+          "whatsappReminders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "WhatsApp reminders a month; 0 when the plan has none"
           },
           "features": {
             "type": "array",
@@ -6904,8 +7039,121 @@
           },
           "locationCount": {
             "type": "integer",
-            "format": "int32",
-            "description": "How many locations the church has; only on church rows."
+            "format": "int64",
+            "description": "How many locations the church has, counting those the user cannot see. Only on church rows, and absent while the single-location function is not available."
+          }
+        }
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "description": "A notice of the signed-in user.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the notice, to mark it as read."
+          },
+          "type": {
+            "type": "string",
+            "description": "What kind of notice it is, such as `INVITATION_ACCEPTED`."
+          },
+          "title": {
+            "type": "string",
+            "description": "Short title, in Spanish, ready to show."
+          },
+          "text": {
+            "type": "string",
+            "description": "What happened, in Spanish, ready to show."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it happened."
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the user already read it."
+          },
+          "target": {
+            "$ref": "#/components/schemas/Target",
+            "description": "What the notice is about, to link to it."
+          }
+        }
+      },
+      "PageNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Target": {
+        "type": "object",
+        "description": "The screen a notice links to.",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "description": "`PERSON` (the record of a person in a node) or `ORGANIZATION` (the node)."
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the node."
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the person, only for `PERSON`."
+          }
+        }
+      },
+      "UnreadNotificationsResponse": {
+        "type": "object",
+        "description": "The number on the bell.",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many notices of the last 90 days the user has not read."
           }
         }
       },
@@ -6997,15 +7245,25 @@
       },
       "PermissionGroupResponse": {
         "type": "object",
+        "description": "The permissions about one thing.",
         "properties": {
           "resource": {
-            "type": "string"
+            "type": "string",
+            "description": "What they are about, such as `members`."
           },
           "permissions": {
             "type": "array",
+            "description": "The permission values, such as `members.read`.",
             "items": {
               "type": "string"
             }
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The Spanish name of each permission value."
           }
         }
       },
@@ -7320,8 +7578,9 @@
           }
         }
       },
-      "PublicLocation": {
+      "Location": {
         "type": "object",
+        "description": "A public location of a church with two or more; `slug` links to its own page.",
         "properties": {
           "name": {
             "type": "string"
@@ -7335,11 +7594,7 @@
           "schedule": {
             "type": "string"
           }
-        },
-        "required": [
-          "name",
-          "slug"
-        ]
+        }
       }
     }
   }
