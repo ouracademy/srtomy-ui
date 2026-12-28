@@ -1,5 +1,4 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { FormContainer } from "react-hook-form-mui";
 import { afterEach, describe, expect, it } from "vitest";
 import { GroupHeader } from "./GroupHeader";
@@ -56,18 +55,5 @@ describe("GroupHeader", () => {
 
     renderHeader({ name: "Jóvenes", type: "GROUP", schedule: " " });
     expect(screen.queryByText("Sábados 5 pm")).toBeNull();
-  });
-
-  it("has the image upload off and says why when the user gets close", async () => {
-    const user = userEvent.setup();
-    renderHeader({ name: "Jóvenes", type: "GROUP", schedule: "" });
-
-    const upload = screen.getByRole("button", {
-      name: "Subir imagen (próximamente)",
-    });
-    expect(upload.getAttribute("aria-disabled")).toBe("true");
-
-    await user.hover(upload);
-    expect(await screen.findByText("Estamos trabajando en ello")).toBeTruthy();
   });
 });

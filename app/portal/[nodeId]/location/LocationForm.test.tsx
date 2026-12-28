@@ -31,31 +31,14 @@ const setup = () => {
 };
 
 describe("LocationForm", () => {
-  it("offers the links of the networks in a folded block with its title", () => {
-    setup();
-
-    const toggle = screen.getByRole("button", {
-      name: /Redes sociales y sitio web/,
-    });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(
-      screen.getByText(
-        "Sitio, Facebook, Instagram, YouTube y TikTok · opcional",
-      ),
-    ).toBeTruthy();
-  });
-
-  it("saves a link typed in the block of the networks", async () => {
+  it("saves a link typed for a network", async () => {
     const { submit, user } = setup();
 
-    await user.click(
-      screen.getByRole("button", { name: /Redes sociales y sitio web/ }),
-    );
     await user.type(
       screen.getByRole("textbox", { name: "Facebook" }),
       "https://facebook.com/sedenorte",
     );
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(submit).toHaveBeenCalledOnce();
     expect(submit.mock.calls[0]![0]).toMatchObject({
@@ -64,47 +47,51 @@ describe("LocationForm", () => {
     });
   });
 
-  it("opens the block of the networks when a link is wrong", async () => {
+  it("says why a wrong link is not saved", async () => {
     const { submit, user } = setup();
 
-    await user.click(
-      screen.getByRole("button", { name: /Redes sociales y sitio web/ }),
-    );
     await user.type(
       screen.getByRole("textbox", { name: "Sitio web" }),
       "sitio",
     );
-    await user.click(
-      screen.getByRole("button", { name: /Redes sociales y sitio web/ }),
-    );
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(
       await screen.findByText(
         "Debe ser un enlace que empiece con http:// o https://",
       ),
     ).toBeTruthy();
-    expect(
-      screen
-        .getByRole("button", { name: /Redes sociales y sitio web/ })
-        .getAttribute("aria-expanded"),
-    ).toBe("true");
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("keeps the schedule and visibility block as it was", () => {
+  it("is split in sections with a title each", () => {
     setup();
 
-    expect(
-      screen.getByRole("button", { name: /Horario y visibilidad/ }),
-    ).toBeTruthy();
+    for (const name of [
+      "Identidad",
+      "Redes sociales y sitio web",
+      "Horario",
+      "Visibilidad",
+    ]) {
+      expect(screen.getByRole("heading", { name })).toBeTruthy();
+    }
+  });
+
+  it("marks only the name as required, and says what the mark means", () => {
+    setup();
+
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toBeRequired();
+    for (const name of ["Dirección", "Horario de reunión", "Sitio web"]) {
+      expect(screen.getByRole("textbox", { name })).not.toBeRequired();
+    }
+    expect(screen.getByText("Los campos con * son obligatorios.")).toBeTruthy();
   });
 
   it("asks for a name before saving", async () => {
     const { submit, user } = setup();
 
     await user.clear(screen.getByRole("textbox", { name: "Nombre" }));
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(await screen.findByText("Por favor ingrese el nombre")).toBeTruthy();
     expect(submit).not.toHaveBeenCalled();
@@ -120,6 +107,8 @@ describe("LocationForm", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Guardar cambios" }),
+    ).toBeNull();
   });
 });

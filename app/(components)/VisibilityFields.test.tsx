@@ -2,7 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FormContainer } from "react-hook-form-mui";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GroupVisibilitySection } from "./GroupVisibilitySection";
+import { VisibilitySection } from "./VisibilityFields";
 
 afterEach(cleanup);
 
@@ -17,13 +17,13 @@ const setup = ({
 } = {}) => {
   render(
     <FormContainer defaultValues={{ memberVisibility: visibility }}>
-      <GroupVisibilitySection {...props} />
+      <VisibilitySection {...props} />
     </FormContainer>,
   );
   return userEvent.setup();
 };
 
-describe("GroupVisibilitySection", () => {
+describe("VisibilitySection", () => {
   it("offers one option per audience, each with its explanation", () => {
     setup();
 
@@ -85,6 +85,25 @@ describe("GroupVisibilitySection", () => {
     setup({ onCopy: vi.fn() });
 
     expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("offers the org chart switch only when asked", () => {
+    setup();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    cleanup();
+
+    render(
+      <FormContainer
+        defaultValues={{ memberVisibility: "PUBLIC", showOrgChart: true }}
+      >
+        <VisibilitySection orgChart />
+      </FormContainer>,
+    );
+    expect(
+      screen.getByRole("checkbox", {
+        name: "Mostrar el organigrama en la página pública",
+      }),
+    ).toBeChecked();
   });
 
   it("explains that minors are never shown", () => {
