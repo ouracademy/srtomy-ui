@@ -163,6 +163,9 @@ async function mockCurrentUser(page: import("@playwright/test").Page) {
       : route.fallback(),
   );
   await page.route("**/v1/me/invitations", (route) => route.fulfill(json([])));
+  await page.route("**/v1/me/notifications/unread-count", (route) =>
+    route.fulfill(json({ count: 0 })),
+  );
   await page.route("**/v1/me/shared-events", (route) =>
     route.fulfill(json([])),
   );
