@@ -34,7 +34,15 @@ export const ApprovalCard = ({ part, onRespond, busy }: ApprovalCardProps) => {
       icon={false}
       role="group"
       aria-label={deletion ? "Confirmar eliminación" : "Confirmar acción"}
-      sx={{ alignItems: "flex-start", width: "100%" }}
+      variant="outlined"
+      sx={{
+        alignItems: "flex-start",
+        width: "100%",
+        borderRadius: "16px",
+        borderColor: deletion ? "error.main" : "divider",
+        bgcolor: deletion ? "error.soft" : "background.paper",
+        color: "text.primary",
+      }}
     >
       <Stack spacing={1.5}>
         {/* The server writes the whole action, a line per datum. */}
@@ -44,7 +52,6 @@ export const ApprovalCard = ({ part, onRespond, busy }: ApprovalCardProps) => {
         <Stack direction="row" spacing={1}>
           <Button
             variant="contained"
-            size="small"
             color={deletion ? "error" : "primary"}
             loading={busy && approval.approved === true}
             disabled={answered}
@@ -54,7 +61,6 @@ export const ApprovalCard = ({ part, onRespond, busy }: ApprovalCardProps) => {
           </Button>
           <Button
             variant="outlined"
-            size="small"
             color="inherit"
             loading={busy && approval.approved === false}
             disabled={answered}

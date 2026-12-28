@@ -217,7 +217,7 @@ test.describe("Eventos › Asistencia", story, () => {
     await expect(
       page.getByRole("heading", { name: "Culto dominical", level: 1 }),
     ).toBeVisible();
-    await page.getByLabel("Su nombre (opcional)").fill("Rosa Díaz");
+    await page.getByLabel("Su nombre").fill("Rosa Díaz");
     await page.getByRole("button", { name: "Marcar mi asistencia" }).click();
 
     await expect(

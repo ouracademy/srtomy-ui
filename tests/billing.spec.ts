@@ -89,7 +89,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
     await page.getByRole("menuitem", { name: "Plan y pagos" }).click();
 
     await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
-    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+    await expect(page.getByLabel("Tu plan actual")).toContainText("Gratis");
     await expect(page.getByText("50 de 50 personas")).toBeVisible();
     await expect(page.getByText("1 de 1 sede")).toBeVisible();
 
@@ -140,7 +140,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
   }) => {
     // On a screen that loads with its data mocked, so the picture is not of an error.
     await page.goto(`/portal/${CHURCH_ID}/billing`);
-    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+    await expect(page.getByLabel("Tu plan actual")).toContainText("Gratis");
     await expect(page.getByRole("link", { name: "Personas" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Plan y pagos" })).toHaveCount(
       0,
@@ -148,6 +148,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
 
     await page.getByRole("button", { name: "E2E User" }).click();
     await expect(page.getByRole("menuitem")).toHaveText([
+      "Mi espacio",
       "Perfil",
       "Plan y pagos",
       "Cerrar sesión",
@@ -255,7 +256,7 @@ test.describe(
       await page.getByRole("button", { name: "Guardar" }).click();
       await dialog.getByRole("link", { name: "Ver planes" }).click();
       await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
-      await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+      await expect(page.getByLabel("Tu plan actual")).toContainText("Gratis");
       await expect(dialog).toBeHidden();
       await capture(page, "«Plan y pagos» después de «Ver planes»");
     });

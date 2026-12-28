@@ -87,3 +87,21 @@ describe("AddVisitorDialog", () => {
     expect(add).not.toHaveBeenCalled();
   });
 });
+
+describe("AddVisitorDialog required fields", () => {
+  it("asks for the first name only and says what the asterisk means", () => {
+    setup();
+
+    expect(screen.getByLabelText(/Nombre del visitante/)).toBeRequired();
+    for (const name of [
+      "Apellido del visitante",
+      "Teléfono del visitante",
+      "Correo del visitante",
+    ]) {
+      expect(screen.getByLabelText(name)).not.toBeRequired();
+    }
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+  });
+});

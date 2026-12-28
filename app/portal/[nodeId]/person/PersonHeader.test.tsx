@@ -38,6 +38,29 @@ describe("PersonHeader", () => {
     expect(screen.getByRole("heading", { name: "Nueva persona" })).toBeTruthy();
   });
 
+  it("says how the person stands: a member once they hold a position", () => {
+    const Standing = () => {
+      const methods = useForm({
+        defaultValues: {
+          firstName: "Ana",
+          lastName: "Diaz",
+          memberState: "VISITOR",
+          positions: [{ id: "p1", label: "Pastor" }],
+        },
+      });
+      return (
+        <FormProvider {...methods}>
+          <PersonHeader subtitle="" />
+        </FormProvider>
+      );
+    };
+    render(<Standing />);
+
+    expect(screen.getByText("Miembro")).toBeTruthy();
+    expect(screen.getByText("Pastor")).toBeTruthy();
+    expect(screen.queryByText("Visitante")).toBeNull();
+  });
+
   it("has the photo button off and explains why", async () => {
     const user = userEvent.setup();
     render(<Wrapper firstName="a" lastName="b" />);

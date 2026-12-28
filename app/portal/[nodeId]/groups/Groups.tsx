@@ -1,16 +1,6 @@
 "use client";
 
-import SearchIcon from "@mui/icons-material/Search";
-import {
-  Box,
-  Chip,
-  InputAdornment,
-  List,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import React from "react";
 import { useDebounce } from "use-debounce";
@@ -27,8 +17,13 @@ import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { DEBOUNCE_WAIT_MS } from "@/app/(components)/helpers/debouncing";
 import { searchQueryFor } from "@/app/(components)/searchQuery";
 import { childrenLabels } from "@/app/(components)/childrenLabels";
+import { EmptyState } from "@/app/(components)/EmptyState";
+import { PageHeader } from "@/app/(components)/PageHeader";
+import { SearchField } from "@/app/(components)/SearchField";
+import { SegmentedFilter } from "@/app/(components)/SegmentedFilter";
 import { filterByName } from "./filterByName";
 import { GroupRow, type GroupToDelete } from "./GroupRow";
+import { useHeadcounts } from "./useHeadcounts";
 
 type GroupsProps = {
   nodeId: string;
@@ -38,6 +33,8 @@ type GroupsProps = {
   insideGroup?: boolean;
   canCreate?: boolean;
   canDelete?: boolean;
+  // How many people each has; only for who can see people.
+  canCountPeople?: boolean;
 };
 
 type TypeFilter = "" | "GROUP" | "MINISTRY";
@@ -56,6 +53,7 @@ export function Groups({
   insideGroup = false,
   canCreate = false,
   canDelete = false,
+  canCountPeople = false,
 }: GroupsProps) {
   const [groupToDelete, setGroupToDelete] =
     React.useState<GroupToDelete | null>(null);
@@ -82,6 +80,10 @@ export function Groups({
     mutate,
   } = useGetOrganizationsByIdChilds(nodeId);
   const alert = React.useContext(SnackbarContext);
+  const headcounts = useHeadcounts(
+    (groups ?? []).flatMap((group) => (group.id ? [group.id] : [])),
+    canCountPeople,
+  );
   const labels = childrenLabels(isChurch, insideGroup);
   // Groups and ministries come mixed only in a sede.
   const canFilterByType = !isChurch && !insideGroup;
@@ -123,117 +125,79 @@ export function Groups({
     : emptyCreateHint;
 
   return (
-    <Stack spacing={2.5} sx={{ maxWidth: 760 }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-          gap: 1.5,
-        }}
-      >
-        <Box>
-          <Typography variant="h4" component="h1">
-            {labels.title}
-          </Typography>
-          <Typography sx={{ color: "text.secondary" }}>
-            {labels.subtitle}
-          </Typography>
-        </Box>
-        {canCreate && (
-          <AddButton
-            href={`/portal/${nodeId}/location/${isChurch ? "new" : "groups/create"}`}
-          >
-            {labels.create}
-          </AddButton>
-        )}
-      </Box>
+    <Box>
+      <PageHeader
+        title={labels.title}
+        subtitle={labels.subtitle}
+        actions={
+          canCreate && (
+            <AddButton
+              href={`/portal/${nodeId}/location/${isChurch ? "new" : "groups/create"}`}
+            >
+              {labels.create}
+            </AddButton>
+          )
+        }
+      />
 
-      <Paper variant="outlined" sx={{ borderRadius: 5, overflow: "hidden" }}>
-        <Stack spacing={1.75} sx={{ p: 2.25, pb: 1.75 }}>
-          <TextField
-            hiddenLabel
-            variant="outlined"
-            placeholder="Buscar por nombre"
-            fullWidth
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            slotProps={{
-              input: {
-                sx: { borderRadius: 3 },
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              },
-              htmlInput: { "aria-label": "Buscar por nombre" },
-            }}
+      <Stack
+        direction="row"
+        sx={{ flexWrap: "wrap", alignItems: "center", gap: 1.5, mb: 3 }}
+      >
+        <SearchField
+          label="Buscar por nombre"
+          value={search}
+          onChange={setSearch}
+          sx={{ flex: "1 1 280px" }}
+        />
+        {canFilterByType && (
+          <SegmentedFilter
+            label="Filtrar por tipo"
+            value={typeFilter}
+            options={typeFilters.map(({ value, label }) => ({
+              value,
+              label: `${label} ${countOf(value)}`,
+            }))}
+            onChange={setTypeFilter}
           />
-          {canFilterByType && (
-            <Stack
-              direction="row"
-              role="group"
-              aria-label="Filtrar por tipo"
-              sx={{ flexWrap: "wrap", gap: 1 }}
-            >
-              {typeFilters.map(({ value, label }) => {
-                const selected = typeFilter === value;
-                return (
-                  <Chip
-                    key={value}
-                    label={`${label} ${countOf(value)}`}
-                    clickable
-                    aria-pressed={selected}
-                    color={selected ? "primary" : "default"}
-                    variant={selected ? "filled" : "outlined"}
-                    onClick={() => setTypeFilter(value)}
-                  />
-                );
-              })}
-            </Stack>
-          )}
-        </Stack>
-        {rows.length === 0 ? (
-          <Box sx={{ px: 2, py: 5, textAlign: "center" }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
-              {filtered ? "No encontramos ninguno" : "Aún no hay nada aquí"}
-            </Typography>
-            <Typography sx={{ color: "text.secondary" }}>
-              {emptyDescription}
-            </Typography>
-          </Box>
-        ) : (
-          <>
-            <List
-              aria-label={labels.title}
-              sx={{ px: 1, pb: 1, pt: 0, display: "grid", gap: 0.25 }}
-            >
-              {rows.map((group) => (
-                <GroupRow
-                  key={group.id}
-                  group={group}
-                  canDelete={canDelete && !isChurch}
-                  onDelete={setGroupToDelete}
-                />
-              ))}
-            </List>
-            <Typography
-              variant="body2"
-              sx={{
-                color: "text.secondary",
-                px: 2.25,
-                py: 1.5,
-                borderTop: 1,
-                borderColor: "divider",
-              }}
-            >
-              Mostrando {rows.length} de {groups.length}
-            </Typography>
-          </>
         )}
-      </Paper>
+      </Stack>
+
+      {rows.length === 0 ? (
+        <EmptyState
+          title={filtered ? "No encontramos ninguno" : "Aún no hay nada aquí"}
+          description={emptyDescription}
+        />
+      ) : (
+        <>
+          <Box
+            component="ul"
+            aria-label={labels.title}
+            sx={{
+              listStyle: "none",
+              m: 0,
+              p: 0,
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fill, minmax(min(260px, 100%), 1fr))",
+              gap: 2.5,
+            }}
+          >
+            {rows.map((group) => (
+              <GroupRow
+                key={group.id}
+                group={group}
+                people={headcounts?.get(group.id ?? "")}
+                canDelete={canDelete && !isChurch}
+                onDelete={setGroupToDelete}
+              />
+            ))}
+          </Box>
+          <Typography variant="body2" sx={{ color: "text.secondary", mt: 2 }}>
+            Mostrando {rows.length} de {groups.length}
+          </Typography>
+        </>
+      )}
       <DialogDeleteConfirmation
         open={groupToDelete !== null}
         close={() => setGroupToDelete(null)}
@@ -241,6 +205,6 @@ export function Groups({
         title={`¿Eliminar ${groupToDelete?.name ?? ""}?`}
         message="Esta acción no se puede deshacer."
       />
-    </Stack>
+    </Box>
   );
 }

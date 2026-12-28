@@ -4,7 +4,7 @@ const isoDateFormat = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d*)?$/;
 
 // The shape of a zoned date-time; parseISO then rejects impossible days.
 const isoZonedDateFormat =
-  /^([1-9]\d{3}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-][01]\d:[0-5]\d)$/;
+  /^([1-9]\d{3}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-][01]\d:[0-5]\d)$/;
 
 const isIsoDateString = (value: unknown): value is string =>
   typeof value === "string" && isoDateFormat.test(value);

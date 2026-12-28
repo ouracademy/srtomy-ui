@@ -73,10 +73,7 @@ describe("AttendanceSelfPage", () => {
       onMark: () => Promise.resolve({ kind: "VISITOR", alreadyMarked: false }),
     });
 
-    await user.type(
-      screen.getByLabelText("Su nombre (opcional)"),
-      "  Rosa Díaz ",
-    );
+    await user.type(screen.getByLabelText("Su nombre"), "  Rosa Díaz ");
     await user.click(
       screen.getByRole("button", { name: "Marcar mi asistencia" }),
     );
@@ -161,5 +158,21 @@ describe("AttendanceSelfPage", () => {
     expect(
       screen.queryByRole("button", { name: "Marcar mi asistencia" }),
     ).toBeNull();
+  });
+});
+
+describe("AttendanceSelfPage required fields", () => {
+  it("has none: the name can be left empty", () => {
+    render(
+      <AttendanceSelfPage
+        welcome={{ status: "OPEN", title: "Culto" }}
+        signedIn={false}
+        onSignIn={vi.fn()}
+        onMark={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("textbox")).not.toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
   });
 });

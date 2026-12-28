@@ -1,15 +1,10 @@
 "use client";
 
 import LoadingButton from "@mui/lab/LoadingButton";
-import {
-  Alert,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Stack, Typography } from "@mui/material";
 import React from "react";
+import { EmptyState } from "@/app/(components)/EmptyState";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { primaryButtonSx } from "@/app/(components)/buttonStyles";
 import {
   AcceptNameFields,
@@ -38,6 +33,16 @@ type PendingInvitationsProps = Readonly<{
   showEmpty?: boolean;
 }>;
 
+// Off the screen but still read aloud.
+const hiddenSx = {
+  position: "absolute",
+  width: "1px",
+  height: "1px",
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+} as const;
+
 // Invitations waiting for the email of the signed-in user, shown to someone
 // who has no church yet (or any time they open the portal home).
 export const PendingInvitations = ({
@@ -46,6 +51,7 @@ export const PendingInvitations = ({
   accept,
   showEmpty = false,
 }: PendingInvitationsProps) => {
+  const headingId = React.useId();
   const [flow, dispatch] = React.useReducer(acceptReducer, initialAcceptFlow);
   const [refusal, setRefusal] = React.useState<string | null>(null);
   const [name, setName] = React.useState<PersonName | null>(null);
@@ -76,59 +82,102 @@ export const PendingInvitations = ({
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
-      <Typography variant="h6" component="h2">
+    <Box
+      component="section"
+      aria-labelledby={headingId}
+      // On the portal home it sits on top of the form, which needs the air.
+      sx={{ mb: showEmpty ? 0 : 3 }}
+    >
+      {/* With invitations each notice speaks for itself: the title of the
+          section is only for who moves through the headings. */}
+      <Typography
+        id={headingId}
+        variant="h6"
+        component="h2"
+        sx={invitations.length === 0 ? { mb: 1.5 } : hiddenSx}
+      >
         Tienes invitaciones
       </Typography>
-      {refusal && <Alert severity="error">{refusal}</Alert>}
-      {invitations.length === 0 && (
-        <Typography
-          sx={{
-            color: "text.secondary",
-          }}
-        >
-          No tienes invitaciones pendientes.
-        </Typography>
+      {refusal && (
+        <Alert severity="error" sx={{ mb: 1.5 }}>
+          {refusal}
+        </Alert>
       )}
-      <List>
+      {invitations.length === 0 && (
+        <EmptyState title="No tienes invitaciones pendientes." />
+      )}
+      <Box
+        component="ul"
+        sx={{
+          listStyle: "none",
+          m: 0,
+          p: 0,
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.5,
+        }}
+      >
         {invitations.map((invitation) => (
-          <ListItem
+          <Box
+            component="li"
             key={invitation.id}
-            secondaryAction={
-              <LoadingButton
-                variant="contained"
-                sx={primaryButtonSx}
-                loading={flow.kind === "accepting" && flow.id === invitation.id}
-                disabled={flow.kind === "accepting"}
-                aria-label={`Aceptar la invitación a ${invitation.organizationName}`}
-                onClick={() => run(invitation)}
-              >
-                Aceptar
-              </LoadingButton>
-            }
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 1.5,
+              bgcolor: "yellow.soft",
+              borderRadius: "16px",
+              px: { xs: 2.5, sm: 3 },
+              py: 2.5,
+            }}
           >
-            <ListItemText
-              primary={invitation.organizationName}
-              secondary={
-                invitation.positionName
+            <Box sx={{ flex: "1 1 240px", minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 600, fontSize: 17 }}>
+                Te invitaron a {invitation.organizationName}
+              </Typography>
+              <Typography variant="body2">
+                {invitation.positionName
                   ? `Con el cargo ${invitation.positionName}`
-                  : "Para usar la aplicación"
-              }
-            />
+                  : "Para usar la aplicación"}
+              </Typography>
+            </Box>
+            <LoadingButton
+              variant="contained"
+              sx={primaryButtonSx}
+              loading={flow.kind === "accepting" && flow.id === invitation.id}
+              disabled={flow.kind === "accepting"}
+              aria-label={`Aceptar invitación a ${invitation.organizationName}`}
+              onClick={() => run(invitation)}
+            >
+              Aceptar invitación
+            </LoadingButton>
             {(flow.kind === "askingName" ||
               (flow.kind === "accepting" && flow.askedName)) &&
               flow.id === invitation.id && (
-                <AcceptNameFields
-                  value={typedName}
-                  onChange={setName}
-                  showErrors={
-                    flow.kind === "askingName" && flow.triedWithoutName
-                  }
-                />
+                <Stack
+                  spacing={1.5}
+                  sx={{
+                    flexBasis: "100%",
+                    bgcolor: "background.paper",
+                    borderRadius: "12px",
+                    p: 2,
+                  }}
+                >
+                  <RequiredFieldsNote />
+                  <AcceptNameFields
+                    value={typedName}
+                    onChange={setName}
+                    showErrors={
+                      flow.kind === "askingName" && flow.triedWithoutName
+                    }
+                  />
+                </Stack>
               )}
-          </ListItem>
+          </Box>
         ))}
-      </List>
-    </Paper>
+      </Box>
+    </Box>
   );
 };

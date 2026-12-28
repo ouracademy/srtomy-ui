@@ -1,17 +1,21 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
 import { GrowthDashboard } from "./GrowthDashboard";
-import { toApiDate } from "./dateRange";
+import { toApiDate } from "@/app/(components)/dateRange";
 
 const hooks = vi.hoisted(() => ({
-  useGetOrganizationsById: vi.fn(),
   useGetOrganizationsByIdGrowthRange: vi.fn(),
   useGetOrganizationsByIdAttendanceStats: vi.fn(),
   useGetOrganizationsByIdChilds: vi.fn(),
   useGetMePermissions: vi.fn(),
 }));
 vi.mock("@/app/(api)/generated", () => hooks);
+
+// The figures of the stat strips: the label comes first, the value after it.
+const figure = (label: string) =>
+  screen.getByText(label, { selector: "dt" }).nextSibling?.textContent;
 
 const ok = (data: unknown) => ({ data, error: undefined, isLoading: false });
 const today = () => toApiDate(new Date());
@@ -84,7 +88,6 @@ const previousAttendanceStats = {
 };
 
 beforeEach(() => {
-  hooks.useGetOrganizationsById.mockReturnValue(ok({ name: "Iglesia Vida" }));
   hooks.useGetOrganizationsByIdGrowthRange.mockImplementation(
     (_id: string, params: { endDate: string }) =>
       ok(params.endDate === today() ? growthRange : previousGrowthRange),
@@ -106,45 +109,40 @@ afterEach(() => {
 });
 
 describe("GrowthDashboard", () => {
-  it("shows the node, the current snapshot and the period totals", () => {
-    render(<GrowthDashboard nodeId="n1" />);
+  it("shows the current snapshot and the period totals", () => {
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
 
-    expect(
-      screen.getByRole("heading", { name: "Resumen de Iglesia Vida" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText("Visitantes", { selector: "p" }).previousSibling
-        ?.textContent,
-    ).toBe("4");
-    expect(
-      screen.getByText("Miembros", { selector: "p" }).previousSibling
-        ?.textContent,
-    ).toBe("10");
-    expect(
-      screen.getByText("Total de personas").previousSibling?.textContent,
-    ).toBe("17");
+    expect(figure("Visitantes")).toBe("4");
+    expect(figure("Miembros")).toBe("10");
+    expect(figure("Total de personas")).toBe("17");
     // joined: 2 + 3 = 5 this period, vs. 1 the previous period -> +400%
-    expect(
-      screen.getByText("Nuevas personas").previousSibling?.textContent,
-    ).toBe("5");
+    expect(figure("Nuevas personas")).toBe("5");
     expect(screen.getByText("400% vs. período anterior")).toBeTruthy();
+    expect(figure("Eventos realizados")).toBe("2");
+    expect(figure("Asistencia total")).toBe("30");
+  });
+
+  it("says the composition and the growth in words", () => {
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
+
+    const composition = screen.getByRole("list", {
+      name: "Composición actual",
+    });
+    expect(composition.textContent).toContain("En proceso");
     expect(
-      screen.getByText("Eventos realizados").previousSibling?.textContent,
-    ).toBe("2");
-    expect(
-      screen.getByText("Asistencia total").previousSibling?.textContent,
-    ).toBe("30");
+      screen.getByText("De 15 a 17 personas, y de 9 a 10 miembros."),
+    ).toBeTruthy();
   });
 
   it("explains how mega events and sub-events are counted", () => {
-    render(<GrowthDashboard nodeId="n1" />);
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
 
     expect(screen.getByText(/megaevento y cada uno/)).toBeTruthy();
   });
 
   it("changes the range when a preset is clicked", async () => {
     const user = userEvent.setup();
-    render(<GrowthDashboard nodeId="n1" />);
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
     const currentRangeCalls = () =>
       hooks.useGetOrganizationsByIdGrowthRange.mock.calls.filter(
         ([, params]) => params.endDate === today(),
@@ -159,7 +157,7 @@ describe("GrowthDashboard", () => {
 
   it("hides event-dependent cards and the attendance chart without events.read", () => {
     hooks.useGetMePermissions.mockReturnValue(ok(["members.read"]));
-    render(<GrowthDashboard nodeId="n1" />);
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
 
     expect(screen.queryByText("Eventos realizados")).toBeNull();
     expect(screen.queryByText("Asistencia total")).toBeNull();
@@ -169,7 +167,7 @@ describe("GrowthDashboard", () => {
 
   it("opens the table with the numbers of each period", async () => {
     const user = userEvent.setup();
-    render(<GrowthDashboard nodeId="n1" />);
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
     expect(screen.queryByRole("table")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Ver tabla" }));
@@ -189,7 +187,7 @@ describe("GrowthDashboard", () => {
         buckets: [{ label: "2026-10-30", joined: 0 }],
       }),
     );
-    render(<GrowthDashboard nodeId="n1" />);
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
 
     expect(
       screen
@@ -204,7 +202,7 @@ describe("GrowthDashboard", () => {
       error: undefined,
       isLoading: true,
     });
-    render(<GrowthDashboard nodeId="n1" />);
+    renderWithTheme(<GrowthDashboard nodeId="n1" />);
     expect(screen.queryByRole("heading")).toBeNull();
   });
 });

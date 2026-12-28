@@ -9,7 +9,7 @@ import { agentUrl } from "../(api)/assistant";
 import { apiClient } from "../(api)/client";
 import type { ApiRequestConfig } from "../(api)/errors";
 import { SnackbarContext } from "../(components)/SnackbarContext";
-import { AssistantButton } from "./assistant/AssistantButton";
+import { AssistantProvider } from "./assistant/AssistantProvider";
 import { PlanLimitDialog } from "./PlanLimitDialog";
 import { RequireAuth } from "./RequireAuth";
 import { useIsShownByPlanDialog } from "./useIsShownByPlanDialog";
@@ -19,6 +19,8 @@ export const PortalProviders = ({
 }: {
   children: React.ReactNode;
 }) => {
+  // Hidden until srtomy-agent is deployed (NEXT_PUBLIC_AGENT_URL).
+  const Assistant = agentUrl ? AssistantProvider : React.Fragment;
   const alert = React.useContext(SnackbarContext);
   const isShownByPlanDialog = useIsShownByPlanDialog();
 
@@ -44,10 +46,8 @@ export const PortalProviders = ({
         adapterLocale={dateFnsEs}
       >
         <RequireAuth>
-          {children}
+          <Assistant>{children}</Assistant>
           <PlanLimitDialog />
-          {/* Hidden until srtomy-agent is deployed (NEXT_PUBLIC_AGENT_URL). */}
-          {agentUrl && <AssistantButton />}
         </RequireAuth>
       </LocalizationProvider>
     </SWRConfig>

@@ -40,7 +40,7 @@ describe("MyNodes", () => {
     const [first] = items as [HTMLElement];
     expect(items).toHaveLength(2);
     expect(
-      screen.getByRole("link", { name: "Alabanza" }).getAttribute("href"),
+      screen.getByRole("link", { name: /^Alabanza/ }).getAttribute("href"),
     ).toBe("/portal/g1");
     expect(within(first).getByText(/Ministerio · Iglesia Vida/)).toBeTruthy();
     expect(within(first).getByText("Tesorero")).toBeTruthy();

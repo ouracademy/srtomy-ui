@@ -32,13 +32,28 @@ describe("GroupRow", () => {
     expect(link).toHaveTextContent("Domingos 8 am");
   });
 
-  it("writes a ministry's type in the readable yellow", () => {
+  it("writes a ministry's type in a readable ink", () => {
     renderRow({ id: "g1", name: "Alabanza", type: "MINISTRY" });
 
     // The label inherits the chip's color.
     expect(screen.getByText("Ministerio")).toHaveStyle({
-      color: palette.yellowText,
+      color: palette.ink,
     });
+  });
+
+  it("says how many people it has, once known", () => {
+    renderWithTheme(
+      <ul>
+        <GroupRow
+          group={{ id: "g1", name: "Alabanza", type: "MINISTRY" }}
+          people={1}
+          canDelete={false}
+          onDelete={vi.fn()}
+        />
+      </ul>,
+    );
+
+    expect(screen.getByRole("link")).toHaveTextContent("1 persona");
   });
 
   it("names one that has no name", () => {

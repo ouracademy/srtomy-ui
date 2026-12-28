@@ -125,4 +125,12 @@ describe("PositionsField", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
   });
+
+  it("leaves the position names optional", () => {
+    render(<Harness initial={[{ name: "", permissions: [] }]} />);
+
+    expect(
+      screen.getByRole("combobox", { name: "Cargo 1" }),
+    ).not.toBeRequired();
+  });
 });

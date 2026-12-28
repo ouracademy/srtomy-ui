@@ -44,8 +44,8 @@ export const PlanLimitContent = ({
       <Box sx={{ px: 3, pb: 1 }}>
         <Typography id={reasonId}>{limit.detail}</Typography>
         {plan?.monthlyPrice != null && (
-          <Box sx={{ mt: 2 }}>
-            <Typography sx={{ fontWeight: 700 }}>Plan {plan.name}</Typography>
+          <Box sx={{ mt: 2, p: 2, bgcolor: "mist", borderRadius: "12px" }}>
+            <Typography sx={{ fontWeight: 600 }}>Plan {plan.name}</Typography>
             <Typography>
               {formatPrice(plan.monthlyPrice, currency)} al mes
               {plan.yearlyPrice != null &&

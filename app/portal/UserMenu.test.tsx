@@ -32,12 +32,26 @@ describe("UserMenu", () => {
     expect(screen.getByRole("button", { name: "Ana Díaz" })).toBeTruthy();
   });
 
-  it("renders the first letter of the name next to the full name", () => {
+  it("renders the first letter of the name, and the full name in the menu", async () => {
+    const user = userEvent.setup();
     render(<UserMenu />);
 
     const initial = screen.getByText("A");
     expect(initial.getAttribute("aria-hidden")).toBe("true");
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+
     expect(screen.getByText("Ana Díaz")).toBeTruthy();
+  });
+
+  it("leads to Mi espacio", async () => {
+    const user = userEvent.setup();
+    render(<UserMenu nodeId="42" />);
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    await user.click(screen.getByRole("menuitem", { name: "Mi espacio" }));
+
+    expect(push).toHaveBeenCalledWith("/portal/me");
   });
 
   it("paints the avatar in ink, the primary color of the portal theme", () => {
@@ -125,7 +139,12 @@ describe("UserMenu entry «Plan y pagos»", () => {
     const names = screen
       .getAllByRole("menuitem")
       .map((item) => item.textContent);
-    expect(names).toEqual(["Perfil", "Plan y pagos", "Cerrar sesión"]);
+    expect(names).toEqual([
+      "Mi espacio",
+      "Perfil",
+      "Plan y pagos",
+      "Cerrar sesión",
+    ]);
   });
 
   it("leads to the plan of that church", async () => {

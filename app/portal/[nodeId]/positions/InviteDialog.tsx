@@ -29,6 +29,7 @@ import {
   type InvitationFormValues,
 } from "./invitationForm";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 
 type InviteDialogProps = Readonly<{
   open: boolean;
@@ -116,6 +117,7 @@ export const InviteDialog = ({
         <DialogTitle sx={{ pr: 6 }}>Invitar</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
+            <RequiredFieldsNote />
             <Autocomplete<PersonResponse, false, false, true>
               freeSolo
               options={found?.content ?? []}

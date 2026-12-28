@@ -7,12 +7,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
-  FormHelperText,
-  InputLabel,
   MenuItem,
-  Select,
   Stack,
+  TextField,
 } from "@mui/material";
 import { putPeopleByIdMembershipsByOrganizationId } from "@/app/(api)/generated";
 import { SaveButton } from "@/app/(components)/SaveButton";
@@ -53,6 +50,8 @@ export const AddToNodeDialog = ({
 
   const add = async (event: React.FormEvent) => {
     event.preventDefault();
+    // React bubbles it to the person form this dialog opens from.
+    event.stopPropagation();
     if (!person) return;
     setSaving(true);
     try {
@@ -80,29 +79,28 @@ export const AddToNodeDialog = ({
       onClose={saving ? undefined : close}
       fullWidth
     >
-      <form onSubmit={add}>
+      <form onSubmit={add} noValidate>
         <DialogCloseButton onClick={close} disabled={saving} />
         <DialogTitle sx={{ pr: 6 }}>
           Agregar a {person?.name} a {nodeName}
         </DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            <FormControl fullWidth>
-              <InputLabel id="add-to-node-state">{`Estado en ${nodeName}`}</InputLabel>
-              <Select
-                labelId="add-to-node-state"
-                label={`Estado en ${nodeName}`}
-                value={state}
-                onChange={(event) => setState(event.target.value)}
-              >
-                {memberStates.map((value) => (
-                  <MenuItem key={value} value={value}>
-                    {memberStateLabels[value]}
-                  </MenuItem>
-                ))}
-              </Select>
-              <FormHelperText>{memberStateHelp}</FormHelperText>
-            </FormControl>
+            <TextField
+              select
+              required
+              fullWidth
+              label={`Estado en ${nodeName}`}
+              value={state}
+              onChange={(event) => setState(event.target.value as MemberState)}
+              helperText={memberStateHelp}
+            >
+              {memberStates.map((value) => (
+                <MenuItem key={value} value={value}>
+                  {memberStateLabels[value]}
+                </MenuItem>
+              ))}
+            </TextField>
           </Stack>
         </DialogContent>
         <DialogActions>

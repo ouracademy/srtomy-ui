@@ -46,7 +46,7 @@ describe("GroupForm", () => {
     const { submit, user } = setup();
 
     await user.type(screen.getByLabelText("Descripción"), "Sábados");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(submit).toHaveBeenCalledOnce();
     const values = submittedValues(submit);
@@ -85,7 +85,7 @@ describe("GroupForm", () => {
     expect(screen.getByRole("checkbox", { name: "Grupo" })).toBeChecked();
     await user.click(screen.getByRole("checkbox", { name: "Ministerio" }));
     expect(screen.getByRole("checkbox", { name: "Grupo" })).not.toBeChecked();
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(submittedValues(submit).type).toBe("MINISTRY");
   });
@@ -94,7 +94,7 @@ describe("GroupForm", () => {
     const { submit, user } = setup();
 
     await user.click(screen.getByRole("checkbox", { name: "Grupo" }));
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(submittedValues(submit).type).toBe("GROUP");
   });
@@ -103,7 +103,7 @@ describe("GroupForm", () => {
     const { submit, user } = setup();
 
     await user.type(screen.getByLabelText("Horario"), "Sábados 5 pm");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(submittedValues(submit).schedule).toBe("Sábados 5 pm");
   });
@@ -112,22 +112,19 @@ describe("GroupForm", () => {
     const { submit, user } = setup();
 
     await user.click(screen.getByRole("radio", { name: "Solo líderes" }));
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(submittedValues(submit).memberVisibility).toBe("LEADERS");
   });
 
-  it("saves the links typed in the folded block", async () => {
+  it("saves the links typed", async () => {
     const { submit, user } = setup();
 
-    await user.click(
-      screen.getByRole("button", { name: /Redes sociales y sitio web/ }),
-    );
     await user.type(
       screen.getByLabelText("Instagram"),
       "https://instagram.com/jovenes",
     );
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(submittedValues(submit).socialLinks.instagramUrl).toBe(
       "https://instagram.com/jovenes",
@@ -137,7 +134,7 @@ describe("GroupForm", () => {
   it("asks for a name before saving", async () => {
     const { submit, user } = setup(true, { ...initialValues, name: "" });
 
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(
       await screen.findByText(
@@ -147,32 +144,48 @@ describe("GroupForm", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("opens the links when one of them is wrong, so the error is seen", async () => {
+  it("says why a wrong link is not saved", async () => {
     const { submit, user } = setup();
-    const toggle = screen.getByRole("button", {
-      name: /Redes sociales y sitio web/,
-    });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
-    await user.click(toggle);
     await user.type(screen.getByLabelText("Sitio web"), "mi sitio");
-    await user.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(
       await screen.findByText(
         "Debe ser un enlace que empiece con http:// o https://",
       ),
     ).toBeTruthy();
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("marks only the name as required, and says what the mark means", () => {
+    setup();
+
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toBeRequired();
+    for (const name of ["Descripción", "Horario", "Sitio web"]) {
+      expect(screen.getByRole("textbox", { name })).not.toBeRequired();
+    }
+    expect(screen.getByText("Los campos con * son obligatorios.")).toBeTruthy();
+  });
+
+  it("has the image upload off and says why when the user gets close", async () => {
+    const { user } = setup();
+
+    const upload = screen.getByRole("button", {
+      name: "Subir imagen (próximamente)",
+    });
+    expect(upload.getAttribute("aria-disabled")).toBe("true");
+
+    await user.hover(upload);
+    expect(await screen.findByText("Estamos trabajando en ello")).toBeTruthy();
   });
 
   it("hides the save button without permission", () => {
     setup(false);
 
-    expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Guardar cambios" }),
+    ).toBeNull();
   });
 
   it("shows the data but does not let change it without permission", () => {

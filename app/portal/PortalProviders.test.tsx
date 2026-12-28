@@ -18,8 +18,13 @@ vi.mock("./RequireAuth", () => ({
   RequireAuth: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock("./PlanLimitDialog", () => ({ PlanLimitDialog: () => null }));
-vi.mock("./assistant/AssistantButton", () => ({
-  AssistantButton: () => <button type="button">Abrir asistente</button>,
+vi.mock("./assistant/AssistantProvider", () => ({
+  AssistantProvider: ({ children }: { children: React.ReactNode }) => (
+    <>
+      {children}
+      <button type="button">Abrir asistente</button>
+    </>
+  ),
 }));
 
 describe("PortalProviders", () => {
