@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   allowed: ["events.write"] as string[],
 }));
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   deleteEventsById: (...args: unknown[]) => api.deleteEventsById(...args),
   useGetEventsById: () => ({
     data: api.event,

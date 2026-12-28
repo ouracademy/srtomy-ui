@@ -11,6 +11,7 @@ import { OrganizationPicker } from "./OrganizationPicker";
 import type { PortalMenuItem } from "./PortalMenu";
 import { mySpaceItem, SideMenu } from "./SideMenu";
 import { TopBar } from "./TopBar";
+import { useSoleLocation } from "./useSoleLocation";
 
 // The frame of the portal: side menu (bottom bar on a phone), top bar and page
 // content. `items` are the sections of the current node; `aside` is what the
@@ -31,6 +32,13 @@ export default function MenuDrawer({
   const { data } = useGetMeOrganizations();
   const nodes = withIds(data);
   const path = nodeId ? pathTo(nodes, nodeId) : [];
+  const { soleOf, atSole } = useSoleLocation();
+  // Outside a node, someone with one church of a single location is already
+  // there: the switcher and the picker say so.
+  const churches = nodes.filter((node) => node.type === "CHURCH");
+  const only = churches.length === 1 ? soleOf(churches[0]?.id) : undefined;
+  const switcherPath =
+    !nodeId && only?.location.accessible ? [only.church, only.location] : path;
   const activeHref = activeItem([...items, mySpaceItem], pathname)?.href;
   const openSwitcher = () => setOpenPicker(true);
 
@@ -38,7 +46,7 @@ export default function MenuDrawer({
     <Box sx={{ display: "flex", minHeight: "100dvh" }}>
       <CssBaseline />
       <SideMenu
-        path={path}
+        path={switcherPath}
         items={items}
         activeHref={activeHref}
         onSwitch={openSwitcher}
@@ -54,10 +62,11 @@ export default function MenuDrawer({
       >
         <TopBar
           path={path}
+          switcherPath={switcherPath}
           section={sectionLabel(items, pathname)}
           onSwitch={openSwitcher}
           nodeId={nodeId}
-          isChurch={nodeId ? isChurch(nodes, nodeId) : false}
+          isChurch={nodeId ? isChurch(nodes, nodeId) || atSole(nodeId) : false}
         />
         <Box
           component="main"
@@ -90,7 +99,7 @@ export default function MenuDrawer({
         open={openPicker}
         onClose={() => setOpenPicker(false)}
         nodes={nodes}
-        currentId={nodeId}
+        currentId={switcherPath.at(-1)?.id}
       />
     </Box>
   );

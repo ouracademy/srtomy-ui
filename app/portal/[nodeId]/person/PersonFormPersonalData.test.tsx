@@ -23,7 +23,10 @@ const initial: PersonDetailFormData = {
   positions: [],
 };
 
-const setup = (values: Partial<PersonDetailFormData> = {}) => {
+const setup = (
+  values: Partial<PersonDetailFormData> = {},
+  canSave?: boolean,
+) => {
   const submit = vi.fn().mockResolvedValue(undefined);
   render(
     <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -31,6 +34,7 @@ const setup = (values: Partial<PersonDetailFormData> = {}) => {
         initialValues={{ ...initial, ...values }}
         submit={submit}
         nodeId="n1"
+        canSave={canSave}
         actions={<button type="button">Eliminar</button>}
       />
     </LocalizationProvider>,
@@ -49,6 +53,17 @@ describe("PersonForm personal data", () => {
     expect(
       screen.getByRole("checkbox", { name: "Ya se bautizó" }),
     ).not.toBeChecked();
+  });
+
+  it("shows the data without «Guardar cambios» to who cannot edit it", () => {
+    setup({}, false);
+
+    expect(
+      screen.queryByRole("button", { name: "Guardar cambios" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Eliminar" }),
+    ).toBeInTheDocument();
   });
 
   it("says the age of the person", () => {

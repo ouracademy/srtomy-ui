@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import React from "react";
 import { useGetPublicOrganizationsBySlug } from "@/app/(api)/generated";
 import Loading from "@/app/(components)/Loading";
+import { publicPagePath } from "@/app/(components)/visibility";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { PublicPage } from "./PublicPage";
 import type { RouteProps } from "@/app/(components)/routeParams";
@@ -13,7 +15,15 @@ export default function PublicNodePage(props: Readonly<RouteProps<"slug">>) {
   const { slug } = React.use(props.params);
   const { data, error, isLoading } = useGetPublicOrganizationsBySlug(slug);
 
-  if (isLoading) return <Loading />;
+  // A location that is the only one of its church has no page of its own.
+  const router = useRouter();
+  const canonical =
+    data?.canonicalSlug === slug ? undefined : data?.canonicalSlug;
+  React.useEffect(() => {
+    if (canonical) router.replace(publicPagePath(canonical));
+  }, [canonical, router]);
+
+  if (isLoading || canonical) return <Loading />;
   if (!data) return <ResourceError error={error} />;
   return <PublicPage page={data} />;
 }

@@ -6,6 +6,7 @@ import {
   nodeTypeLabels,
   type OrganizationNode,
 } from "@/app/(components)/organizationTree";
+import { useSoleLocation } from "./useSoleLocation";
 
 type OrganizationSwitcherProps = Readonly<{
   // From the church to the current node; empty outside a node.
@@ -31,9 +32,14 @@ export const OrganizationSwitcher = ({
   const node = path.at(-1);
   const church = path[0];
   const onDark = variant === "menu";
+  const { atSole } = useSoleLocation();
+  // The only location of a church goes under the church's name.
+  const sole = atSole(node?.id);
+  const title = sole ? church?.name : node?.name;
   // A church has nothing above it, so its type goes under its name.
-  const context =
+  let context =
     node === church ? nodeTypeLabels[node?.type ?? ""] : church?.name;
+  if (sole) context = node?.name;
 
   return (
     <ButtonBase
@@ -70,7 +76,7 @@ export const OrganizationSwitcher = ({
     >
       <Box component="span" sx={{ minWidth: 0, flex: onDark ? 1 : undefined }}>
         <Box component="span" sx={{ ...line, fontWeight: 600 }}>
-          {node?.name ?? "Seleccione iglesia o sede"}
+          {title ?? "Seleccione iglesia o sede"}
         </Box>
         {onDark && context && (
           <Box

@@ -6,6 +6,8 @@ import { ProgramPrompt } from "./ProgramPrompt";
 
 const api = vi.hoisted(() => ({ data: undefined as unknown }));
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
+  useGetMePermissions: () => ({ data: [] }),
   useGetEvents: () => ({ data: api.data }),
 }));
 

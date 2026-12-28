@@ -165,7 +165,7 @@ One screen, **Cargos y accesos** (`positions/`), with tabs:
 
 - **Cargos**: the list of positions, with how many permissions each grants and how many people hold it. Each row opens to rename or delete it, to its permissions by module (`PermissionPicker`, in `app/(components)/`, the same one as when creating a church) and the people who hold it, with their email or «sin cuenta». It warns before changing the permissions of, or deleting, a position that gives access to people with an account. A new position can start from a suggested name (it brings its usual permissions, as a copy) or copy the permissions of another.
 - **Personas con acceso** (`AccessManager.tsx`, `AccessList`): read-only, with a filter, and the origin of each access (position and node, group leadership or Owner). It needs `iam.read`.
-- **Propietarios** (`OwnersPanel`): only in the church; added and removed by email.
+- **Propietarios** (`OwnersPanel`): in the church (or its only location, see «A church with a single location»); added and removed by email.
 
 The person form shows, when a position is chosen, how many permissions it grants.
 
@@ -190,6 +190,12 @@ The person form shows, when a position is chosen, how many permissions it grants
 **How permissions are named.** `app/(components)/permissionLabels.ts` translates the API's catalogue into Spanish with `permissionLabel(permission)`. A permission holds on the node where it is granted **and on everything below it**, so the text is neutral: it says «la iglesia, sede, grupo o ministerio».
 
 When a permission is added to the API's catalogue, add it to `permissionLabels`; if it is missing, the screen shows the technical value instead of breaking.
+
+## A church with a single location
+
+Behind `release_single_location`, the portal treats a church with one location as that location. `useSoleLocation` (`app/portal/`) is the one place that decides it, from the `locationCount` the API sends on the church's row of `GET /me/organizations`; the UI never counts locations, and the screens ask the hook. There the picker has one row «Iglesia › Sede», the switcher names the church with the location under it, the breadcrumb leaves the location out, a `/portal/{churchId}/...` address opens the same page of the location, and what belongs to the church is reached from the location: «Plan y pagos», Propietarios, the church's name in «Datos de la iglesia» and deleting a person from the whole church. Each of those asks for the permission on the church, not on the location, so who administers only the location is not offered what the API would refuse.
+
+The public page `/g/{slug}` reads no flag: it follows `canonicalSlug` and lists `locations` when the API sends them.
 
 ## People per node
 

@@ -8,6 +8,7 @@ const permissions = vi.hoisted(() => ({ held: [] as string[] }));
 
 const node = vi.hoisted(() => ({ type: "LOCATION" }));
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   useGetOrganizationsById: () => ({
     data: { id: "s", name: "Sede Centro", type: node.type },
   }),
@@ -17,6 +18,10 @@ vi.mock("@/app/(hooks)/usePermissions", () => ({
     can: (permission: string) => permissions.held.includes(permission),
     isLoading: false,
   }),
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/portal/s",
+  useRouter: () => ({ replace: vi.fn() }),
 }));
 // The frame (top bar, picker) has its own tests; here only the menu matters.
 vi.mock("../MenuDrawer", async () => {

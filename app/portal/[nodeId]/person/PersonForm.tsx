@@ -103,6 +103,8 @@ type PersonFormProps = {
   initialValues: PersonDetailFormData;
   submit: (data: PersonDetailFormData) => Promise<void>;
   nodeId: string;
+  // Without permission to edit, the data is shown but cannot be saved.
+  canSave?: boolean;
   // When registering someone new, point out people who may already be them.
   suggestMatches?: boolean;
   // Buttons before the save one, such as deleting the person.
@@ -145,6 +147,7 @@ export const PersonForm = ({
   initialValues,
   submit,
   nodeId,
+  canSave = true,
   suggestMatches = false,
   actions,
   avatarKey,
@@ -193,10 +196,12 @@ export const PersonForm = ({
           actions={
             <>
               {actions}
-              <SaveButton
-                name={suggestMatches ? "Guardar" : "Guardar cambios"}
-                loading={formContext.formState.isSubmitting}
-              />
+              {canSave && (
+                <SaveButton
+                  name={suggestMatches ? "Guardar" : "Guardar cambios"}
+                  loading={formContext.formState.isSubmitting}
+                />
+              )}
             </>
           }
         />

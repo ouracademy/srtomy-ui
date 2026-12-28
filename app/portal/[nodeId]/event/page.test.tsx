@@ -19,6 +19,7 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   postEvents: (...args: unknown[]) => api.postEvents(...args),
   useGetOrganizationsById: () => ({ data: undefined }),
   useGetPeople: () => ({ data: undefined }),

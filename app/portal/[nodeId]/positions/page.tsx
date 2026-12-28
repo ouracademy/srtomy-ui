@@ -29,6 +29,7 @@ import { SegmentedFilter } from "@/app/(components)/SegmentedFilter";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { churchOf, withIds } from "@/app/(components)/organizationTree";
+import { useOwners } from "./useOwners";
 import { AccessList, OwnersPanel } from "./AccessManager";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { PositionsManager } from "./PositionsManager";
@@ -80,6 +81,8 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
     { swr: { enabled: canReadAccess } },
   );
 
+  const owners = useOwners({ nodeId, church, meId: me?.id, access });
+
   const { data: invitations, mutate: mutateInvitations } =
     useGetOrganizationsByIdInvitations(nodeId, {
       swr: {
@@ -109,7 +112,7 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
       );
       return;
     }
-    await Promise.all([mutate(), mutateAccess()]);
+    await Promise.all([mutate(), mutateAccess(), owners.mutate()]);
     alert.showMessage(message);
   };
 
@@ -140,9 +143,10 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   };
 
   const isChurch = node?.type === "CHURCH";
+  const hasOwners = owners.shown(isChurch && canReadAccess);
   const current: TabName =
     (tab === "access" && !canReadAccess) ||
-    (tab === "owners" && !isChurch) ||
+    (tab === "owners" && !hasOwners) ||
     (tab === "invitations" && !canInvite)
       ? "positions"
       : tab;
@@ -152,8 +156,8 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   ];
   if (canReadAccess) {
     tabs.push({ value: "access", label: "Personas con acceso" });
-    if (isChurch) tabs.push({ value: "owners", label: "Propietarios" });
   }
+  if (hasOwners) tabs.push({ value: "owners", label: "Propietarios" });
   if (canInvite) tabs.push({ value: "invitations", label: "Invitaciones" });
 
   return (
@@ -221,19 +225,22 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
         )}
         {current === "owners" && (
           <OwnersPanel
-            entries={access ?? []}
+            entries={owners.entries}
             currentUserId={me?.id}
-            canManage={can("iam.manage")}
+            canManage={owners.canManage}
             onAddOwner={(email) =>
               run(
-                () => postOrganizationsByIdOwners(nodeId, { email }),
+                () => postOrganizationsByIdOwners(owners.nodeId, { email }),
                 "Propietario agregado",
               )
             }
             onRemoveOwner={(bindingId) =>
               run(
                 () =>
-                  deleteOrganizationsByIdOwnersByBindingId(nodeId, bindingId),
+                  deleteOrganizationsByIdOwnersByBindingId(
+                    owners.nodeId,
+                    bindingId,
+                  ),
                 "Propietario quitado",
               )
             }

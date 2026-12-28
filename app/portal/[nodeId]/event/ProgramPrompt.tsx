@@ -5,6 +5,8 @@ import { useGetEvents } from "@/app/(api)/generated";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { Alert, Button, Stack } from "@mui/material";
 import { programCandidates } from "./programCandidates";
+import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 
 type ProgramPromptProps = Readonly<{
   nodeId: string;
@@ -26,7 +28,17 @@ export const ProgramPrompt = ({
     start: picked.start,
     end: picked.end,
   });
-  const candidates = programCandidates(data ?? [], picked);
+  // The only location of a church also lists the church's events: adding to
+  // their program takes the permission on the church.
+  const sole = useSoleLocation().soleOf(nodeId);
+  const churchId = sole?.location.id === nodeId ? sole.church.id : undefined;
+  const { can: canInChurch } = usePermissions(churchId);
+  const candidates = programCandidates(data ?? [], picked).filter(
+    (candidate) =>
+      !churchId ||
+      candidate.organization?.id !== churchId ||
+      canInChurch("events.write"),
+  );
   if (candidates.length === 0) return null;
 
   return (

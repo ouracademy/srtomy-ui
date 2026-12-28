@@ -24,6 +24,8 @@ import {
 import { DeletePersonButton } from "@/app/portal/[nodeId]/person/DeletePersonButton";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 import type { RouteProps } from "@/app/(components)/routeParams";
 
 // How the person stands in this node: a visitor who does not lead it when
@@ -67,12 +69,23 @@ export default function PersonEdit(
     isLoading: membershipsLoading,
   } = useGetPeopleByIdMemberships(id);
 
+  const found = useSoleLocation().soleOf(nodeId);
+  const sole = found?.location.id === nodeId ? found : undefined;
+  const { can: canInChurch } = usePermissions(sole?.church.id);
+
   const alert = React.useContext(SnackbarContext);
   const router = useRouter();
 
   if (isLoading || positionsLoading || membershipsLoading) return <Loading />;
   if (!positions) return <ResourceError error={positionsError} />;
-  const standing = standingIn(memberships ?? [], nodeId);
+  // Listed in the only location of a church, but hanging from the church only:
+  // editing them takes the permission on the church, and they stand as there.
+  const fromChurch =
+    sole && memberships?.every((each) => each.organizationId !== nodeId)
+      ? sole.church.id
+      : undefined;
+  const canSave = !fromChurch || canInChurch("members.write");
+  const standing = standingIn(memberships ?? [], fromChurch ?? nodeId);
 
   if (!person) return <div>El usuario no ha esta registrado</div>;
   const personName = `${person.firstName} ${person.lastName}`.trim();
@@ -102,6 +115,7 @@ export default function PersonEdit(
           router.push(`/portal/${nodeId}/person`);
         }}
         nodeId={nodeId}
+        canSave={canSave}
         avatarKey={id}
         actions={
           <DeletePersonButton

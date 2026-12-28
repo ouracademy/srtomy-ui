@@ -32,4 +32,13 @@ export const flagRegistry: readonly FlagDefinition[] = [
     expires: "2027-04-30",
     cleanupTicket: "ouracademy/srtomy-ui#282",
   },
+  {
+    // A church with a single location is that location; one key for every repo.
+    key: "release_single_location",
+    type: "release",
+    defaultValue: false,
+    ticket: "ouracademy/srtomy-ui#308",
+    expires: "2027-04-30",
+    cleanupTicket: "ouracademy/srtomy-ui#319",
+  },
 ];

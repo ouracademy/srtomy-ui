@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   canDelete: true,
 }));
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   useGetOrganizationsById: () => ({ data: { type: "CHURCH" } }),
   deletePeopleById: api.deletePeopleById,
 }));

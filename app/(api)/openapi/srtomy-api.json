@@ -5751,6 +5751,17 @@
           },
           "orgChart": {
             "$ref": "#/components/schemas/OrgChartNode"
+          },
+          "canonicalSlug": {
+            "type": "string",
+            "description": "The page to show instead of this one, when there is one."
+          },
+          "locations": {
+            "type": "array",
+            "description": "The public locations of a church with two or more.",
+            "items": {
+              "$ref": "#/components/schemas/PublicLocation"
+            }
           }
         }
       },
@@ -6890,6 +6901,11 @@
             "items": {
               "type": "string"
             }
+          },
+          "locationCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many locations the church has; only on church rows."
           }
         }
       },
@@ -7303,6 +7319,27 @@
             ]
           }
         }
+      },
+      "PublicLocation": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "schedule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug"
+        ]
       }
     }
   }

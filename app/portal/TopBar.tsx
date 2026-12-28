@@ -7,9 +7,12 @@ import { AssistantTrigger } from "./assistant/AssistantProvider";
 import { EventsBell } from "./EventsBell";
 import { OrganizationSwitcher } from "./OrganizationSwitcher";
 import { UserMenu } from "./UserMenu";
+import { useSoleLocation } from "./useSoleLocation";
 
 type TopBarProps = Readonly<{
   path: OrganizationNode[];
+  // What the phone's switcher shows, when it is not the path itself.
+  switcherPath?: OrganizationNode[];
   section?: string;
   onSwitch: () => void;
   nodeId?: string;
@@ -19,13 +22,16 @@ type TopBarProps = Readonly<{
 // The breadcrumb on a wide screen, the switcher on a phone; then the actions.
 export const TopBar = ({
   path,
+  switcherPath = path,
   section,
   onSwitch,
   nodeId,
   isChurch,
 }: TopBarProps) => {
+  const { atSole } = useSoleLocation();
   const crumbs = [
-    ...path.map((node) => node.name ?? ""),
+    // The only location of a church is left out: the church stands for both.
+    ...path.filter((node) => !atSole(node.id)).map((node) => node.name ?? ""),
     ...(section ? [section] : []),
   ];
 
@@ -49,7 +55,11 @@ export const TopBar = ({
       }}
     >
       <Box sx={{ flex: 1, minWidth: 0, display: { xs: "flex", md: "none" } }}>
-        <OrganizationSwitcher path={path} onClick={onSwitch} variant="bar" />
+        <OrganizationSwitcher
+          path={switcherPath}
+          onClick={onSwitch}
+          variant="bar"
+        />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0, display: { xs: "none", md: "block" } }}>
         {crumbs.length > 0 && (

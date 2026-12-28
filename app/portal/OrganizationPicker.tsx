@@ -13,6 +13,7 @@ import {
   DialogContent,
   DialogTitle,
   List,
+  ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
@@ -23,14 +24,14 @@ import NextLink from "next/link";
 import * as React from "react";
 import { usePermissions } from "../(hooks)/usePermissions";
 import {
-  buildForest,
   churchOf,
-  flatten,
   nodeTypeLabels,
   type OrganizationNode,
 } from "@/app/(components)/organizationTree";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 import { SearchField } from "@/app/(components)/SearchField";
+import { pickerRows } from "./pickerRows";
+import { useSoleLocation } from "./useSoleLocation";
 
 const typeIcons: Record<string, SvgIconComponent> = {
   CHURCH: ChurchOutlinedIcon,
@@ -65,9 +66,11 @@ export const OrganizationPicker = ({
   const { can } = usePermissions(church?.id);
 
   const term = search.trim().toLocaleLowerCase("es");
-  const rows = flatten(buildForest(nodes)).filter(
-    (node) => !term || (node.name ?? "").toLocaleLowerCase("es").includes(term),
+  const { soleOf } = useSoleLocation();
+  const rows = pickerRows(nodes, soleOf).filter(
+    (node) => !term || node.label.toLocaleLowerCase("es").includes(term),
   );
+  const sole = soleOf(currentId);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth>
@@ -82,30 +85,36 @@ export const OrganizationPicker = ({
         />
         <List aria-label="Iglesias, sedes y grupos">
           {rows.map((node) => (
-            <ListItemButton
-              key={node.id}
-              component={NextLink}
-              href={`/portal/${node.id}`}
-              onClick={onClose}
-              disabled={!node.accessible}
-              selected={node.id === currentId}
-              aria-current={node.id === currentId ? "true" : undefined}
-              sx={{
-                gap: 1.5,
-                minHeight: 52,
-                borderRadius: "10px",
-                pl: 1.5 + (term ? 0 : node.depth * 3),
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
-                <TypeIcon type={node.type} />
-              </ListItemIcon>
-              <ListItemText
-                primary={node.name}
-                secondary={nodeTypeLabels[node.type ?? ""]}
-              />
-              {node.id === currentId && <CheckIcon fontSize="small" />}
-            </ListItemButton>
+            // A link may not be a direct child of a list.
+            <ListItem key={node.id} disablePadding>
+              <ListItemButton
+                component={NextLink}
+                href={`/portal/${node.id}`}
+                onClick={onClose}
+                disabled={!node.accessible}
+                selected={node.id === currentId}
+                aria-current={node.id === currentId ? "true" : undefined}
+                sx={{
+                  gap: 1.5,
+                  minHeight: 52,
+                  borderRadius: "10px",
+                  pl: 1.5 + (term ? 0 : node.depth * 3),
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
+                  <TypeIcon type={node.type} />
+                </ListItemIcon>
+                <ListItemText
+                  primary={node.label}
+                  secondary={
+                    node.sole
+                      ? "Iglesia con una sola sede"
+                      : nodeTypeLabels[node.type ?? ""]
+                  }
+                />
+                {node.id === currentId && <CheckIcon fontSize="small" />}
+              </ListItemButton>
+            </ListItem>
           ))}
           {rows.length === 0 && (
             <Typography
@@ -123,11 +132,11 @@ export const OrganizationPicker = ({
         {church && can("org.create_child") && (
           <Button
             component={NextLink}
-            href={`/portal/${church.id}/location/new`}
+            href={`/portal/${sole?.location.id ?? church.id}/location/new`}
             onClick={onClose}
             startIcon={<AddIcon />}
           >
-            Agregar sede en {church.name}
+            {sole ? "Agregar otra sede" : `Agregar sede en ${church.name}`}
           </Button>
         )}
         {/* <Button

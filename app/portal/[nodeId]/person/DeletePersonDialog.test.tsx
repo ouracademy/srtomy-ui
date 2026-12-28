@@ -6,7 +6,10 @@ import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { DeletePersonDialog } from "./DeletePersonDialog";
 
 const api = vi.hoisted(() => ({ deletePeopleById: vi.fn() }));
-vi.mock("@/app/(api)/generated", () => api);
+vi.mock("@/app/(api)/generated", () => ({
+  ...api,
+  useGetMeOrganizations: () => ({ data: [] }),
+}));
 
 const showMessage = vi.fn();
 const close = vi.fn();

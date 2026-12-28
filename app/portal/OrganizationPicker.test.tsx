@@ -5,6 +5,9 @@ import { OrganizationPicker } from "./OrganizationPicker";
 import type { OrganizationNode } from "@/app/(components)/organizationTree";
 
 const can = vi.fn();
+vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
+}));
 vi.mock("../(hooks)/usePermissions", () => ({
   usePermissions: () => ({ can, isLoading: false }),
 }));

@@ -31,6 +31,7 @@ import { EventTitlePopover } from "./EventTitlePopover";
 import { ShareEventButton } from "./ShareEventButton";
 import { deleteMessage } from "./program";
 import type { RouteProps } from "@/app/(components)/routeParams";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 
 export default function AttendanceEvent(
   props: Readonly<RouteProps<"id" | "nodeId">>,
@@ -39,7 +40,7 @@ export default function AttendanceEvent(
   const { id, nodeId } = params;
 
   const alert = useContext(SnackbarContext);
-  const { can } = usePermissions(nodeId);
+  const { atSole } = useSoleLocation();
   const router = useRouter();
 
   const {
@@ -48,6 +49,11 @@ export default function AttendanceEvent(
     isLoading: eventLoading,
     mutate: mutateEvent,
   } = useGetEventsById(id);
+  // The only location of a church also lists what hangs from the church, which
+  // takes the permissions held where the event is.
+  const { can } = usePermissions(
+    atSole(nodeId) ? (event?.organization?.id ?? nodeId) : nodeId,
+  );
   // Only whoever manages the event knows who can open it.
   const { data: sharing } = useGetEventsByIdSharing(id, {
     swr: { enabled: can("events.write"), shouldRetryOnError: false },

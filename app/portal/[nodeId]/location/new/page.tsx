@@ -11,17 +11,20 @@ import { emptySocialLinks } from "@/app/(components)/SocialLinks";
 import { defaultVisibility } from "@/app/(components)/visibility";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 import { LocationForm } from "../LocationForm";
 import { toOrganizationPayload } from "../LocationSchema";
 import type { RouteProps } from "@/app/(components)/routeParams";
 
-// A new location of the church that is the current node.
+// A new location of the church of the current node.
 export default function NewLocationPage(props: Readonly<RouteProps<"nodeId">>) {
   const { nodeId } = React.use(props.params);
   const router = useRouter();
   const alert = React.useContext(SnackbarContext);
   const isShownByPlanDialog = useIsShownByPlanDialog();
   const { mutate } = useSWRConfig();
+  // From the only location of a church, the new one hangs from the church.
+  const churchId = useSoleLocation().churchOf(nodeId)?.id ?? nodeId;
 
   return (
     <LocationForm
@@ -37,7 +40,7 @@ export default function NewLocationPage(props: Readonly<RouteProps<"nodeId">>) {
       submit={async (values) => {
         const location = await postOrganizationsLocations({
           ...toOrganizationPayload(values, {}),
-          parentId: nodeId,
+          parentId: churchId,
         }).catch((error: unknown) => {
           if (isShownByPlanDialog(error)) return undefined;
           throw error;
@@ -52,7 +55,7 @@ export default function NewLocationPage(props: Readonly<RouteProps<"nodeId">>) {
             onClick: () => router.push(`/portal/${location.id}`),
           },
         );
-        router.push(`/portal/${nodeId}/groups`);
+        router.push(`/portal/${churchId}/groups`);
       }}
     />
   );

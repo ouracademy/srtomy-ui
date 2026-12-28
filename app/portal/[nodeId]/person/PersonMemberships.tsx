@@ -38,6 +38,8 @@ import { MemberStateTag } from "./MemberStateTag";
 import { addableNodes } from "./addableNodes";
 import { membershipBody } from "./membership";
 import { placeIconFor } from "@/app/(components)/placeIcon";
+import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 
 type Props = Readonly<{
   personId: string;
@@ -60,6 +62,11 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
     id: string;
     name: string;
   } | null>(null);
+  // Removing from the only location of a church removes from the church.
+  const sole = useSoleLocation().soleOf(nodeId);
+  const { can: canInChurch } = usePermissions(sole?.church.id);
+  const cannotRemove = (id: string) =>
+    id === sole?.location.id && !canInChurch("members.delete");
 
   if (!memberships) return <Loading />;
 
@@ -166,13 +173,15 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
                         </MenuItem>
                       ))}
                     </Select>
-                    <Button
-                      color="error"
-                      aria-label={`Quitar de ${membership.organizationName}`}
-                      onClick={() => setRemoving(membership)}
-                    >
-                      Quitar
-                    </Button>
+                    {!cannotRemove(id) && (
+                      <Button
+                        color="error"
+                        aria-label={`Quitar de ${membership.organizationName}`}
+                        onClick={() => setRemoving(membership)}
+                      >
+                        Quitar
+                      </Button>
+                    )}
                   </>
                 )}
               </Box>

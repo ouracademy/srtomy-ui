@@ -20,7 +20,7 @@ import { initialsOf } from "./[nodeId]/person/PersonHeader";
 
 type UserMenuProps = Readonly<{
   nodeId?: string;
-  // The plan belongs to the church, so only its node offers «Plan y pagos».
+  // The node stands for its church (the plan is the church's): offers «Plan y pagos».
   isChurch?: boolean;
 }>;
 

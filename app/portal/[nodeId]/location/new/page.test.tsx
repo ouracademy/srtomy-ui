@@ -6,6 +6,7 @@ import NewLocationPage from "./page";
 
 const api = vi.hoisted(() => ({ postOrganizationsLocations: vi.fn() }));
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   getGetMeOrganizationsKey: () => ["/v1/me/organizations"],
   postOrganizationsLocations: api.postOrganizationsLocations,
 }));
