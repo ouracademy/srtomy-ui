@@ -131,6 +131,21 @@ describe("EditableEventForm", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("saves an event of another node without moving it", async () => {
+    const { user, saved } = setup({
+      ...oneOff,
+      organization: { id: "group", name: "Jóvenes" },
+    });
+
+    await rename(user, "Retiro de jóvenes");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(saved).toHaveBeenCalled());
+    expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
+      organizationId: "group",
+    });
+  });
+
   it("tells from the start that the people signed up get an email, and saves right away", async () => {
     const { user } = setup(oneOff);
 

@@ -56,7 +56,14 @@ export const useEventEdit = ({
   const repeats = Boolean(event.recurrence);
   const [pending, setPending] = useState<EventDetailFormData | null>(null);
 
-  const saveEvent = useSaveEvent({ nodeId, eventId, initial, repeats, saved });
+  const saveEvent = useSaveEvent({
+    // The API refuses to move an event, and it may hang from another node.
+    nodeId: event.organization?.id ?? nodeId,
+    eventId,
+    initial,
+    repeats,
+    saved,
+  });
   const save = async (values: EventDetailFormData, option: EditOption) => {
     await saveEvent(values, option);
     setPending(null);

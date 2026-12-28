@@ -74,7 +74,8 @@ export const EditableEventForm = ({
       const result = await putEventsById(
         eventId,
         toEditRequest({
-          nodeId,
+          // The API refuses to move an event, and it may hang from another node.
+          nodeId: event.organization?.id ?? nodeId,
           initial: initialValues,
           values,
           option,

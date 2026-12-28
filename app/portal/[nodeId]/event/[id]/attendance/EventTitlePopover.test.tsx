@@ -57,6 +57,21 @@ describe("EventTitlePopover", () => {
     );
   });
 
+  it("keeps an event of another node on its node, as the API requires", async () => {
+    const { user, saved } = openCard(EventTitlePopover, {
+      ...oneOff,
+      organization: { id: "group", name: "Jóvenes" },
+    });
+
+    await rename(user);
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+    expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
+      organizationId: "group",
+    });
+  });
+
   it("does not save an empty name, and says so", async () => {
     const { user, saved } = openCard(EventTitlePopover, oneOff);
 
