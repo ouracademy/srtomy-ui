@@ -22,7 +22,7 @@ describe("personInitials", () => {
 describe("toneFor", () => {
   it("gives the same color to the same person", () => {
     expect(toneFor("p1")).toBe(toneFor("p1"));
-    expect(toneFor("p1")).toMatch(/^#[0-9a-f]{6}$/);
+    expect(toneFor("p1")).toMatch(/^#[0-9a-f]{6}$/i);
   });
 });
 
@@ -41,7 +41,7 @@ describe("PersonAvatar", () => {
       </>,
     );
 
-    // primary.light of the default theme, as in the header menu.
+    // primary.main of the default theme, as in the top bar's avatar.
     expect(getComputedStyle(screen.getByText("AD")).backgroundColor).toBe(
       "rgb(25, 118, 210)",
     );
