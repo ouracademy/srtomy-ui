@@ -1,3 +1,5 @@
+import { palette } from "./src/palette";
+
 // Public origin used for canonical URLs, sitemap and social previews.
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://srtommy-ui-test.vercel.app"
@@ -5,8 +7,8 @@ export const siteUrl = (
 
 export const siteName = "Oveja fiel";
 
-// Brand blue (see buttonStyles.ts); tints the browser UI and the installed app.
-export const themeColor = "#2563EB";
+// Tints the browser UI and the installed app.
+export const themeColor = palette.ink;
 
 export const siteTitle =
   "Oveja fiel | Software para iglesias y toma de asistencia";

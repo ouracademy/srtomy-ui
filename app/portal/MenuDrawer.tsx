@@ -159,7 +159,7 @@ export default function MenuDrawer({
           <DrawerHeader sx={{ background: "#2a2b36", color: "#fff" }}>
             {church?.name}
           </DrawerHeader>
-          <Divider />
+          <Divider sx={{ borderColor: "night.line" }} />
           <Box
             sx={{
               height: "100%",
