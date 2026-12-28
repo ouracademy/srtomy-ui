@@ -155,7 +155,7 @@ export const NotificationsBell = () => {
 
   const openNotice = (notice: NotificationResponse) => {
     setAnchorEl(null);
-    if (!notice.read && notice.id) markRead(notice.id);
+    if (!notice.read && notice.id) void markRead(notice.id);
   };
 
   return (
