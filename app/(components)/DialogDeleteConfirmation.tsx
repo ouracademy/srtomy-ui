@@ -40,11 +40,7 @@ export const DialogDeleteConfirmation = ({
   };
 
   return (
-    <Dialog
-      open={open}
-      onClose={close}
-      sx={{ "& .MuiDialog-paper": { borderRadius: "30px" } }}
-    >
+    <Dialog open={open} onClose={close}>
       <DialogCloseButton onClick={close} disabled={deleting} />
       <DialogTitle sx={{ pr: 6 }}>{title}</DialogTitle>
       <DialogContent>{message}</DialogContent>

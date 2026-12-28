@@ -1,5 +1,10 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import ButtonBase from "@mui/material/ButtonBase";
+import Card from "@mui/material/Card";
+import Dialog from "@mui/material/Dialog";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
@@ -68,5 +73,72 @@ describe("the portal theme", () => {
       backgroundColor: palette[fill],
       color: palette[text],
     });
+  });
+});
+
+describe("the shape of the portal's controls", () => {
+  it("writes buttons as they are, with a 44px touch target", () => {
+    renderWithTheme(<Button variant="contained">Guardar</Button>);
+
+    expect(screen.getByRole("button")).toHaveStyle({
+      textTransform: "none",
+      minHeight: "44px",
+      borderRadius: "10px",
+    });
+  });
+
+  it("borders an outlined button with the control gray, not a faded ink", () => {
+    renderWithTheme(<Button variant="outlined">Exportar</Button>);
+
+    expect(screen.getByRole("button")).toHaveStyle({
+      borderColor: palette.lineStrong,
+    });
+  });
+
+  it("rounds a card to 16px with a line instead of a shadow", () => {
+    renderWithTheme(<Card>tarjeta</Card>);
+
+    expect(screen.getByText("tarjeta")).toHaveStyle({
+      borderRadius: "16px",
+      borderColor: palette.line,
+    });
+  });
+
+  it("rounds a dialog to 20px", () => {
+    renderWithTheme(
+      <Dialog open>
+        <p>diálogo</p>
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("dialog")).toHaveStyle({ borderRadius: "20px" });
+  });
+
+  it("titles a page at 600 weight", () => {
+    renderWithTheme(
+      <Typography variant="h4" component="h1">
+        Personas
+      </Typography>,
+    );
+
+    expect(screen.getByRole("heading")).toHaveStyle({ fontWeight: "600" });
+  });
+});
+
+it("writes a bare button in the page's font", () => {
+  renderWithTheme(
+    <div style={{ fontFamily: "Prueba" }}>
+      <ButtonBase>Sede Central</ButtonBase>
+    </div>,
+  );
+
+  expect(screen.getByRole("button")).toHaveStyle({ fontFamily: "Prueba" });
+});
+
+it("paints the mark of a required field in the danger color", () => {
+  renderWithTheme(<TextField label="Nombre" required />);
+
+  expect(screen.getByText("*", { selector: "label span" })).toHaveStyle({
+    color: palette.danger,
   });
 });

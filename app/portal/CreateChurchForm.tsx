@@ -27,6 +27,7 @@ import type {
 import { ImageUploadStub } from "../(components)/ImageUploadStub";
 import Loading from "../(components)/Loading";
 import { PositionsField } from "../(components)/PositionsField";
+import { RequiredFieldsNote } from "../(components)/RequiredFieldsNote";
 import { SaveButton } from "../(components)/SaveButton";
 import { SocialLinksFields } from "../(components)/SocialLinksFields";
 import { TelFieldElement } from "../(components)/TelFieldElement";
@@ -83,6 +84,7 @@ const CreateChurchFields = ({
   return (
     <FormContainer formContext={formContext} onSuccess={submit}>
       <Stack spacing={3}>
+        <RequiredFieldsNote />
         <Paper sx={{ p: 3 }}>
           <Typography variant="h6" component="h2" gutterBottom>
             1. Tu iglesia

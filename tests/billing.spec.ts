@@ -148,6 +148,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
 
     await page.getByRole("button", { name: "E2E User" }).click();
     await expect(page.getByRole("menuitem")).toHaveText([
+      "Mi espacio",
       "Perfil",
       "Plan y pagos",
       "Cerrar sesión",

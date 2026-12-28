@@ -1,11 +1,11 @@
 "use client";
 
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import {
   Badge,
-  Chip,
   IconButton,
   ListItemText,
+  ListSubheader,
   Menu,
   MenuItem,
   Typography,
@@ -16,6 +16,7 @@ import NextLink from "next/link";
 import * as React from "react";
 import { useGetMeEvents } from "@/app/(api)/generated";
 import { sharedEventPath } from "@/app/(components)/eventSharing";
+import { StatusTag } from "@/app/(components)/StatusTag";
 import {
   eventKey,
   readSeenEvents,
@@ -60,7 +61,7 @@ export const EventsBell = () => {
         onClick={(event) => open(event.currentTarget)}
       >
         <Badge badgeContent={unseen.length} color="error" max={9}>
-          <NotificationsIcon />
+          <NotificationsNoneIcon />
         </Badge>
       </IconButton>
       <Menu
@@ -68,10 +69,18 @@ export const EventsBell = () => {
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={() => setAnchorEl(null)}
-        slotProps={{ list: { "aria-labelledby": "events-bell-button" } }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        slotProps={{
+          paper: { sx: { width: 320 } },
+          list: { "aria-labelledby": "events-bell-button" },
+        }}
       >
+        <ListSubheader sx={{ color: "text.primary", fontWeight: 600 }}>
+          Tus eventos y cursos
+        </ListSubheader>
         {events.length === 0 && (
-          <MenuItem disabled>
+          <MenuItem disabled sx={{ whiteSpace: "normal" }}>
             <Typography variant="body2">
               Aún no estás inscrito a ningún evento o curso.
             </Typography>
@@ -83,6 +92,7 @@ export const EventsBell = () => {
             component={NextLink}
             href={sharedEventPath(event.slug ?? "")}
             onClick={() => setAnchorEl(null)}
+            sx={{ whiteSpace: "normal", gap: 2 }}
           >
             <ListItemText
               primary={event.title}
@@ -96,7 +106,7 @@ export const EventsBell = () => {
                 .join(" · ")}
             />
             {fresh.has(eventKey(event)) && (
-              <Chip size="small" color="error" label="Nuevo" sx={{ ml: 2 }} />
+              <StatusTag tone="brand">Nuevo</StatusTag>
             )}
           </MenuItem>
         ))}

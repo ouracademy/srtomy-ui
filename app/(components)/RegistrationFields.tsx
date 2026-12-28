@@ -26,6 +26,8 @@ import {
   type RegistrationFormData,
   type TicketForm,
 } from "./registration";
+import { requiredMarkSx } from "./requiredMark";
+import { RequiredFieldsNote } from "./RequiredFieldsNote";
 
 type RegistrationFieldsProps = Readonly<{
   value: RegistrationFormData;
@@ -103,6 +105,7 @@ export const RegistrationFields = ({
         <>
           {list ? (
             <Stack spacing={1} role="group" aria-label="Tipos de ticket">
+              <RequiredFieldsNote />
               {value.tickets.map((ticket, index) => (
                 <TicketFields
                   key={ticket.id ?? `new-${index}`}
@@ -286,7 +289,8 @@ const TicketFields = ({
             size="small"
             value={ticket.name}
             onChange={(event) => onChange({ name: event.target.value })}
-            sx={{ flex: 1 }}
+            slotProps={{ htmlInput: { required: true } }}
+            sx={[{ flex: 1 }, requiredMarkSx]}
           />
           <IconButton
             aria-label={`Quitar el ticket ${index + 1}`}

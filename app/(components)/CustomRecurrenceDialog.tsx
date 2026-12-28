@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers";
 import { pickerAsDialog } from "./pickerAsDialog";
+import { RequiredFieldsNote } from "./RequiredFieldsNote";
 import { useState } from "react";
 import { NumberField } from "./NumberField";
 import {
@@ -91,6 +92,7 @@ export const CustomRecurrenceDialog = ({
       <DialogTitle sx={{ pr: 6 }}>Recurrencia personalizada</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ paddingTop: 1 }}>
+          <RequiredFieldsNote />
           <Stack
             direction="row"
             spacing={1}
@@ -100,6 +102,7 @@ export const CustomRecurrenceDialog = ({
           >
             <NumberField
               label="Repetir cada"
+              required
               value={draft.interval}
               max={99}
               width={120}
@@ -132,7 +135,12 @@ export const CustomRecurrenceDialog = ({
           </Stack>
           {frequency === "WEEKLY" && (
             <Box>
-              <Typography sx={{ padding: "10px 0px" }}>Repetir el</Typography>
+              <Typography sx={{ padding: "10px 0px" }}>
+                Repetir el
+                <Box component="span" sx={{ color: "error.main" }}>
+                  {" *"}
+                </Box>
+              </Typography>
               <WeekChips
                 chipsValue={draft.daysOfWeek}
                 onChange={(daysOfWeek) => change({ daysOfWeek })}
@@ -197,7 +205,12 @@ export const CustomRecurrenceDialog = ({
                   disabled={draft.endType !== "UNTIL"}
                   minDate={date}
                   onChange={(until) => change({ until })}
-                  slotProps={{ textField: { size: "small" } }}
+                  slotProps={{
+                    textField: {
+                      size: "small",
+                      required: draft.endType === "UNTIL",
+                    },
+                  }}
                 />
               </Stack>
               {errors.until && (
@@ -221,6 +234,7 @@ export const CustomRecurrenceDialog = ({
                   max={1000}
                   width={120}
                   disabled={draft.endType !== "COUNT"}
+                  required={draft.endType === "COUNT"}
                   onCommit={(count) => change({ count })}
                 />
               </Stack>

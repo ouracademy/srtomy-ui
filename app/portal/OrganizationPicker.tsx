@@ -1,6 +1,11 @@
 "use client";
 
+import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import AddIcon from "@mui/icons-material/Add";
+import CheckIcon from "@mui/icons-material/Check";
+import ChurchOutlinedIcon from "@mui/icons-material/ChurchOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import {
   Button,
   Dialog,
@@ -9,10 +14,11 @@ import {
   DialogTitle,
   List,
   ListItemButton,
+  ListItemIcon,
   ListItemText,
-  TextField,
   Typography,
 } from "@mui/material";
+import type { SvgIconComponent } from "@mui/icons-material";
 import NextLink from "next/link";
 import * as React from "react";
 import { usePermissions } from "../(hooks)/usePermissions";
@@ -24,6 +30,19 @@ import {
   type OrganizationNode,
 } from "@/app/(components)/organizationTree";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
+import { SearchField } from "@/app/(components)/SearchField";
+
+const typeIcons: Record<string, SvgIconComponent> = {
+  CHURCH: ChurchOutlinedIcon,
+  LOCATION: PlaceOutlinedIcon,
+  GROUP: GroupsOutlinedIcon,
+  MINISTRY: AccountTreeOutlinedIcon,
+};
+
+const TypeIcon = ({ type }: Readonly<{ type?: string }>) =>
+  React.createElement(typeIcons[type ?? ""] ?? GroupsOutlinedIcon, {
+    fontSize: "small",
+  });
 
 type OrganizationPickerProps = Readonly<{
   open: boolean;
@@ -53,15 +72,13 @@ export const OrganizationPicker = ({
   return (
     <Dialog open={open} onClose={onClose} fullWidth>
       <DialogCloseButton onClick={onClose} />
-      <DialogTitle sx={{ pr: 6 }}>Cambiar de iglesia, sede o grupo</DialogTitle>
+      <DialogTitle sx={{ pr: 6 }}>¿Dónde quieres trabajar?</DialogTitle>
       <DialogContent>
-        <TextField
+        <SearchField
           label="Buscar"
+          placeholder="Buscar sede, grupo o ministerio"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          fullWidth
-          size="small"
-          sx={{ mt: 1 }}
+          onChange={setSearch}
         />
         <List aria-label="Iglesias, sedes y grupos">
           {rows.map((node) => (
@@ -72,12 +89,22 @@ export const OrganizationPicker = ({
               onClick={onClose}
               disabled={!node.accessible}
               selected={node.id === currentId}
-              sx={{ pl: 2 + (term ? 0 : node.depth * 3) }}
+              aria-current={node.id === currentId ? "true" : undefined}
+              sx={{
+                gap: 1.5,
+                minHeight: 52,
+                borderRadius: "10px",
+                pl: 1.5 + (term ? 0 : node.depth * 3),
+              }}
             >
+              <ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
+                <TypeIcon type={node.type} />
+              </ListItemIcon>
               <ListItemText
                 primary={node.name}
                 secondary={nodeTypeLabels[node.type ?? ""]}
               />
+              {node.id === currentId && <CheckIcon fontSize="small" />}
             </ListItemButton>
           ))}
           {rows.length === 0 && (

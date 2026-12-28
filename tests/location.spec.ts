@@ -42,7 +42,9 @@ test.describe("Iglesia › Sedes", story, () => {
 
   test("edita los datos de la sede y sus redes sociales", async ({ page }) => {
     await page.goto(`/portal/${nodeId}/location`);
-    await expect(page.getByText("Datos de la sede")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Datos de la sede" }),
+    ).toBeVisible();
 
     const nameInput = page.getByRole("textbox", {
       name: "Nombre",

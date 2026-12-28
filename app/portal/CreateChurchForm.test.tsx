@@ -166,3 +166,28 @@ describe("CreateChurchForm", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 });
+
+describe("CreateChurchForm required fields", () => {
+  it("marks the names it demands, not the rest, and says what the mark means", () => {
+    ready();
+    render(<CreateChurchForm submit={vi.fn()} />);
+
+    for (const name of [
+      /nombre de la iglesia/i,
+      /nombre de la sede/i,
+      /sus nombres/i,
+      /sus apellidos/i,
+    ]) {
+      expect(screen.getByRole("textbox", { name })).toBeRequired();
+    }
+    for (const name of ["Dirección", "Teléfono"]) {
+      expect(screen.getByRole("textbox", { name })).not.toBeRequired();
+    }
+    expect(
+      screen.getByRole("combobox", { name: "Su cargo" }),
+    ).not.toBeRequired();
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+  });
+});
