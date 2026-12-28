@@ -4,6 +4,7 @@ import { Grid, Typography } from "@mui/material";
 import { TimePicker } from "@mui/x-date-pickers";
 import { renderTimeViewClock } from "@mui/x-date-pickers/timeViewRenderers";
 import { pickerAsDialog } from "@/app/(components)/pickerAsDialog";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { eventRange, lastsSeveralDays } from "@/app/(components)/eventRange";
 import {
   filledPickerField,
@@ -43,6 +44,7 @@ export const EventHoursPopover = (place: EventCardPlace) => (
       const endError = form.formState.errors.endTime;
       return (
         <>
+          <RequiredFieldsNote />
           <Grid container spacing={1}>
             <Grid size={6}>
               <TimePicker
@@ -57,7 +59,9 @@ export const EventHoursPopover = (place: EventCardPlace) => (
                     form.clearErrors("endTime");
                   }
                 }}
-                slotProps={{ textField: filledPickerField }}
+                slotProps={{
+                  textField: { ...filledPickerField, required: true },
+                }}
                 viewRenderers={clockViews}
               />
             </Grid>
@@ -76,7 +80,11 @@ export const EventHoursPopover = (place: EventCardPlace) => (
                   }
                 }}
                 slotProps={{
-                  textField: { ...filledPickerField, error: Boolean(endError) },
+                  textField: {
+                    ...filledPickerField,
+                    required: true,
+                    error: Boolean(endError),
+                  },
                 }}
                 viewRenderers={clockViews}
               />

@@ -345,3 +345,18 @@ describe("ShareEventDialog", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 });
+
+describe("ShareEventDialog required fields", () => {
+  it("asks for the email of whoever is added, not for the rest", () => {
+    setup();
+
+    expect(screen.getByLabelText("Correo de la persona")).toBeRequired();
+    expect(screen.getByRole("combobox", { name: "Rol" })).not.toBeRequired();
+    expect(
+      screen.getByRole("combobox", { name: "Quién abre el enlace" }),
+    ).not.toBeRequired();
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+  });
+});

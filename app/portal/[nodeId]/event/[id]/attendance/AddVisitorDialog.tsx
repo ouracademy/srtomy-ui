@@ -17,6 +17,7 @@ import React from "react";
 import { primaryButtonSx } from "@/app/(components)/buttonStyles";
 import { emailLooksValid } from "@/app/(components)/eventSharing";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 
 export type VisitorForm = {
   firstName: string;
@@ -84,6 +85,7 @@ export const AddVisitorDialog = ({ onAdd, close }: AddVisitorDialogProps) => {
               Quien viene por primera vez queda como visitante en la iglesia,
               con su asistencia marcada. Basta con el nombre.
             </Typography>
+            <RequiredFieldsNote />
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
               <TextField
                 label="Nombre del visitante"

@@ -60,6 +60,23 @@ describe("required fields of the shared pieces", () => {
     expect(screen.getByText(NOTE)).toBeInTheDocument();
   });
 
+  it("leaves the note out when the form around it already has it", () => {
+    render(
+      <RegistrationFields
+        requiredNote={false}
+        value={{
+          ...noRegistration(),
+          enabled: true,
+          tickets: [emptyTicket(), emptyTicket()],
+        }}
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByRole("textbox", { name: "Nombre" })).toHaveLength(2);
+    expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
+  });
+
   it("has nothing required, nor the note, with only the general ticket", () => {
     render(
       <RegistrationFields

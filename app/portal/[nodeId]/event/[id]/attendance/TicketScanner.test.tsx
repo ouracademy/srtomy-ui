@@ -132,3 +132,12 @@ describe("TicketScanner", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 });
+
+describe("TicketScanner required fields", () => {
+  it("asks for the code, without the note of a longer form", () => {
+    setup();
+
+    expect(screen.getByLabelText("Código del ticket")).toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+});

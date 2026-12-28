@@ -96,3 +96,20 @@ describe("EventHoursPopover", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("EventHoursPopover required fields", () => {
+  it("marks both hours and says what the asterisk means", () => {
+    openCard(EventHoursPopover, oneOff);
+
+    for (const name of ["Hora de inicio", "Hora de fin"]) {
+      expect(
+        screen
+          .getByRole("group", { name })
+          .parentElement?.querySelector("input"),
+      ).toBeRequired();
+    }
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+  });
+});

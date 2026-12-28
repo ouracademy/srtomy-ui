@@ -150,3 +150,12 @@ describe("QuickEventDialog", () => {
     expect(api.putEventsById).not.toHaveBeenCalled();
   });
 });
+
+describe("QuickEventDialog required fields", () => {
+  it("has none: what it adds is optional", () => {
+    open("place");
+
+    expect(screen.getByRole("combobox", { name: "Lugar" })).not.toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+});

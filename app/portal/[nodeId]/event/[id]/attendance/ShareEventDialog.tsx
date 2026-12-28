@@ -39,6 +39,8 @@ import {
   type SharingDraft,
 } from "@/app/(components)/eventSharing";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
+import { requiredMarkSx } from "@/app/(components)/requiredMark";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 
 type ShareEventDialogProps = Readonly<{
   open: boolean;
@@ -145,41 +147,45 @@ export const ShareEventDialog = ({
       <DialogTitle sx={{ pr: 6 }}>Compartir «{title}»</DialogTitle>
       <DialogContent>
         <Stack spacing={3}>
-          <Stack
-            component="form"
-            noValidate
-            onSubmit={add}
-            direction="row"
-            spacing={1}
-            aria-label="Agregar personas"
-          >
-            <TextField
-              label="Correo de la persona"
-              type="email"
-              size="small"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              error={invalid}
-              helperText={invalid ? "Ingrese un correo válido" : undefined}
-              sx={{ flex: 1 }}
-            />
-            <TextField
-              select
-              label="Rol"
-              size="small"
-              value={role}
-              onChange={(event) => setRole(event.target.value as ShareRole)}
-              sx={{ minWidth: 110 }}
+          <Stack spacing={1}>
+            <RequiredFieldsNote />
+            <Stack
+              component="form"
+              noValidate
+              onSubmit={add}
+              direction="row"
+              spacing={1}
+              aria-label="Agregar personas"
             >
-              {(Object.keys(shareRoleLabels) as ShareRole[]).map((value) => (
-                <MenuItem key={value} value={value}>
-                  {shareRoleLabels[value]}
-                </MenuItem>
-              ))}
-            </TextField>
-            <Button type="submit" variant="outlined" startIcon={<AddIcon />}>
-              Agregar
-            </Button>
+              <TextField
+                label="Correo de la persona"
+                type="email"
+                size="small"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                error={invalid}
+                helperText={invalid ? "Ingrese un correo válido" : undefined}
+                slotProps={{ htmlInput: { required: true } }}
+                sx={[{ flex: 1 }, requiredMarkSx]}
+              />
+              <TextField
+                select
+                label="Rol"
+                size="small"
+                value={role}
+                onChange={(event) => setRole(event.target.value as ShareRole)}
+                sx={{ minWidth: 110 }}
+              >
+                {(Object.keys(shareRoleLabels) as ShareRole[]).map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {shareRoleLabels[value]}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <Button type="submit" variant="outlined" startIcon={<AddIcon />}>
+                Agregar
+              </Button>
+            </Stack>
           </Stack>
           <div>
             <Typography variant="subtitle2">Personas con acceso</Typography>
