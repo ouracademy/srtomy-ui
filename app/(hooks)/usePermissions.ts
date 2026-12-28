@@ -10,6 +10,7 @@ export type Permission =
   | "members.read"
   | "members.write"
   | "members.delete"
+  | "members.follow_up"
   | "events.read"
   | "events.write"
   | "attendance.write"

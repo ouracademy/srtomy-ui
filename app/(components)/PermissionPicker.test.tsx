@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -74,5 +74,28 @@ describe("PermissionPicker", () => {
     expect(
       screen.getByRole("checkbox", { name: "Ver eventos y cursos" }),
     ).toBeDisabled();
+  });
+
+  it("names in Spanish the follow-up alerts and the plan of the church", () => {
+    render(
+      <PermissionPicker
+        catalog={[
+          { resource: "members", permissions: ["members.follow_up"] },
+          { resource: "billing", permissions: ["billing.manage"] },
+        ]}
+        value={[]}
+        onChange={() => {}}
+      />,
+    );
+
+    expect(
+      screen.getByRole("checkbox", { name: "Recibir alertas de seguimiento" }),
+    ).toBeInTheDocument();
+    const plan = screen.getByRole("group", { name: "Plan y pagos" });
+    expect(
+      within(plan).getByRole("checkbox", {
+        name: "Administrar el plan y los pagos",
+      }),
+    ).toBeInTheDocument();
   });
 });
