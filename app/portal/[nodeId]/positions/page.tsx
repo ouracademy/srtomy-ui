@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import React from "react";
 import {
   deleteInvitationsById,
@@ -23,7 +23,9 @@ import {
 } from "@/app/(api)/generated";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import Loading from "@/app/(components)/Loading";
+import { PageHeader } from "@/app/(components)/PageHeader";
 import { ResourceError } from "@/app/(components)/ResourceError";
+import { SegmentedFilter } from "@/app/(components)/SegmentedFilter";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { churchOf, withIds } from "@/app/(components)/organizationTree";
@@ -145,25 +147,30 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
       ? "positions"
       : tab;
 
+  const tabs: { value: TabName; label: string }[] = [
+    { value: "positions", label: "Cargos" },
+  ];
+  if (canReadAccess) {
+    tabs.push({ value: "access", label: "Personas con acceso" });
+    if (isChurch) tabs.push({ value: "owners", label: "Propietarios" });
+  }
+  if (canInvite) tabs.push({ value: "invitations", label: "Invitaciones" });
+
   return (
-    <Stack spacing={2} sx={{ maxWidth: 1000 }}>
-      <Typography variant="h5" component="h1">
-        Cargos y accesos
-      </Typography>
-      <Tabs
-        value={current}
-        onChange={(_event, value: TabName) => setChosenTab(value)}
-        variant="scrollable"
-        aria-label="Cargos y accesos"
-      >
-        <Tab value="positions" label="Cargos" />
-        {canReadAccess && <Tab value="access" label="Personas con acceso" />}
-        {canReadAccess && isChurch && (
-          <Tab value="owners" label="Propietarios" />
-        )}
-        {canInvite && <Tab value="invitations" label="Invitaciones" />}
-      </Tabs>
-      <Box role="tabpanel">
+    <Box>
+      <PageHeader
+        title="Cargos y accesos"
+        subtitle="Cada cargo puede dar permisos en la aplicación: quien lo tenga podrá hacer eso en su sede, grupo o ministerio y en todo lo que cuelga de él."
+      />
+      <Box sx={{ mb: 3 }}>
+        <SegmentedFilter
+          label="Cargos y accesos"
+          value={current}
+          options={tabs}
+          onChange={setChosenTab}
+        />
+      </Box>
+      <Box>
         {current === "positions" && (
           <PositionsManager
             positions={positions}
@@ -215,6 +222,7 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
         {current === "owners" && (
           <OwnersPanel
             entries={access ?? []}
+            currentUserId={me?.id}
             canManage={can("iam.manage")}
             onAddOwner={(email) =>
               run(
@@ -232,6 +240,6 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
           />
         )}
       </Box>
-    </Stack>
+    </Box>
   );
 }

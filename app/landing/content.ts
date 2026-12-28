@@ -22,7 +22,6 @@ export type Feature = Readonly<{
   title: string;
   description: string;
   Icon: SvgIconComponent;
-  tone: "accent" | "light" | "dark";
 }>;
 
 export const features: readonly Feature[] = [
@@ -31,35 +30,30 @@ export const features: readonly Feature[] = [
     description:
       "Abre el evento o el curso, marca a quienes llegaron y listo. Sin hojas de papel ni planillas que pasar en limpio después.",
     Icon: CheckCircleOutline,
-    tone: "accent",
   },
   {
     title: "Registro de personas",
     description:
       "Un solo registro de miembros, visitas y líderes, con sus cargos y los grupos donde sirven.",
     Icon: PeopleOutline,
-    tone: "light",
   },
   {
     title: "Sedes, grupos y ministerios",
     description:
       "Organiza la iglesia por niveles, sin límite de profundidad, y cambia de una sede a otra en un clic.",
     Icon: AccountTreeOutlined,
-    tone: "light",
   },
   {
     title: "Eventos y cursos",
     description:
       "Crea tus actividades y compártelas con un enlace para que la gente se registre.",
     Icon: CalendarMonthOutlined,
-    tone: "light",
   },
   {
     title: "Roles y permisos",
     description:
       "Cada líder ve y gestiona solo lo suyo. El acceso se hereda de arriba hacia abajo.",
     Icon: VerifiedUserOutlined,
-    tone: "dark",
   },
 ];
 

@@ -1,5 +1,7 @@
 import { render, screen, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { palette } from "@/app/src/palette";
+import { renderWithTheme } from "./renderWithTheme.test-utils";
 import { SaveButton } from "./SaveButton";
 
 afterEach(cleanup);
@@ -25,5 +27,27 @@ describe("SaveButton", () => {
 
     rerender(<SaveButton name="Agregar" add />);
     expect(screen.getByTestId("AddIcon")).toBeInTheDocument();
+  });
+
+  it("is ink with a paper label", () => {
+    renderWithTheme(<SaveButton name="Guardar" />);
+
+    expect(screen.getByRole("button", { name: "Guardar" })).toHaveStyle({
+      backgroundColor: palette.ink,
+      color: palette.paper,
+    });
+  });
+
+  it("while loading swaps the label for a paper spinner", () => {
+    renderWithTheme(<SaveButton name="Guardar" loading />);
+
+    const button = screen.getByRole("button", { name: "Guardar" });
+    expect(button).toHaveStyle({
+      backgroundColor: palette.ink,
+      color: "rgba(0, 0, 0, 0)",
+    });
+    expect(screen.getByRole("progressbar")).toHaveStyle({
+      color: palette.paper,
+    });
   });
 });

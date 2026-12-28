@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import manifest from "./manifest";
-import { siteName, themeColor } from "./site";
+import { siteName } from "./site";
+import { palette } from "./src/palette";
 
 describe("manifest", () => {
   const app = manifest();
@@ -12,7 +13,8 @@ describe("manifest", () => {
       name: siteName,
       start_url: "/portal",
       display: "standalone",
-      theme_color: themeColor,
+      theme_color: palette.ink,
+      background_color: palette.paper,
     });
   });
 

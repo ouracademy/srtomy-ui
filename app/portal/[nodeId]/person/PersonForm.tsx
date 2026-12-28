@@ -3,18 +3,13 @@
 import { phoneToSend } from "@/app/(components)/phoneToSend";
 import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import ExpandMore from "@mui/icons-material/ExpandMore";
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Autocomplete,
   Box,
+  Checkbox,
   Chip,
   FormControlLabel,
   Grid,
-  Stack,
-  Switch,
   TextField,
   Typography,
 } from "@mui/material";
@@ -26,6 +21,7 @@ import {
   TextFieldElement,
   useForm,
   useFormContext,
+  useWatch,
 } from "react-hook-form-mui";
 import { DatePickerElement } from "react-hook-form-mui/date-pickers";
 import { z } from "zod";
@@ -44,6 +40,7 @@ import {
   type PositionChoice,
 } from "./positionSelection";
 import { FormSection } from "@/app/(components)/FormSection";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import {
   effectiveMemberState,
@@ -66,6 +63,7 @@ const schema = z.object({
   lastName: z.string().trim().min(1, { message: requiredLastNameMessage }),
   phoneNumber: z.string().optional(),
   email: z.union([z.literal(""), z.string().trim().email(invalidEmailMessage)]),
+  // Only read: what was recorded for someone with no birth date.
   age: z.number().optional(),
   birthdate: z.date().optional().nullable(),
   hasBeenBaptized: z.enum(["YES", "NO"]).optional(),
@@ -92,7 +90,6 @@ export const toPersonPayload = (
   lastName: data.lastName,
   phoneNumber: phoneToSend(data.phoneNumber),
   email: data.email.trim() || undefined,
-  age: data.age,
   birthdate: data.birthdate
     ? formatISO(data.birthdate, { representation: "date" })
     : undefined,
@@ -108,8 +105,10 @@ type PersonFormProps = {
   nodeId: string;
   // When registering someone new, point out people who may already be them.
   suggestMatches?: boolean;
-  // Buttons next to the name, such as deleting the person.
+  // Buttons before the save one, such as deleting the person.
   actions?: React.ReactNode;
+  // The id of the person being edited, for the color of their avatar.
+  avatarKey?: string;
 };
 
 // How involved the person is. With a position they are a member, and it cannot
@@ -126,6 +125,7 @@ const MemberStateField = ({ nodeName }: { nodeName: string }) => {
       name="memberState"
       label={`Estado en ${nodeName}`}
       fullWidth
+      required
       disabled={holdsPosition}
       options={memberStates.map((state) => ({
         id: state,
@@ -136,9 +136,10 @@ const MemberStateField = ({ nodeName }: { nodeName: string }) => {
   );
 };
 
-function isValidDate(date: Date) {
-  return date instanceof Date && !Number.isNaN(date.getTime());
-}
+const ageOn = (birthdate: Date) => {
+  const years = differenceInYears(new Date(), birthdate);
+  return years >= 0 ? years : undefined;
+};
 
 export const PersonForm = ({
   initialValues,
@@ -146,6 +147,7 @@ export const PersonForm = ({
   nodeId,
   suggestMatches = false,
   actions,
+  avatarKey,
 }: PersonFormProps) => {
   const {
     data: positions,
@@ -162,20 +164,19 @@ export const PersonForm = ({
   if (isLoading) return <Loading />;
   if (!positions) return <ResourceError error={positionsError} />;
 
-  const handleChange = (birthdate: Date | null) => {
-    formContext.setValue("birthdate", birthdate);
-
-    if (birthdate && isValidDate(birthdate)) {
-      const age = differenceInYears(new Date(), birthdate);
-      formContext.setValue("age", age);
-    }
-  };
-
   const nodeName = node?.name ?? "este lugar";
 
   return (
     <FormContainer formContext={formContext} onSuccess={submit}>
-      <Stack spacing={3}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          columnGap: 2,
+          rowGap: 1,
+        }}
+      >
         <PersonHeader
           title={suggestMatches ? `Agregar persona a ${nodeName}` : undefined}
           subtitle={
@@ -183,108 +184,115 @@ export const PersonForm = ({
               ? "Escribe el nombre: si ya está en la iglesia, la agregas desde aquí sin duplicarla."
               : "Datos generales de persona"
           }
-          actions={actions}
+          back={
+            suggestMatches
+              ? undefined
+              : { href: `/portal/${nodeId}/person`, label: "Personas" }
+          }
+          avatarKey={avatarKey}
+          actions={
+            <>
+              {actions}
+              <SaveButton
+                name={suggestMatches ? "Guardar" : "Guardar cambios"}
+                loading={formContext.formState.isSubmitting}
+              />
+            </>
+          }
         />
-        <FormSection
-          title="Contacto"
-          description="Lo básico para ubicar a la persona."
-        >
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextFieldElement
-                fullWidth
-                name="firstName"
-                label="Nombre"
-                required
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextFieldElement
-                fullWidth
-                name="lastName"
-                label="Apellido"
-                required
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TelFieldElement name="phoneNumber" />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextFieldElement
-                fullWidth
-                name="email"
-                label="Correo electrónico"
-                type="email"
-                helperText="Con este correo podrá recibir una invitación a la aplicación"
-              />
-            </Grid>
-          </Grid>
-        </FormSection>
-        {suggestMatches && <PersonMatches nodeId={nodeId} />}
-        {/* Optional data: folded away so the form stays short. The fields stay
-            mounted, so what is typed is saved even while it is folded. */}
-        <Accordion
-          disableGutters
-          variant="outlined"
-          sx={{ borderRadius: 3, "&::before": { display: "none" } }}
-        >
-          <AccordionSummary
-            expandIcon={<ExpandMore />}
-            aria-controls="personal-data-content"
-            id="personal-data-header"
+        <Box sx={{ width: "100%" }}>
+          <Box sx={{ pt: 1, pb: 2.5 }}>
+            <RequiredFieldsNote />
+          </Box>
+          <FormSection
+            title="Contacto"
+            description="Lo básico para ubicar a la persona."
           >
-            <Box>
-              <Typography variant="h6" component="h2">
-                Datos personales
-              </Typography>
-              <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                Fecha de nacimiento, edad y bautismo · opcional
-              </Typography>
-            </Box>
-          </AccordionSummary>
-          <AccordionDetails id="personal-data-content">
-            <Grid container spacing={2} sx={{ alignItems: "flex-start" }}>
-              <Grid size={{ xs: 12, sm: 4 }}>
-                <DatePickerElement
-                  sx={{ width: "100%" }}
-                  name="birthdate"
-                  label="Fecha de nacimiento"
-                  onChange={handleChange}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextFieldElement
                   fullWidth
-                  name="age"
-                  label="Edad"
-                  type="number"
-                  disabled
-                  helperText="Se calcula con la fecha de nacimiento"
+                  name="firstName"
+                  label="Nombre"
+                  required
                 />
               </Grid>
-              <Grid size={{ xs: 12, sm: 4 }}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextFieldElement
+                  fullWidth
+                  name="lastName"
+                  label="Apellido"
+                  required
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TelFieldElement name="phoneNumber" />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextFieldElement
+                  fullWidth
+                  name="email"
+                  label="Correo electrónico"
+                  type="email"
+                  helperText="Con este correo podrá recibir una invitación a la aplicación."
+                />
+              </Grid>
+            </Grid>
+          </FormSection>
+          {suggestMatches && <PersonMatches nodeId={nodeId} />}
+          <FormSection
+            title="Datos personales"
+            description="Fecha de nacimiento, edad y bautismo."
+          >
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <BirthdateField />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <BaptizedField />
               </Grid>
             </Grid>
-          </AccordionDetails>
-        </Accordion>
-        <FormSection
-          title={`En ${nodeName}`}
-          description="Cómo participa y qué responsabilidades tiene aquí."
-        >
-          <Stack spacing={3}>
-            <MemberStateField nodeName={nodeName} />
-            <PositionsField positions={positions} />
-          </Stack>
-        </FormSection>
-        <Box>
-          <SaveButton
-            name="Guardar"
-            loading={formContext.formState.isSubmitting}
-          />
+          </FormSection>
+          <FormSection
+            title={`En ${nodeName}`}
+            description="Cómo participa y qué responsabilidades tiene aquí."
+          >
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <MemberStateField nodeName={nodeName} />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <PositionsField positions={positions} />
+              </Grid>
+            </Grid>
+          </FormSection>
         </Box>
-      </Stack>
+      </Box>
     </FormContainer>
+  );
+};
+
+// The age is not typed: it comes from the birth date and is said under it.
+const BirthdateField = () => {
+  const { formState } = useFormContext<PersonDetailFormData>();
+  const birthdate = useWatch<PersonDetailFormData, "birthdate">({
+    name: "birthdate",
+  });
+  const recorded = formState.defaultValues;
+  const age = birthdate
+    ? ageOn(birthdate)
+    : !recorded?.birthdate && recorded?.age;
+  return (
+    <DatePickerElement
+      sx={{ width: "100%" }}
+      name="birthdate"
+      label="Fecha de nacimiento"
+      helperText={
+        typeof age === "number"
+          ? `Tiene ${age} ${age === 1 ? "año" : "años"}.`
+          : "La edad se calcula sola."
+      }
+    />
   );
 };
 
@@ -296,18 +304,23 @@ const BaptizedField = () => {
       control={control}
       name="hasBeenBaptized"
       render={({ field }) => (
-        <FormControlLabel
-          sx={{ minHeight: 56 }}
-          label="Bautizado"
-          control={
-            <Switch
-              checked={field.value === "YES"}
-              onChange={(_event, checked) =>
-                field.onChange(checked ? "YES" : "NO")
-              }
-            />
-          }
-        />
+        <Box>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            Bautismo
+          </Typography>
+          <FormControlLabel
+            sx={{ minHeight: 44 }}
+            label="Ya se bautizó"
+            control={
+              <Checkbox
+                checked={field.value === "YES"}
+                onChange={(_event, checked) =>
+                  field.onChange(checked ? "YES" : "NO")
+                }
+              />
+            }
+          />
+        </Box>
       )}
     />
   );

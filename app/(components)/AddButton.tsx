@@ -9,8 +9,7 @@ type AddButtonProps = Readonly<{ children: ReactNode }> &
     { href: string; onClick?: never } | { onClick: () => void; href?: never }
   >;
 
-// Blue background (#1976D2) and white icon and label (#FFFFFF): the theme's
-// primary and its contrast text.
+// Filled with the theme's primary; icon and label take its contrast text.
 const sx = {
   // A string: a number in `sx` is multiplied by the theme's border radius.
   borderRadius: "999px",

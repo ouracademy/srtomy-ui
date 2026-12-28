@@ -50,6 +50,29 @@ describe("AddToNodeDialog", () => {
     expect(close).toHaveBeenCalled();
   });
 
+  it("does not submit the form it is opened from", async () => {
+    const user = userEvent.setup();
+    const submitOuter = vi.fn();
+    render(
+      <SnackbarContext.Provider value={{ message: "", showMessage }}>
+        <form onSubmit={submitOuter}>
+          <AddToNodeDialog
+            person={{ id: "p1", name: "Ana Diaz" }}
+            nodeId="n1"
+            nodeName="Jóvenes"
+            close={close}
+            onAdded={onAdded}
+          />
+        </form>
+      </SnackbarContext.Provider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Agregar" }));
+
+    await waitFor(() => expect(onAdded).toHaveBeenCalledOnce());
+    expect(submitOuter).not.toHaveBeenCalled();
+  });
+
   it("says why it failed and stays open", async () => {
     const user = userEvent.setup();
     api.put.mockRejectedValue(
@@ -69,6 +92,15 @@ describe("AddToNodeDialog", () => {
     );
     expect(onAdded).not.toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
+  });
+
+  it("marks the state as required, without the note of a longer form", () => {
+    open();
+
+    expect(
+      screen.getByRole("combobox", { name: "Estado en Jóvenes" }),
+    ).toHaveAttribute("aria-required", "true");
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
   });
 
   it("stays closed without a person", () => {

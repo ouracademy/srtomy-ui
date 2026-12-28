@@ -1,23 +1,11 @@
 "use client";
 
+import { visuallyHidden } from "@/app/(components)/visuallyHidden";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import * as React from "react";
 import { ApprovalCard } from "./ApprovalCard";
 import { toolActivityLabel } from "./toolActivity";
-
-// Read by screen readers, not shown.
-export const visuallyHidden = {
-  border: 0,
-  clip: "rect(0 0 0 0)",
-  height: "1px",
-  margin: "-1px",
-  overflow: "hidden",
-  padding: 0,
-  position: "absolute",
-  whiteSpace: "nowrap",
-  width: "1px",
-} as const;
 
 type Part = UIMessage["parts"][number];
 
@@ -73,7 +61,17 @@ const AssistantPart = ({
   if (part.type === "text") {
     // Plain text: line breaks kept, nothing interpreted as markup.
     return (
-      <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
+      <Typography
+        variant="body2"
+        sx={{
+          alignSelf: "flex-start",
+          whiteSpace: "pre-wrap",
+          bgcolor: "mist",
+          borderRadius: "16px 16px 16px 4px",
+          px: 2,
+          py: 1.5,
+        }}
+      >
         {part.text}
       </Typography>
     );
@@ -159,9 +157,9 @@ export const MessageList = ({
               sx={{
                 alignSelf: "flex-end",
                 maxWidth: "85%",
-                px: 1.5,
-                py: 1,
-                borderRadius: 2,
+                px: 2,
+                py: 1.25,
+                borderRadius: "16px 16px 4px 16px",
                 bgcolor: "primary.main",
                 color: "primary.contrastText",
               }}

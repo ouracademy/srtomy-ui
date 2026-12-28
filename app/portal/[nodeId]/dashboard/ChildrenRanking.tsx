@@ -1,7 +1,6 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
-import { BarChart } from "@mui/x-charts/BarChart";
+import { Box, Card, CardContent, Typography } from "@mui/material";
 import useSWR from "swr";
 import { getOrganizationsByIdGrowthRange } from "@/app/(api)/generated";
 import type { OrganizationResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
@@ -43,23 +42,67 @@ export const ChildrenRanking = ({
   const rows = childNodes
     .filter((child) => child.id)
     .map((child, index) => ({
+      id: child.id,
       name: child.name ?? "",
       total: data[index]?.current?.total ?? 0,
     }))
     .sort((a, b) => b.total - a.total);
 
+  const largest = Math.max(1, ...rows.map((row) => row.total));
+
   return (
-    <Box>
-      <Typography variant="h6" component="h2" gutterBottom>
-        Por grupo
-      </Typography>
-      <BarChart
-        layout="horizontal"
-        height={Math.max(120, rows.length * 48)}
-        yAxis={[{ data: rows.map((row) => row.name), scaleType: "band" }]}
-        series={[{ data: rows.map((row) => row.total), label: "Personas" }]}
-        margin={{ left: 120 }}
-      />
-    </Box>
+    <Card component="section">
+      <CardContent sx={{ p: 3 }}>
+        <Typography variant="h6" component="h3" sx={{ mb: 2 }}>
+          Por grupo
+        </Typography>
+        <Box
+          component="ul"
+          aria-label="Personas por grupo"
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "1fr 1fr" },
+            columnGap: 5,
+            rowGap: 1.5,
+            listStyle: "none",
+            m: 0,
+            p: 0,
+          }}
+        >
+          {rows.map((row) => (
+            <Box component="li" key={row.id} sx={{ minWidth: 0 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: 2,
+                  mb: 0.75,
+                }}
+              >
+                <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                  {row.name}
+                </Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {row.total}
+                </Typography>
+              </Box>
+              <Box
+                aria-hidden="true"
+                sx={{ height: 10, borderRadius: 99, bgcolor: "mist" }}
+              >
+                <Box
+                  sx={{
+                    height: "100%",
+                    borderRadius: 99,
+                    bgcolor: "category.0",
+                    width: `${(row.total / largest) * 100}%`,
+                  }}
+                />
+              </Box>
+            </Box>
+          ))}
+        </Box>
+      </CardContent>
+    </Card>
   );
 };

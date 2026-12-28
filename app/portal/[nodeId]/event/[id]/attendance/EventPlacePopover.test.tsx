@@ -117,3 +117,12 @@ describe("EventPlacePopover", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("EventPlacePopover required fields", () => {
+  it("has none: the event may have no place", () => {
+    openCard(EventPlacePopover, oneOff);
+
+    expect(screen.getByRole("combobox", { name: "Lugar" })).not.toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+});

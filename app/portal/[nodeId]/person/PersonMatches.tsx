@@ -9,6 +9,7 @@ import {
   ListItem,
   ListItemText,
   Stack,
+  Typography,
 } from "@mui/material";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
@@ -29,6 +30,7 @@ import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { DEBOUNCE_WAIT_MS } from "@/app/(components)/helpers/debouncing";
 import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
 import { AddToNodeDialog } from "./AddToNodeDialog";
+import { PersonAvatar } from "./PersonAvatar";
 
 // Fewer letters would match half the church.
 const MIN_NAME_LENGTH = 3;
@@ -99,8 +101,20 @@ export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
 
   return (
     <>
-      <Alert severity="info" icon={false} sx={{ width: "100%" }}>
-        ¿Es alguna de estas personas?
+      <Alert
+        severity="info"
+        icon={false}
+        sx={{
+          width: "100%",
+          mb: 3.5,
+          bgcolor: "yellow.soft",
+          color: "text.primary",
+          "& .MuiAlert-message": { width: "100%" },
+        }}
+      >
+        <Typography sx={{ fontWeight: 600 }}>
+          ¿Es alguna de estas personas?
+        </Typography>
         <List dense disablePadding>
           {matches.map((match) => {
             let removedNote = "Ya está registrada";
@@ -120,9 +134,12 @@ export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
                   flexWrap: "wrap",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  gap: 1,
+                  gap: 1.75,
                 }}
               >
+                <PersonAvatar
+                  person={{ id: match.id, fullName: match.fullName }}
+                />
                 <ListItemText
                   sx={{ flex: "1 1 220px" }}
                   primary={match.fullName}
@@ -132,7 +149,7 @@ export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
                 />
                 {match.status === PersonMatchResponseStatus.REMOVED ? (
                   <Button
-                    size="small"
+                    variant="contained"
                     loading={restoringId === match.id}
                     onClick={() => restore(match)}
                   >
@@ -141,13 +158,13 @@ export const PersonMatches = ({ nodeId }: { nodeId: string }) => {
                 ) : (
                   <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
                     <Button
-                      size="small"
+                      variant="contained"
                       startIcon={<AddIcon />}
                       onClick={() => setAdding(match)}
                     >
                       Agregar aquí
                     </Button>
-                    <Button size="small" onClick={() => open(match.id)}>
+                    <Button variant="outlined" onClick={() => open(match.id)}>
                       Ver
                     </Button>
                   </Stack>

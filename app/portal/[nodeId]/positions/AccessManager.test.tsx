@@ -209,4 +209,28 @@ describe("OwnersPanel", () => {
       screen.queryByRole("button", { name: /Quitar Propietario/ }),
     ).not.toBeInTheDocument();
   });
+
+  it("marks the signed-in user among the Owners", () => {
+    render(
+      <OwnersPanel
+        entries={entries}
+        currentUserId="u1"
+        canManage
+        onAddOwner={vi.fn()}
+        onRemoveOwner={vi.fn()}
+      />,
+    );
+
+    expect(
+      within(screen.getByRole("listitem")).getByText("Tú"),
+    ).toBeInTheDocument();
+  });
+
+  it("requires the email of the new Owner", () => {
+    setup();
+
+    expect(
+      screen.getByRole("textbox", { name: "Correo del nuevo Propietario" }),
+    ).toBeRequired();
+  });
 });

@@ -186,3 +186,15 @@ describe("EventDescriptionCard", () => {
     expect(box()).toHaveValue("Otro texto");
   });
 });
+
+describe("EventDescriptionCard required fields", () => {
+  it("has none: the description may be empty", async () => {
+    const { user } = show({ ...oneOff, description: TEXT });
+    await startEditing(user);
+
+    expect(
+      screen.getByRole("textbox", { name: "Descripción" }),
+    ).not.toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+});

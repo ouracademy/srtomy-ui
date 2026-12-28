@@ -3,6 +3,7 @@
 import LoadingButton from "@mui/lab/LoadingButton";
 import { Alert, Box, Button, Paper, Stack, Typography } from "@mui/material";
 import React from "react";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { primaryButtonSx } from "@/app/(components)/buttonStyles";
 import {
   AcceptNameFields,
@@ -74,9 +75,12 @@ export const InvitationAccept = ({
       component="main"
       sx={{ display: "flex", justifyContent: "center", p: { xs: 2, sm: 6 } }}
     >
-      <Paper variant="outlined" sx={{ maxWidth: 520, p: 4 }}>
+      <Paper
+        variant="outlined"
+        sx={{ width: "100%", maxWidth: 520, p: { xs: 2.5, sm: 4 } }}
+      >
         <Stack spacing={2}>
-          <Typography variant="h5" component="h1">
+          <Typography variant="h4" component="h1">
             Lo invitaron a {invitation.organizationName}
           </Typography>
           <Typography>
@@ -110,6 +114,7 @@ export const InvitationAccept = ({
                   <Typography>
                     ¿Cómo se llama? Así lo verá su iglesia.
                   </Typography>
+                  <RequiredFieldsNote />
                   <AcceptNameFields
                     value={typedName}
                     onChange={setName}

@@ -1,37 +1,157 @@
+import CheckIcon from "@mui/icons-material/Check";
 import {
   Box,
   Card,
-  CardContent,
   Chip,
   LinearProgress,
   Stack,
   Typography,
 } from "@mui/material";
-import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import type {
+  BillingResponse,
+  PlanResponse,
+} from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { formatPrice } from "@/app/(components)/formatPrice";
-import { formatLimit, formatUsage } from "./billingFormat";
+import { visuallyHidden } from "@/app/(components)/visuallyHidden";
+import { PageHeader } from "@/app/(components)/PageHeader";
+import { StatStrip, type Stat } from "@/app/(components)/StatStrip";
+import {
+  formatLimit,
+  formatUsage,
+  usagePercent,
+  type Unit,
+} from "./billingFormat";
 
-type Usage = Readonly<{
-  label: string;
-  what: "personas" | "sedes";
-  used: number;
-  max: number | undefined;
-}>;
+// What the church uses of one thing its plan counts, with a bar when there is a
+// maximum.
+const usageStat = (
+  label: string,
+  what: Unit,
+  used: number,
+  max: number | undefined,
+): Stat => ({
+  label,
+  value: used,
+  note: (
+    <>
+      {formatUsage(used, max, what)}
+      {max != null && (
+        <LinearProgress
+          aria-label={label}
+          variant="determinate"
+          value={usagePercent(used, max)}
+          color={used >= max ? "warning" : "primary"}
+          sx={{ mt: 1, height: 8, borderRadius: 4 }}
+        />
+      )}
+    </>
+  ),
+});
 
-const UsageRow = ({ label, what, used, max }: Usage) => (
-  <Box>
-    <Typography variant="body2">{formatUsage(used, max, what)}</Typography>
-    {max != null && (
-      <LinearProgress
-        aria-label={label}
-        variant="determinate"
-        value={Math.min(100, Math.round((used / max) * 100))}
-        color={used >= max ? "warning" : "primary"}
-        sx={{ mt: 0.5, height: 8, borderRadius: 4 }}
-      />
-    )}
-  </Box>
-);
+// Only a monthly price of 0 is free: a plan without price (null in the API)
+// shows none, never «Gratis» nor «S/ 0».
+const PlanPrice = ({
+  plan: { monthlyPrice, yearlyPrice },
+  currency,
+  current,
+}: Readonly<{
+  plan: PlanResponse;
+  currency: string;
+  current: boolean;
+}>) => {
+  if (monthlyPrice == null) return null;
+  const bigSx = {
+    fontSize: 42,
+    lineHeight: 1.1,
+    fontWeight: 600,
+    letterSpacing: "-0.03em",
+  };
+  if (monthlyPrice === 0) return <Typography sx={bigSx}>Gratis</Typography>;
+  const mutedColor = current ? "night.soft" : "text.secondary";
+  return (
+    <Box>
+      <Typography sx={{ color: mutedColor }}>
+        <Box
+          component="span"
+          sx={{
+            ...bigSx,
+            // The figure stands out from «al mes» on either card.
+            color: current ? "background.paper" : "text.primary",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {formatPrice(monthlyPrice, currency)}
+        </Box>{" "}
+        al mes
+      </Typography>
+      {yearlyPrice != null && (
+        <Typography variant="body2" sx={{ color: mutedColor }}>
+          {formatPrice(yearlyPrice, currency)} al año
+        </Typography>
+      )}
+    </Box>
+  );
+};
+
+const PlanCard = ({
+  plan,
+  currency,
+  current,
+}: Readonly<{ plan: PlanResponse; currency: string; current: boolean }>) => {
+  // The plan the church is on is the dark card.
+  return (
+    <Card
+      component="article"
+      sx={{
+        p: 3,
+        display: "flex",
+        flexDirection: "column",
+        gap: 2.5,
+        ...(current && {
+          bgcolor: "night.main",
+          color: "background.paper",
+          borderColor: "night.main",
+        }),
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}
+      >
+        <Typography component="h3" variant="h6" sx={{ fontSize: 20 }}>
+          {plan.name}
+        </Typography>
+        {current && <Chip size="small" color="secondary" label="Tu plan" />}
+      </Stack>
+      <PlanPrice plan={plan} currency={currency} current={current} />
+      <Box
+        component="ul"
+        sx={{
+          listStyle: "none",
+          m: 0,
+          p: 0,
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.25,
+        }}
+      >
+        {[
+          formatLimit(plan.maxPeople ?? undefined, "personas"),
+          formatLimit(plan.maxLocations ?? undefined, "sedes"),
+        ].map((limit) => (
+          <Box component="li" key={limit} sx={{ display: "flex", gap: 1.25 }}>
+            <CheckIcon
+              aria-hidden="true"
+              fontSize="small"
+              sx={{ mt: "2px", color: current ? "secondary.main" : "inherit" }}
+            />
+            {limit}
+          </Box>
+        ))}
+      </Box>
+    </Card>
+  );
+};
 
 // «Plan y pagos» of a church, read only: the plan it is on, what it uses
 // against the limits of that plan, and the three plans to compare. Every number
@@ -39,92 +159,61 @@ const UsageRow = ({ label, what, used, max }: Usage) => (
 export const BillingView = ({
   billing,
 }: Readonly<{ billing: BillingResponse }>) => {
+  // Shown in the order of the API, which sends them from the cheapest to the
+  // most expensive: the portal does not sort them.
   const plans = billing.plans ?? [];
   const current = plans.find((plan) => plan.plan === billing.plan);
   const currency = billing.currency ?? "PEN";
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 960 }}>
-      <Typography component="h1" variant="h5">
-        Plan y pagos
-      </Typography>
-
-      <Card variant="outlined">
-        <CardContent>
-          <Stack spacing={2}>
-            <Typography component="h2" variant="h6">
-              Tu plan actual: {current?.name ?? billing.plan}
-            </Typography>
-            <UsageRow
-              label="Personas"
-              what="personas"
-              used={billing.people ?? 0}
-              max={billing.maxPeople ?? undefined}
+    <Box>
+      <PageHeader
+        title="Plan y pagos"
+        subtitle="El plan es de toda la iglesia."
+      />
+      <Stack spacing={3}>
+        <Box component="section" aria-labelledby="current-plan">
+          <Box component="h2" id="current-plan" sx={visuallyHidden}>
+            Tu plan actual
+          </Box>
+          <StatStrip
+            stats={[
+              { label: "Tu plan", value: current?.name ?? billing.plan },
+              usageStat(
+                "Personas",
+                "personas",
+                billing.people ?? 0,
+                billing.maxPeople ?? undefined,
+              ),
+              usageStat(
+                "Sedes",
+                "sedes",
+                billing.locations ?? 0,
+                billing.maxLocations ?? undefined,
+              ),
+            ]}
+          />
+        </Box>
+        <Typography component="h2" variant="h6" sx={{ fontSize: 22 }}>
+          Los planes
+        </Typography>
+        <Box
+          sx={{
+            display: "grid",
+            gap: 2.5,
+            gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
+          }}
+        >
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.plan}
+              plan={plan}
+              currency={currency}
+              current={plan.plan === billing.plan}
             />
-            <UsageRow
-              label="Sedes"
-              what="sedes"
-              used={billing.locations ?? 0}
-              max={billing.maxLocations ?? undefined}
-            />
-          </Stack>
-        </CardContent>
-      </Card>
-
-      <Typography component="h2" variant="h6">
-        Los planes
-      </Typography>
-      <Box
-        sx={{
-          display: "grid",
-          gap: 2,
-          gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
-        }}
-      >
-        {plans.map((plan) => (
-          <Card
-            key={plan.plan}
-            component="article"
-            variant="outlined"
-            sx={{
-              borderColor:
-                plan.plan === billing.plan ? "primary.main" : undefined,
-              borderWidth: plan.plan === billing.plan ? 2 : 1,
-            }}
-          >
-            <CardContent>
-              <Stack spacing={1}>
-                <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
-                  <Typography component="h3" variant="h6">
-                    {plan.name}
-                  </Typography>
-                  {plan.plan === billing.plan && (
-                    <Chip size="small" color="primary" label="Tu plan" />
-                  )}
-                </Stack>
-                {plan.monthlyPrice ? (
-                  <>
-                    <Typography>
-                      {formatPrice(plan.monthlyPrice, currency)} al mes
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {formatPrice(plan.yearlyPrice ?? 0, currency)} al año
-                    </Typography>
-                  </>
-                ) : (
-                  <Typography>Gratis</Typography>
-                )}
-                <Typography variant="body2">
-                  {formatLimit(plan.maxPeople ?? undefined, "personas")}
-                </Typography>
-                <Typography variant="body2">
-                  {formatLimit(plan.maxLocations ?? undefined, "sedes")}
-                </Typography>
-              </Stack>
-            </CardContent>
-          </Card>
-        ))}
-      </Box>
-    </Stack>
+          ))}
+        </Box>
+      </Stack>
+    </Box>
   );
 };

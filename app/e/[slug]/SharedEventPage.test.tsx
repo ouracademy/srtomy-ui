@@ -428,3 +428,23 @@ describe("SharedEventPage", () => {
     });
   });
 });
+
+describe("SharedEventPage required fields", () => {
+  it("asks for the ticket, names and email, not for the phone", () => {
+    setup();
+
+    expect(
+      screen.getByRole("radiogroup", { name: "Tipo de ticket" }),
+    ).toHaveAttribute("aria-required", "true");
+    expect(screen.getByText("Tipo de ticket")).toHaveTextContent("*");
+    for (const name of [/Nombre/, /Apellido/, /Correo/]) {
+      expect(screen.getByRole("textbox", { name })).toBeRequired();
+    }
+    expect(
+      screen.getByRole("textbox", { name: "Teléfono" }),
+    ).not.toBeRequired();
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+  });
+});

@@ -69,7 +69,8 @@ describe("ChurchWhatsAppCard", () => {
       agentPaused: false,
     });
 
-    expect(screen.queryByText("Asistente en pausa")).toBeNull();
+    expect(screen.queryByText("En pausa")).toBeNull();
+    expect(screen.getByText("Respondiendo")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Pausar asistente" }));
 
     expect(onSetAgentPaused).toHaveBeenCalledWith(true);
@@ -83,7 +84,8 @@ describe("ChurchWhatsAppCard", () => {
       agentPaused: true,
     });
 
-    expect(screen.getByText("Asistente en pausa")).toBeTruthy();
+    expect(screen.getByText("En pausa")).toBeTruthy();
+    expect(screen.queryByText("Respondiendo")).toBeNull();
     expect(screen.getByText(/no responde a nadie/)).toBeTruthy();
     await user.click(
       screen.getByRole("button", { name: "Reanudar asistente" }),

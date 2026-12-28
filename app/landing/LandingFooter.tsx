@@ -6,9 +6,11 @@ import Typography from "@mui/material/Typography";
 import { ThemeProvider } from "@mui/material/styles";
 import NextLink from "next/link";
 import { reopenConsent } from "@/app/(components)/cookieConsentStorage";
+import { palette } from "@/app/src/palette";
+import { gutter } from "./Band";
+import { BowTieIcon } from "./BowTieIcon";
 import { brandName, contact, legalLinks } from "./content";
-import { Wrap } from "@/app/(components)/Section";
-import { landingColors, landingTheme } from "./theme";
+import { landingTheme } from "./theme";
 
 const linkSx = {
   display: "inline-flex",
@@ -27,13 +29,13 @@ export function LandingFooter() {
         component="footer"
         sx={(theme) => ({
           fontFamily: theme.typography.fontFamily,
-          bgcolor: "#000",
-          color: landingColors.inkMuted,
-          pt: 4.5,
-          pb: 5,
+          bgcolor: palette.night,
+          color: palette.nightSoft,
+          px: gutter,
+          py: 5,
         })}
       >
-        <Wrap
+        <Box
           sx={{
             display: "flex",
             flexWrap: "wrap",
@@ -42,7 +44,18 @@ export function LandingFooter() {
             fontSize: 14,
           }}
         >
-          <span>© {brandName}</span>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 1.25,
+              color: palette.paper,
+              fontWeight: 600,
+            }}
+          >
+            <BowTieIcon sx={{ width: 30, height: 15, mt: "3px" }} />
+            <span>© {brandName}</span>
+          </Box>
           <Box
             sx={{
               display: "flex",
@@ -80,7 +93,12 @@ export function LandingFooter() {
               <Typography
                 id="footer-contact-title"
                 component="h2"
-                sx={{ fontSize: 14, fontWeight: 700, color: "#fff", mb: 0.5 }}
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 700,
+                  color: palette.paper,
+                  mb: 0.5,
+                }}
               >
                 CONTACTO
               </Typography>
@@ -98,7 +116,7 @@ export function LandingFooter() {
               </Box>
             </Box>
           </Box>
-        </Wrap>
+        </Box>
       </Box>
     </ThemeProvider>
   );

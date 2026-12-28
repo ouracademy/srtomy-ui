@@ -206,10 +206,13 @@ describe("InvitationsPanel", () => {
       within(dialog).getByRole("button", { name: "Enviar invitación" }),
     );
     expect(screen.getByText("Ingrese el correo")).toBeTruthy();
+    expect(
+      within(dialog).getByRole("textbox", { name: "Correo de Sin Correo" }),
+    ).toBeRequired();
     expect(onInvite).not.toHaveBeenCalled();
 
     await user.type(
-      within(dialog).getByLabelText(/Correo de Sin Correo/),
+      within(dialog).getByRole("textbox", { name: "Correo de Sin Correo" }),
       "sin@x.org",
     );
     await user.click(
@@ -333,5 +336,21 @@ describe("InvitationsPanel", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(onInvite).not.toHaveBeenCalled();
+  });
+
+  it("marks what is required to invite, with the note", async () => {
+    const { user } = setup();
+
+    const dialog = await openDialog(user);
+
+    expect(
+      within(dialog).getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("combobox", { name: "Correo o persona" }),
+    ).toBeRequired();
+    expect(
+      within(dialog).getByRole("combobox", { name: "Cargo" }),
+    ).not.toHaveAttribute("aria-required");
   });
 });

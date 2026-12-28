@@ -1,175 +1,312 @@
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import { CheckBadge } from "./CheckBadge";
-import { landingColors } from "./theme";
+import type { ReactNode } from "react";
+import { palette } from "@/app/src/palette";
+import { BowTieIcon } from "./BowTieIcon";
+import { brandName } from "./content";
 
-// Sample people for the illustration; they are not real data.
-const attendees = [
-  { initials: "AR", name: "Ana Rojas", present: true },
-  { initials: "LP", name: "Luis Paredes", present: true },
-  { initials: "CV", name: "Carmen Vega", present: false },
-  { initials: "JS", name: "Jorge Salas", present: true },
+// Pictures of the portal's home drawn with boxes. Everything in them is made
+// up, and they are decorative: hidden from assistive technology.
+
+const menu = [
+  "Inicio",
+  "Personas",
+  "Grupos y ministerios",
+  "Eventos y cursos",
+  "Directorio",
 ] as const;
 
-const organization = [
-  { label: "Iglesia", kind: "Raíz", depth: 0 },
-  { label: "Sede Central", kind: "Sede", depth: 1 },
-  { label: "Jóvenes", kind: "Grupo", depth: 2 },
-  { label: "Alabanza", kind: "Ministerio", depth: 2 },
-  { label: "Sede Norte", kind: "Sede", depth: 1 },
+const pending = [
+  { title: "1 invitación no salió", detail: "El correo falló" },
+  { title: "1 invitación vencida", detail: "Reenvíala" },
 ] as const;
 
-const panelSx = {
-  flex: "1 1 340px",
-  minWidth: 0,
-  bgcolor: landingColors.inkSurface,
-  borderRadius: "20px",
-  p: 2.5,
+const figures = [
+  { value: "248", label: "Total de personas" },
+  { value: "31", label: "Visitantes" },
+  { value: "64", label: "Asistentes" },
+  { value: "153", label: "Miembros" },
+] as const;
+
+const cardSx = {
+  border: `1px solid ${palette.line}`,
+  borderRadius: "1em",
+  overflow: "hidden",
 } as const;
 
-const rowSx = {
-  display: "flex",
-  alignItems: "center",
-  gap: 1.5,
-  px: 1.5,
-  py: 1.25,
-  borderRadius: "14px",
-  bgcolor: landingColors.inkRaised,
-} as const;
-
-function AttendancePanel() {
+function Pill({
+  children,
+  primary,
+}: Readonly<{ children: ReactNode; primary?: boolean }>) {
   return (
-    <Box sx={panelSx}>
+    <Box
+      component="span"
+      sx={{
+        px: "1.1em",
+        py: "0.6em",
+        borderRadius: "0.6em",
+        textAlign: "center",
+        fontWeight: 600,
+        bgcolor: primary ? palette.yellow : palette.nightRaised,
+        color: primary ? palette.ink : palette.paper,
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+
+function TodayCard({ stacked }: Readonly<{ stacked?: boolean }>) {
+  return (
+    <Box
+      sx={{
+        bgcolor: palette.night,
+        color: palette.paper,
+        borderRadius: "1em",
+        p: "1.25em",
+      }}
+    >
+      <Box sx={{ fontSize: "0.85em", color: palette.nightSoft }}>
+        Hoy, 10:00 a 12:00
+      </Box>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 1,
+          mt: "0.3em",
+          fontSize: "1.9em",
+          fontWeight: 600,
+          lineHeight: 1.1,
         }}
       >
-        <Typography sx={{ fontWeight: 700, fontSize: 18 }}>
-          Asistencia · Culto de domingo
-        </Typography>
+        Servicio dominical
+      </Box>
+      <Box sx={{ mt: "0.4em", fontSize: "0.85em", color: palette.nightSoft }}>
+        Auditorio principal · Con Pedro Salas
+      </Box>
+      <Box
+        sx={{
+          mt: "1.4em",
+          display: "flex",
+          flexDirection: stacked ? "column" : "row",
+          gap: "0.6em",
+          fontSize: "0.85em",
+        }}
+      >
+        <Pill primary>Tomar asistencia</Pill>
+        <Pill>Ver evento</Pill>
+      </Box>
+    </Box>
+  );
+}
+
+function PendingCard() {
+  return (
+    <Box sx={cardSx}>
+      <Box sx={{ px: "1em", py: "0.8em", fontWeight: 600 }}>
+        Te falta resolver
+      </Box>
+      {pending.map(({ title, detail }) => (
         <Box
-          component="span"
+          key={title}
           sx={{
-            px: 1.5,
-            py: 0.5,
-            borderRadius: 999,
-            bgcolor: landingColors.inkTag,
-            color: landingColors.inkMuted,
-            fontSize: 13,
+            px: "1em",
+            py: "0.7em",
+            borderTop: `1px solid ${palette.line}`,
           }}
         >
-          Sede Central
+          <Box sx={{ fontWeight: 600, fontSize: "0.9em" }}>{title}</Box>
+          <Box sx={{ fontSize: "0.85em", color: palette.inkSoft }}>
+            {detail}
+          </Box>
         </Box>
-      </Box>
-      <Box sx={{ mt: 2, display: "flex", flexDirection: "column", gap: 1 }}>
-        {attendees.map(({ initials, name, present }) => (
-          <Box key={initials} sx={rowSx}>
-            <Box
-              component="span"
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: "50%",
-                bgcolor: landingColors.inkAvatar,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 700,
-                fontSize: 14,
-              }}
-            >
-              {initials}
-            </Box>
-            <Box component="span" sx={{ flex: 1 }}>
-              {name}
-            </Box>
-            {present ? (
-              <CheckBadge size={28} />
-            ) : (
-              <Box
-                component="span"
-                sx={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: "50%",
-                  border: `2px solid ${landingColors.inkRing}`,
-                }}
-              />
-            )}
-          </Box>
-        ))}
-      </Box>
-      <Typography sx={{ mt: 2, color: landingColors.inkMuted, fontSize: 14 }}>
-        Toca a cada persona para marcar su llegada.
-      </Typography>
+      ))}
     </Box>
   );
 }
 
-function OrganizationPanel() {
-  return (
-    <Box sx={panelSx}>
-      <Typography sx={{ fontWeight: 700, fontSize: 18 }}>Mi iglesia</Typography>
-      <Box sx={{ mt: 2, display: "flex", flexDirection: "column", gap: 1 }}>
-        {organization.map(({ label, kind, depth }) => (
-          <Box
-            key={label}
-            sx={{
-              ...rowSx,
-              gap: 1.25,
-              ml: `${depth * 20}px`,
-              ...(depth === 0 && {
-                bgcolor: "secondary.main",
-                color: "secondary.contrastText",
-                fontWeight: 700,
-              }),
-            }}
-          >
-            {label}
-            <Box
-              component="span"
-              sx={{
-                ml: "auto",
-                fontSize: 13,
-                fontWeight: depth === 0 ? 500 : 400,
-                color: depth === 0 ? "inherit" : landingColors.inkMuted,
-              }}
-            >
-              {kind}
-            </Box>
-          </Box>
-        ))}
-      </Box>
-      <Typography sx={{ mt: 2, color: landingColors.inkMuted, fontSize: 14 }}>
-        Sedes, grupos y ministerios, tantos niveles como necesites.
-      </Typography>
+const greeting = (
+  <>
+    <Box sx={{ fontSize: "0.9em", color: palette.inkSoft }}>
+      Domingo 27 de diciembre
     </Box>
-  );
-}
+    <Box sx={{ fontSize: "1.6em", fontWeight: 600, lineHeight: 1.2 }}>
+      Hola, Marta. Hoy hay evento.
+    </Box>
+  </>
+);
 
-// Decorative picture of the product: hidden from assistive technology.
+// The desktop portal. Its sizes are in `em` of a font that follows the width of
+// the frame, so it shrinks whole, like a screenshot.
 export function ProductPreview() {
   return (
     <Box
       aria-hidden="true"
       sx={{
-        mt: "clamp(40px,6vw,72px)",
-        bgcolor: "primary.main",
-        color: "primary.contrastText",
-        borderRadius: "28px",
-        p: "clamp(16px,3vw,32px)",
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 2,
+        containerType: "inline-size",
+        borderRadius: "20px 20px 0 0",
+        border: `1px solid ${palette.lineStrong}`,
+        borderBottom: 0,
+        overflow: "hidden",
+        bgcolor: palette.paper,
+        color: palette.ink,
       }}
     >
-      <AttendancePanel />
-      <OrganizationPanel />
+      <Box
+        sx={{
+          display: "flex",
+          fontSize: "1.38cqw",
+          height: "40em",
+          overflow: "hidden",
+          lineHeight: 1.4,
+        }}
+      >
+        <Box
+          sx={{
+            width: "14.5em",
+            flex: "none",
+            bgcolor: palette.night,
+            color: palette.nightSoft,
+            p: "1em",
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.6em",
+              color: palette.paper,
+              fontWeight: 600,
+            }}
+          >
+            <BowTieIcon sx={{ width: "2em", height: "1em" }} />
+            {brandName}
+          </Box>
+          <Box
+            sx={{
+              mt: "1.2em",
+              mb: "0.8em",
+              p: "0.7em",
+              borderRadius: "0.7em",
+              bgcolor: palette.nightRaised,
+              color: palette.paper,
+            }}
+          >
+            Sede Central
+            <Box sx={{ fontSize: "0.85em", color: palette.nightSoft }}>
+              Iglesia Monte Claro
+            </Box>
+          </Box>
+          {menu.map((item, index) => (
+            <Box
+              key={item}
+              sx={{
+                p: "0.6em 0.7em",
+                borderRadius: "0.6em",
+                ...(index === 0 && {
+                  bgcolor: palette.nightRaised,
+                  color: palette.paper,
+                }),
+              }}
+            >
+              {item}
+            </Box>
+          ))}
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              px: "2em",
+              py: "0.7em",
+              borderBottom: `1px solid ${palette.line}`,
+              fontSize: "0.9em",
+            }}
+          >
+            Sede Central · Inicio
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5em",
+                px: "1em",
+                py: "0.4em",
+                borderRadius: "0.6em",
+                border: `1px solid ${palette.lineStrong}`,
+                fontWeight: 600,
+              }}
+            >
+              <AutoAwesomeOutlinedIcon sx={{ fontSize: "1.2em" }} />
+              Asistente
+            </Box>
+          </Box>
+          <Box sx={{ p: "1.5em 2em" }}>
+            {greeting}
+            <Box
+              sx={{
+                mt: "1.2em",
+                display: "grid",
+                gridTemplateColumns: "1.25fr 1fr",
+                gap: "1em",
+                alignItems: "start",
+              }}
+            >
+              <TodayCard />
+              <PendingCard />
+            </Box>
+            <Box sx={{ mt: "1.5em", mb: "0.8em", fontWeight: 600 }}>
+              Tu gente ahora
+            </Box>
+            <Box
+              sx={{
+                ...cardSx,
+                display: "grid",
+                gridTemplateColumns: "repeat(4, 1fr)",
+              }}
+            >
+              {figures.map(({ value, label }) => (
+                <Box key={label} sx={{ p: "1em" }}>
+                  <Box sx={{ fontSize: "1.9em", fontWeight: 600 }}>{value}</Box>
+                  <Box sx={{ fontSize: "0.85em", color: palette.inkSoft }}>
+                    {label}
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+// The same home on a phone.
+export function PhonePreview() {
+  return (
+    <Box
+      aria-hidden="true"
+      sx={{
+        width: "100%",
+        maxWidth: 340,
+        height: 560,
+        mx: "auto",
+        overflow: "hidden",
+        borderRadius: "36px",
+        border: `8px solid ${palette.nightLine}`,
+        bgcolor: palette.paper,
+        color: palette.ink,
+        fontSize: 15,
+        lineHeight: 1.4,
+      }}
+    >
+      <Box sx={{ px: 2, py: 1.75, borderBottom: `1px solid ${palette.line}` }}>
+        <Box sx={{ fontWeight: 600 }}>Sede Central</Box>
+      </Box>
+      <Box sx={{ p: 2, display: "flex", flexDirection: "column", gap: 1.5 }}>
+        <Box>{greeting}</Box>
+        <TodayCard stacked />
+        <PendingCard />
+      </Box>
     </Box>
   );
 }

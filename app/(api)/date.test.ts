@@ -22,6 +22,16 @@ describe("handleDates", () => {
     );
   });
 
+  it("parses a zoned date-time with a fraction of a second", () => {
+    const body = { expiresAt: "2025-03-15T10:30:00.123456Z" };
+
+    handleDates(body);
+
+    expect((body.expiresAt as unknown as Date).toISOString()).toBe(
+      "2025-03-15T10:30:00.123Z",
+    );
+  });
+
   it("leaves a zoned date-time of an impossible day as text", () => {
     const body = {
       leap: "2024-02-29T10:00:00Z",

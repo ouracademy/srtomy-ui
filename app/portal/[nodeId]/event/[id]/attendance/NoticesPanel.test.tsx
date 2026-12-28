@@ -86,3 +86,13 @@ describe("NoticesPanel", () => {
     expect(screen.queryByRole("region", { name: "Avisos" })).toBeNull();
   });
 });
+
+describe("NoticesPanel required fields", () => {
+  it("asks for the announcement, without the note of a longer form", () => {
+    api.data = [];
+    render(<NoticesPanel eventId="e1" canPost />);
+
+    expect(screen.getByLabelText("Nuevo aviso")).toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+});

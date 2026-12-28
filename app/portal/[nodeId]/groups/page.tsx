@@ -25,6 +25,7 @@ export default function NodeChildren(props: Readonly<RouteProps<"nodeId">>) {
       insideGroup={node.type === "GROUP" || node.type === "MINISTRY"}
       canCreate={can("org.create_child")}
       canDelete={can("org.delete")}
+      canCountPeople={can("members.read")}
     />
   );
 }

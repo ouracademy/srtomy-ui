@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth0 } from "@auth0/auth0-react";
-import { Box, List, ListItem, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import React from "react";
 import {
@@ -13,6 +13,7 @@ import {
   useGetMeOrganizations,
 } from "@/app/(api)/generated";
 import Loading from "../(components)/Loading";
+import { PageHeader } from "../(components)/PageHeader";
 import { ResourceError } from "../(components)/ResourceError";
 import { SnackbarContext } from "../(components)/SnackbarContext";
 import { CreateChurchForm } from "./CreateChurchForm";
@@ -77,41 +78,32 @@ export default function PortalHome() {
 
   return (
     <MenuDrawer
-      listDrawer={
-        <List>
-          <ListItem sx={{ display: "flex", flexDirection: "column" }}>
-            <blockquote style={{ margin: ".5rem", color: "#fff" }}>
-              Mejores son dos que uno; porque tienen mejor paga de su trabajo.
-              Porque si caen, el uno levantará a su compañero; pero ¡ay del
-              solo! que cuando caiga, no habrá segundo que lo levante.
-              <br />
-              <br />
-              <em>Eclesiastés 4:9-10 (Reina-Valera 1960)</em>
-            </blockquote>
-          </ListItem>
-        </List>
+      aside={
+        <Box component="blockquote" sx={{ m: 0, px: 1.5, py: 1, fontSize: 14 }}>
+          Mejores son dos que uno; porque tienen mejor paga de su trabajo.
+          Porque si caen, el uno levantará a su compañero; pero ¡ay del solo!
+          que cuando caiga, no habrá segundo que lo levante.
+          <br />
+          <br />
+          <em>Eclesiastés 4:9-10 (Reina-Valera 1960)</em>
+        </Box>
       }
     >
-      <Box sx={{ maxWidth: 900 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Bienvenido
-          {/* {nodes.length > 0 ? "Registrar otra iglesia" : "Bienvenido"} */}
-        </Typography>
-        <SharedWithMe events={sharedEvents ?? []} />
-        <PendingInvitations
-          invitations={invitations ?? []}
-          suggestedName={suggestedNames(user)}
-          accept={acceptInvitation}
-        />
-        <Typography gutterBottom>
-          Registre su iglesia y su primera sede para empezar. Si su iglesia ya
-          usa Oveja fiel, pida a su pastor o líder que lo invite.
-        </Typography>
-        <CreateChurchForm
-          submit={createChurch}
-          creatorName={suggestedNames(user)}
-        />
-      </Box>
+      <PageHeader title="Bienvenido" />
+      <SharedWithMe events={sharedEvents ?? []} />
+      <PendingInvitations
+        invitations={invitations ?? []}
+        suggestedName={suggestedNames(user)}
+        accept={acceptInvitation}
+      />
+      <Typography gutterBottom>
+        Registre su iglesia y su primera sede para empezar. Si su iglesia ya usa
+        Oveja fiel, pida a su pastor o líder que lo invite.
+      </Typography>
+      <CreateChurchForm
+        submit={createChurch}
+        creatorName={suggestedNames(user)}
+      />
     </MenuDrawer>
   );
 }

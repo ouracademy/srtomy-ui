@@ -52,7 +52,7 @@ test.describe("Accesos › Invitaciones", spec, () => {
     );
 
     await page.goto(`/portal/${NODE_ID}/positions`);
-    await page.getByRole("tab", { name: "Invitaciones" }).click();
+    await page.getByRole("button", { name: "Invitaciones" }).click();
     await page.getByRole("button", { name: "Invitar", exact: true }).click();
     await page.getByLabel("Correo o persona").fill("beto@example.com");
     await page.getByRole("combobox", { name: "Cargo" }).click();
@@ -84,7 +84,7 @@ test.describe("Accesos › Invitaciones", spec, () => {
     );
 
     await page.goto(`/portal/${NODE_ID}/positions`);
-    await page.getByRole("tab", { name: "Invitaciones" }).click();
+    await page.getByRole("button", { name: "Invitaciones" }).click();
     await page.getByRole("button", { name: "Invitar", exact: true }).click();
     await page.getByLabel("Correo o persona").fill("beto@example.com");
     await page.getByRole("button", { name: "Enviar invitación" }).click();

@@ -2,6 +2,7 @@
 
 import { TextField } from "@mui/material";
 import { useState } from "react";
+import { requiredMarkSx } from "./requiredMark";
 
 type NumberFieldProps = Readonly<{
   label: string;
@@ -9,6 +10,7 @@ type NumberFieldProps = Readonly<{
   max: number;
   width: number;
   disabled?: boolean;
+  required?: boolean;
   onCommit: (value: number) => void;
 }>;
 
@@ -20,6 +22,7 @@ export const NumberField = ({
   max,
   width,
   disabled,
+  required,
   onCommit,
 }: NumberFieldProps) => {
   const [text, setText] = useState(String(value));
@@ -29,7 +32,7 @@ export const NumberField = ({
       label={label}
       type="number"
       size="small"
-      sx={{ width }}
+      sx={[{ width }, required === true && requiredMarkSx]}
       value={text}
       disabled={disabled}
       onChange={(event) => {
@@ -43,7 +46,7 @@ export const NumberField = ({
         onCommit(next);
       }}
       onBlur={() => setText(String(value))}
-      slotProps={{ htmlInput: { min: 1, max } }}
+      slotProps={{ htmlInput: { min: 1, max, required } }}
     />
   );
 };

@@ -7,7 +7,7 @@ import { CalendarSyncCard } from "./CalendarSyncCard";
 export default function ProfilePage() {
   return (
     <MenuDrawer>
-      <ProfileForm />
+      <ProfileForm subtitle="Tu cuenta y tu calendario." />
       <CalendarSyncCard />
     </MenuDrawer>
   );

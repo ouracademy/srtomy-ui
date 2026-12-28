@@ -118,7 +118,7 @@ export const AttendanceSelfPage = ({
             aria-label="Marcar asistencia"
           >
             <TextField
-              label="Su nombre (opcional)"
+              label="Su nombre"
               helperText={
                 signedIn
                   ? "Escríbalo solo si es su primera vez y aún no figura en la iglesia."
