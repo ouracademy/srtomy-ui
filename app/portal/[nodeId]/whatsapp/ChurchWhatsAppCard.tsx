@@ -44,6 +44,7 @@ const rowSx = {
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
+  justifyContent: "space-between",
   gap: 2,
   p: { xs: 2, sm: 2.5 },
   borderTop: 1,

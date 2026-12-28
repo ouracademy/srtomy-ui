@@ -1,13 +1,14 @@
+import Check from "@mui/icons-material/Check";
 import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import { CheckBadge } from "./CheckBadge";
+import { palette } from "@/app/src/palette";
+import { Band, BandTitle } from "./Band";
 import type { PlansResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { contact, type Plan } from "./content";
 import { formatPrice, plansFromCatalog, pricingIntro } from "./planCatalog";
 import { LinkButton } from "./LinkButton";
-import { Section, SectionTitle } from "@/app/(components)/Section";
-import { landingColors } from "./theme";
 
 function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
   const {
@@ -21,22 +22,23 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
     href,
     highlighted,
   } = plan;
-  const mutedColor = highlighted ? landingColors.inkMuted : "text.secondary";
+  const mutedColor = highlighted ? palette.nightSoft : palette.inkSoft;
   return (
     <Box
       component="article"
       sx={{
         display: "flex",
         flexDirection: "column",
-        borderRadius: "28px",
-        p: "clamp(24px,3vw,32px)",
+        borderRadius: "16px",
+        p: 3.25,
+        border: "1px solid",
         ...(highlighted
-          ? { bgcolor: "primary.main", color: "primary.contrastText" }
-          : {
-              bgcolor: "background.paper",
-              border: "1px solid",
-              borderColor: "divider",
-            }),
+          ? {
+              bgcolor: palette.night,
+              borderColor: palette.night,
+              color: palette.paper,
+            }
+          : { bgcolor: palette.surface, borderColor: palette.line }),
       }}
     >
       <Box
@@ -48,35 +50,25 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
           gap: 1,
         }}
       >
-        <Typography component="h3" sx={{ fontSize: 24, fontWeight: 700 }}>
+        <Typography component="h3" sx={{ fontSize: 20, fontWeight: 600 }}>
           {name}
         </Typography>
         {highlighted && (
-          <Box
-            component="span"
-            sx={{
-              px: 1.5,
-              py: 0.5,
-              borderRadius: 999,
-              bgcolor: "secondary.main",
-              color: "secondary.contrastText",
-              fontSize: 13,
-              fontWeight: 700,
-            }}
-          >
-            Recomendado
-          </Box>
+          <Chip size="small" color="secondary" label="Recomendado" />
         )}
       </Box>
-      <Typography sx={{ mt: 1, color: mutedColor }}>{tagline}</Typography>
-      <Box sx={{ mt: 3, display: "flex", alignItems: "baseline", gap: 0.75 }}>
+      <Typography sx={{ mt: 0.5, fontSize: 14, color: mutedColor }}>
+        {tagline}
+      </Typography>
+      <Box sx={{ mt: 2.5, display: "flex", alignItems: "baseline", gap: 1 }}>
         <Typography
           component="span"
           sx={{
-            fontSize: "clamp(44px,5vw,56px)",
-            fontWeight: 900,
-            letterSpacing: "-0.04em",
-            lineHeight: 1,
+            fontSize: 42,
+            fontWeight: 600,
+            letterSpacing: "-0.03em",
+            lineHeight: 1.1,
+            whiteSpace: "nowrap",
           }}
         >
           {formatPrice(price, currency)}
@@ -85,22 +77,25 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
           al mes
         </Typography>
       </Box>
-      {yearlyPrice !== undefined && (
-        <Typography sx={{ mt: 1, color: mutedColor }}>
-          {formatPrice(yearlyPrice, currency)} al año
-        </Typography>
-      )}
+      {/* Its room is kept so the lists of the cards start level. */}
+      <Box sx={{ minHeight: 22, fontSize: 14, color: mutedColor }}>
+        {yearlyPrice !== undefined && (
+          <Typography variant="body2">
+            {formatPrice(yearlyPrice, currency)} al año
+          </Typography>
+        )}
+      </Box>
       <Box
         component="ul"
         sx={{
           listStyle: "none",
           m: 0,
-          mt: 3,
+          mt: 2.5,
           p: 0,
           flex: 1,
           display: "flex",
           flexDirection: "column",
-          gap: 1.5,
+          gap: 1.25,
         }}
       >
         {features.map((feature) => (
@@ -109,19 +104,23 @@ function PlanCard({ plan }: Readonly<{ plan: Plan }>) {
             key={feature}
             sx={{ display: "flex", gap: 1.25, alignItems: "flex-start" }}
           >
-            <Box sx={{ mt: "1px" }}>
-              <CheckBadge size={22} />
-            </Box>
+            <Check
+              aria-hidden="true"
+              fontSize="small"
+              sx={{
+                mt: "2px",
+                color: highlighted ? palette.yellow : palette.ink,
+              }}
+            />
             {feature}
           </Box>
         ))}
       </Box>
       <LinkButton
         href={href}
-        size="large"
         variant={highlighted ? "contained" : "outlined"}
-        color={highlighted ? "secondary" : "primary"}
-        sx={{ mt: 3.5 }}
+        color={highlighted ? "secondary" : "inherit"}
+        sx={{ mt: 2.5 }}
       >
         {cta}
       </LinkButton>
@@ -139,20 +138,26 @@ export function Pricing({ catalog }: Readonly<{ catalog?: PlansResponse }>) {
     ? pricingIntro(catalog)
     : "No pudimos cargar los precios en este momento. Vuelve a intentarlo en unos minutos.";
   return (
-    <Section id="precios" bgcolor={landingColors.sand}>
-      <SectionTitle>Empieza gratis. Paga cuando tu iglesia crezca</SectionTitle>
+    <Band id="precios" sx={{ bgcolor: palette.mist }}>
+      <BandTitle>Empieza gratis. Paga cuando tu iglesia crezca</BandTitle>
       <Typography
-        sx={{ mt: 2.5, maxWidth: 620, fontSize: 18, color: "text.secondary" }}
+        sx={{
+          mt: 2.25,
+          maxWidth: 620,
+          fontSize: { xs: 17, md: 19 },
+          color: palette.inkSoft,
+        }}
       >
         {intro}
       </Typography>
       {plans.length > 0 && (
         <Box
           sx={{
-            mt: 5,
+            mt: 5.5,
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-            gap: 2,
+            gridTemplateColumns:
+              "repeat(auto-fit, minmax(min(290px, 100%), 1fr))",
+            gap: 2.5,
             alignItems: "stretch",
           }}
         >
@@ -161,13 +166,13 @@ export function Pricing({ catalog }: Readonly<{ catalog?: PlansResponse }>) {
           ))}
         </Box>
       )}
-      <Typography sx={{ mt: 3, fontSize: 15, color: "text.secondary" }}>
+      <Typography sx={{ mt: 3, color: palette.inkSoft }}>
         ¿Necesitas algo distinto? Escríbenos a{" "}
         <Link href={`mailto:${contact.email}`} color="inherit">
           {contact.email}
         </Link>{" "}
         y armamos un plan a tu medida.
       </Typography>
-    </Section>
+    </Band>
   );
 }

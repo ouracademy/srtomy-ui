@@ -1,16 +1,16 @@
 "use client";
 
 import { useContext, useState } from "react";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import {
+  Box,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  InputBase,
   Stack,
-  TextField,
   Typography,
 } from "@mui/material";
 import LoadingButton from "@mui/lab/LoadingButton";
@@ -19,6 +19,7 @@ import {
   usePostMeCalendarFeedRenew,
 } from "@/app/(api)/generated";
 import { apiUrl } from "@/app/(api)/client";
+import { FormSection } from "@/app/(components)/FormSection";
 import Loading from "@/app/(components)/Loading";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
@@ -60,19 +61,25 @@ export const CalendarSyncCard = () => {
   };
 
   return (
-    <Card sx={{ maxWidth: 720 }}>
-      <CardContent>
+    <>
+      <FormSection
+        title="Sincroniza con tu calendario"
+        description="Solo para verlos: lo que cambies allá no cambia aquí."
+      >
         <Stack spacing={2}>
-          <Typography variant="h5">Sincroniza con tu calendario</Typography>
           <Typography>
             Mira los eventos y cursos de tus iglesias en Google Calendar, Apple
-            Calendar u otra app de calendario. Solo puedes verlos: lo que
-            cambies allí no cambia aquí. Las apps se actualizan solas; Google
-            puede tardar hasta un día en mostrar un cambio.
+            Calendar u otra app de calendario. Las apps se actualizan solas;
+            Google puede tardar hasta un día en mostrar un cambio.
           </Typography>
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1.5}
+            useFlexGap
+            sx={{ flexWrap: "wrap" }}
+          >
             <Button
-              variant="contained"
+              variant="outlined"
               href={links.google}
               target="_blank"
               rel="noopener noreferrer"
@@ -83,39 +90,54 @@ export const CalendarSyncCard = () => {
               Agregar a Apple Calendar
             </Button>
           </Stack>
-          <Typography variant="subtitle2">
+          <Typography variant="body2">
             O pega este enlace en tu app de calendario («Agregar calendario por
             URL»):
           </Typography>
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Enlace del calendario"
-              value={links.url}
-              slotProps={{ input: { readOnly: true } }}
-            />
-            <Button variant="outlined" onClick={copy}>
-              Copiar enlace
-            </Button>
-          </Stack>
-          <Typography
-            variant="body2"
+          <Box
             sx={{
-              color: "text.secondary",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 1,
+              bgcolor: "mist",
+              borderRadius: "12px",
+              py: 1.25,
+              pl: 2,
+              pr: 1.25,
             }}
           >
+            <InputBase
+              value={links.url}
+              readOnly
+              inputProps={{ "aria-label": "Enlace del calendario" }}
+              sx={{ flex: "1 1 200px", minWidth: 0 }}
+            />
+            <Button
+              variant="outlined"
+              startIcon={<ContentCopyIcon />}
+              onClick={copy}
+              sx={{ bgcolor: "background.paper" }}
+            >
+              Copiar enlace
+            </Button>
+          </Box>
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             Este enlace es privado: quien lo tenga ve tus eventos. Si lo
             compartiste sin querer, genera uno nuevo y el anterior dejará de
             funcionar.
           </Typography>
           <div>
-            <Button color="error" onClick={() => setConfirmRenew(true)}>
+            <Button
+              color="inherit"
+              onClick={() => setConfirmRenew(true)}
+              sx={{ px: 0, textDecoration: "underline" }}
+            >
               Generar un enlace nuevo
             </Button>
           </div>
         </Stack>
-      </CardContent>
+      </FormSection>
       <Dialog open={confirmRenew} onClose={() => setConfirmRenew(false)}>
         <DialogCloseButton
           onClick={() => setConfirmRenew(false)}
@@ -135,6 +157,6 @@ export const CalendarSyncCard = () => {
           </LoadingButton>
         </DialogActions>
       </Dialog>
-    </Card>
+    </>
   );
 };

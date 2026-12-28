@@ -1,10 +1,12 @@
 "use client";
 
-import { List, ListItem, ListItemText, Paper, Typography } from "@mui/material";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
+import { Box, Typography } from "@mui/material";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import NextLink from "next/link";
 import type { SharedWithMeResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { EmptyState } from "@/app/(components)/EmptyState";
+import { IconTile, ListCard, ListRow } from "@/app/(components)/ListCard";
 import {
   sharedEventPath,
   shareRoleLabels,
@@ -25,38 +27,32 @@ export const SharedWithMe = ({
 }>) => {
   if (events.length === 0 && !showEmpty) return null;
   return (
-    <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
-      <Typography variant="h6" component="h2">
-        Compartidos contigo
-      </Typography>
-      {description && (
-        <Typography
-          variant="body2"
-          sx={{
-            color: "text.secondary",
-          }}
-        >
-          {description}
+    // On the portal home it sits on top of the form, which needs the air.
+    <Box component="section" sx={{ mb: showEmpty ? 0 : 3 }}>
+      <Box sx={{ mb: 1.5 }}>
+        <Typography variant="h6" component="h2">
+          Compartidos contigo
         </Typography>
-      )}
-      {events.length === 0 && (
-        <Typography
-          sx={{
-            color: "text.secondary",
-          }}
-        >
-          Nadie ha compartido eventos ni cursos contigo todavía.
-        </Typography>
-      )}
-      <List aria-label="Compartidos contigo">
-        {events.map((event) => (
-          <ListItem key={event.slug} disableGutters>
-            <ListItemText
-              primary={
-                <NextLink href={sharedEventPath(event.slug ?? "")}>
-                  {event.title}
-                </NextLink>
+        {description && (
+          <Typography variant="body2" sx={{ color: "text.secondary", mt: 0.5 }}>
+            {description}
+          </Typography>
+        )}
+      </Box>
+      {events.length === 0 ? (
+        <EmptyState title="Nadie ha compartido eventos ni cursos contigo todavía." />
+      ) : (
+        <ListCard label="Compartidos contigo">
+          {events.map((event) => (
+            <ListRow
+              key={event.slug}
+              href={sharedEventPath(event.slug ?? "")}
+              leading={
+                <IconTile>
+                  <CalendarTodayOutlinedIcon />
+                </IconTile>
               }
+              primary={event.title}
               secondary={[
                 event.isACourse ? "Curso" : "Evento",
                 event.organizationName,
@@ -68,9 +64,9 @@ export const SharedWithMe = ({
                 .filter(Boolean)
                 .join(" · ")}
             />
-          </ListItem>
-        ))}
-      </List>
-    </Paper>
+          ))}
+        </ListCard>
+      )}
+    </Box>
   );
 };

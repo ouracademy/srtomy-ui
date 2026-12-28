@@ -103,9 +103,6 @@ test.describe("Mi espacio › Página de inicio", story, () => {
       page.getByRole("heading", { name: "Mi espacio" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Mis eventos y cursos" }),
-    ).toBeVisible();
-    await expect(
       page.getByRole("link", { name: "Curso de discipulado" }),
     ).toHaveAttribute("href", "/e/curso");
     await expect(

@@ -19,15 +19,13 @@ export const formatLimit = (max: number | undefined, what: Unit): string =>
     ? `${capitalize(what)} sin límite`
     : `Hasta ${max} ${unitOf(max, what)}`;
 
-// «50 de 50 personas» when the plan has a maximum, «400 personas, sin límite» if not.
+// «50 de 50 personas» when the plan has a maximum; next to the count, «Sin límite» if not.
 export const formatUsage = (
   used: number,
   max: number | undefined,
   what: Unit,
 ): string =>
-  max == null
-    ? `${used} ${unitOf(used, what)}, sin límite`
-    : `${used} de ${max} ${unitOf(max, what)}`;
+  max == null ? "Sin límite" : `${used} de ${max} ${unitOf(max, what)}`;
 
 // How full the bar of a limit is, always from 0 to 100. The maximum can be 0
 // (when the trial ends in the same month the API can answer 30 used of 0): full
