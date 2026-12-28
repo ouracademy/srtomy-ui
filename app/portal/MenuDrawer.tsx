@@ -57,7 +57,9 @@ export default function MenuDrawer({
           section={sectionLabel(items, pathname)}
           onSwitch={openSwitcher}
           nodeId={nodeId}
-          isChurch={nodeId ? isChurch(nodes, nodeId) : false}
+          billingChurchId={
+            nodeId && isChurch(nodes, nodeId) ? nodeId : undefined
+          }
         />
         <Box
           component="main"

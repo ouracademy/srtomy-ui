@@ -19,7 +19,7 @@ vi.mock("./assistant/AssistantProvider", () => ({
 const renderBar = (release_notifications: boolean) =>
   render(
     <FlagsProvider values={{ release_notifications }}>
-      <TopBar path={[]} onSwitch={() => {}} isChurch={false} />
+      <TopBar path={[]} onSwitch={() => {}} />
     </FlagsProvider>,
   );
 
