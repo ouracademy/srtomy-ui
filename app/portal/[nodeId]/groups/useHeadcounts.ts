@@ -1,6 +1,6 @@
 import useSWR from "swr";
 import { getOrganizationsByIdGrowthRange } from "@/app/(api)/generated";
-import { selectionForPreset, toApiDate } from "../dashboard/dateRange";
+import { selectionForPreset, toApiDate } from "@/app/(components)/dateRange";
 
 const headcounts = async ([, ids]: readonly [string, string[]]) => {
   // The people of today come with any range; the API asks for one.

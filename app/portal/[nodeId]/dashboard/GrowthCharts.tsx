@@ -26,6 +26,8 @@ const ChartCard = ({
   </Card>
 );
 
+const noDataText = { noData: "Sin datos" };
+
 // Where the two lines start and end, said in words.
 const growthSummary = (buckets: readonly BucketResponse[]) => {
   const first = buckets[0];
@@ -138,6 +140,7 @@ export const GrowthCharts = ({
     >
       <ChartCard title="Crecimiento">
         <LineChart
+          localeText={noDataText}
           height={240}
           xAxis={xAxis}
           series={[
@@ -157,6 +160,7 @@ export const GrowthCharts = ({
       </ChartCard>
       <ChartCard title="Altas y bajas">
         <BarChart
+          localeText={noDataText}
           height={240}
           borderRadius={5}
           xAxis={xAxis}
@@ -187,6 +191,7 @@ export const GrowthCharts = ({
             vez.
           </Typography>
           <BarChart
+            localeText={noDataText}
             height={240}
             borderRadius={5}
             xAxis={xAxis}

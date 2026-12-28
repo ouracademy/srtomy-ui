@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
 import { GrowthDashboard } from "./GrowthDashboard";
-import { toApiDate } from "./dateRange";
+import { toApiDate } from "@/app/(components)/dateRange";
 
 const hooks = vi.hoisted(() => ({
   useGetOrganizationsByIdGrowthRange: vi.fn(),

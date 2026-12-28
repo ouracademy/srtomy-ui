@@ -38,8 +38,9 @@ export const HomeToday = ({ nodeId }: Readonly<{ nodeId: string }>) => {
 
   const { firstName } = suggestedNames(user);
   const greeting = firstName ? `Hola, ${firstName}.` : "Hola.";
+  // The API's dates arrive as text, whatever the generated type says.
   const today = [...(events.data ?? [])].sort(
-    (a, b) => (a.start?.getTime() ?? 0) - (b.start?.getTime() ?? 0),
+    (a, b) => Number(new Date(a.start ?? 0)) - Number(new Date(b.start ?? 0)),
   );
 
   return (
