@@ -1,4 +1,4 @@
-import { CHURCH_ID, NODE_ID } from "./e2e-env";
+import { CHURCH_ID, NODE_ID, USER_NAME } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -85,7 +85,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
     page,
   }) => {
     await page.goto(`/portal/${CHURCH_ID}`);
-    await page.getByRole("button", { name: "E2E User" }).click();
+    await page.getByRole("button", { name: USER_NAME }).click();
     await page.getByRole("menuitem", { name: "Plan y pagos" }).click();
 
     await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
@@ -146,7 +146,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
       0,
     );
 
-    await page.getByRole("button", { name: "E2E User" }).click();
+    await page.getByRole("button", { name: USER_NAME }).click();
     await expect(page.getByRole("menuitem")).toHaveText([
       "Mi espacio",
       "Perfil",
@@ -173,7 +173,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
     page,
   }) => {
     await page.goto(`/portal/${NODE_ID}`);
-    await page.getByRole("button", { name: "E2E User" }).click();
+    await page.getByRole("button", { name: USER_NAME }).click();
 
     await expect(page.getByRole("menuitem", { name: "Perfil" })).toBeVisible();
     await expect(
