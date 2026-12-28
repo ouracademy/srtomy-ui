@@ -38,7 +38,6 @@ test.describe("Iglesia › Visibilidad", story, () => {
     );
 
     await page.goto(`/portal/${NODE_ID}/location`);
-    await page.getByText("Horario y visibilidad").click();
     await expect(
       page.getByRole("link", { name: /\/g\/abc123def456ghij/ }),
     ).toBeVisible();
@@ -106,7 +105,7 @@ test.describe("Iglesia › Visibilidad", story, () => {
     await page.goto(`/portal/${NODE_ID}/directory`);
 
     await expect(
-      page.getByRole("heading", { name: "Directorio de Iglesia E2E" }),
+      page.getByRole("heading", { name: "Directorio", exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Horario: Domingos 10 am")).toBeVisible();
     await expect(page.getByText("Equipo: Ana Díaz")).toBeVisible();

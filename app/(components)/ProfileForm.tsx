@@ -1,8 +1,9 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import { Typography, Grid } from "@mui/material";
 import { FormContainer, TextFieldElement } from "react-hook-form-mui";
+import { FormSection } from "./FormSection";
+import { PageHeader } from "./PageHeader";
 
-export const ProfileForm = () => {
+export const ProfileForm = ({ subtitle }: Readonly<{ subtitle?: string }>) => {
   const { user } = useAuth0();
 
   return (
@@ -11,16 +12,15 @@ export const ProfileForm = () => {
         email: user?.email,
       }}
     >
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12 }}>
-          <Typography variant="h5" gutterBottom>
-            Perfil
-          </Typography>
-        </Grid>
-        <Grid size={{ xs: 6 }}>
-          <TextFieldElement name="email" label="Email" type="email" fullWidth />
-        </Grid>
-      </Grid>
+      <PageHeader title="Perfil" subtitle={subtitle} />
+      <FormSection title="Tu cuenta" description="El correo con el que entras.">
+        <TextFieldElement
+          name="email"
+          label="Correo electrónico"
+          type="email"
+          fullWidth
+        />
+      </FormSection>
     </FormContainer>
   );
 };

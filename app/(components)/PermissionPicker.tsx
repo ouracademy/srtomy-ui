@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Box,
   Checkbox,
   FormControlLabel,
   FormGroup,
@@ -28,7 +29,14 @@ export const PermissionPicker = ({
   locked = [],
   disabled = false,
 }: PermissionPickerProps) => (
-  <>
+  <Box
+    sx={{
+      display: "grid",
+      gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, 1fr)" },
+      alignItems: "start",
+      gap: 2,
+    }}
+  >
     {catalog.map((group) => {
       const values = group.permissions ?? [];
       const editable = values.filter((v) => !locked.includes(v));
@@ -38,6 +46,7 @@ export const PermissionPicker = ({
           key={group.resource}
           role="group"
           aria-label={resourceLabel(group.resource ?? "")}
+          sx={{ "& .MuiFormControlLabel-root": { minHeight: 44 } }}
         >
           <FormControlLabel
             label={
@@ -78,5 +87,5 @@ export const PermissionPicker = ({
         </FormGroup>
       );
     })}
-  </>
+  </Box>
 );

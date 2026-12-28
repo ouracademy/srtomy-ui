@@ -87,7 +87,7 @@ test.describe("Accesos › Cargos y permisos", story, () => {
 
     await page.goto(`/portal/${NODE_ID}/positions`);
     await page.getByRole("combobox", { name: "Nuevo cargo" }).fill("Diácono");
-    await page.getByRole("button", { name: "Agregar" }).click();
+    await page.getByRole("button", { name: "Agregar cargo" }).click();
 
     await expect(page.getByText("Cargo agregado")).toBeVisible();
     expect(created).toEqual({
@@ -127,7 +127,7 @@ test.describe("Accesos › Cargos y permisos", story, () => {
     );
 
     await page.goto(`/portal/${NODE_ID}/positions`);
-    await page.getByRole("tab", { name: "Personas con acceso" }).click();
+    await page.getByRole("button", { name: "Personas con acceso" }).click();
 
     await expect(page.getByText("Cargo Pastor", { exact: true })).toBeVisible();
     await expect(page.getByText("2 permisos")).toBeVisible();
@@ -148,7 +148,7 @@ test.describe("Accesos › Cargos y permisos", story, () => {
     });
 
     await page.goto(`/portal/${CHURCH_ID}/positions`);
-    await page.getByRole("tab", { name: "Propietarios" }).click();
+    await page.getByRole("button", { name: "Propietarios" }).click();
     await page
       .getByRole("textbox", { name: "Correo del nuevo Propietario" })
       .fill("nuevo@example.com");
@@ -167,9 +167,11 @@ test.describe("Accesos › Cargos y permisos", story, () => {
 
     await page.goto(`/portal/${NODE_ID}/positions`);
 
-    await expect(page.getByRole("tab", { name: "Cargos" })).toBeVisible();
     await expect(
-      page.getByRole("tab", { name: "Personas con acceso" }),
+      page.getByRole("button", { name: "Cargos", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Personas con acceso" }),
     ).toHaveCount(0);
     const menu = page.getByRole("list", { name: "Menú principal" });
     await expect(

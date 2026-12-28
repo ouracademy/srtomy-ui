@@ -88,6 +88,14 @@ describe("AssistantPanel", () => {
     await waitFor(() => expect(field).toHaveFocus());
   });
 
+  it("marks the question as required", () => {
+    renderPanel();
+
+    expect(
+      screen.getByRole("textbox", { name: "Escribe tu pregunta" }),
+    ).toBeRequired();
+  });
+
   it("shows the suggestions when empty and sends the one picked", async () => {
     const user = userEvent.setup();
     const { assistant } = renderPanel();

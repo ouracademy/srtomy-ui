@@ -1,18 +1,12 @@
 "use client";
-import {
-  Box,
-  Chip,
-  InputAdornment,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box } from "@mui/material";
 import React, { useState, useEffect } from "react";
-import SearchIcon from "@mui/icons-material/Search";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useDebounce } from "use-debounce";
 import { AddButton } from "@/app/(components)/AddButton";
+import { PageHeader } from "@/app/(components)/PageHeader";
+import { SearchField } from "@/app/(components)/SearchField";
+import { SegmentedFilter } from "@/app/(components)/SegmentedFilter";
 import { DEBOUNCE_WAIT_MS } from "@/app/(components)/helpers/debouncing";
 import {
   memberStateFromParam,
@@ -60,91 +54,67 @@ export function PeopleLayout({
   };
 
   return (
-    <Stack spacing={2.5} sx={{ maxWidth: 760 }}>
+    <>
+      <PageHeader
+        title="Personas"
+        subtitle="Quienes visitan, asisten y son miembros."
+        actions={
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              // The export is a shared icon button: framed like a button here.
+              "& .MuiIconButton-root": {
+                width: 44,
+                height: 44,
+                border: 1,
+                borderColor: "lineStrong",
+                borderRadius: "10px",
+              },
+            }}
+          >
+            <PeopleExportButton
+              nodeId={nodeId}
+              searchText={searchParams.get("search") || ""}
+              memberState={state}
+            />
+            <AddButton href={`/portal/${nodeId}/person/create`}>
+              Agregar persona
+            </AddButton>
+          </Box>
+        }
+      />
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
           flexWrap: "wrap",
+          alignItems: "center",
           gap: 1.5,
+          mb: 3.5,
         }}
       >
-        <Box>
-          <Typography variant="h4" component="h1">
-            Personas
-          </Typography>
-          <Typography sx={{ color: "text.secondary" }}>
-            Quienes visitan, asisten y son miembros.
-          </Typography>
-        </Box>
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          spacing={1}
-          sx={{ width: { xs: "100%", sm: "auto" } }}
-        >
-          <PeopleExportButton
-            nodeId={nodeId}
-            searchText={searchParams.get("search") || ""}
-            memberState={state}
-          />
-          <AddButton href={`/portal/${nodeId}/person/create`}>
-            Agregar persona
-          </AddButton>
-        </Stack>
+        <SearchField
+          label="Buscar personas"
+          placeholder="Buscar por nombre"
+          value={searchText}
+          onChange={setSearchText}
+          sx={{ flex: "1 1 280px", width: "auto" }}
+        />
+        <SegmentedFilter
+          label="Filtrar por estado"
+          value={state ?? ""}
+          options={[
+            { value: "", label: "Todos" },
+            ...memberStates.map((value) => ({
+              value,
+              label: statePlurals[value],
+            })),
+          ]}
+          onChange={chooseState}
+        />
       </Box>
-
-      <Paper variant="outlined" sx={{ borderRadius: 5, overflow: "hidden" }}>
-        <Stack spacing={1.75} sx={{ p: 2.25, pb: 1.75 }}>
-          <TextField
-            hiddenLabel
-            variant="outlined"
-            placeholder="Buscar por nombre"
-            fullWidth
-            value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
-            slotProps={{
-              input: {
-                sx: { borderRadius: 3 },
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              },
-              htmlInput: { "aria-label": "Buscar personas" },
-            }}
-          />
-          <Stack
-            direction="row"
-            role="group"
-            aria-label="Filtrar por estado"
-            sx={{ flexWrap: "wrap", gap: 1 }}
-          >
-            {[
-              { value: "", label: "Todos" },
-              ...memberStates.map((value) => ({
-                value,
-                label: statePlurals[value],
-              })),
-            ].map(({ value, label }) => {
-              const selected = (state ?? "") === value;
-              return (
-                <Chip
-                  key={value}
-                  label={label}
-                  clickable
-                  aria-pressed={selected}
-                  color={selected ? "primary" : "default"}
-                  variant={selected ? "filled" : "outlined"}
-                  onClick={() => chooseState(value)}
-                />
-              );
-            })}
-          </Stack>
-        </Stack>
-        {children}
-      </Paper>
-    </Stack>
+      {children}
+    </>
   );
 }

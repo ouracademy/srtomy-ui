@@ -26,6 +26,14 @@ describe("toPersonPayload", () => {
   });
 });
 
+describe("toPersonPayload age", () => {
+  it("does not send the age: the birth date says it", () => {
+    expect(toPersonPayload({ ...data, age: 30 }, "n1", [])).not.toHaveProperty(
+      "age",
+    );
+  });
+});
+
 describe("toPersonPayload member state", () => {
   it("sends the state the person was given", () => {
     expect(

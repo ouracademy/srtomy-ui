@@ -103,9 +103,6 @@ test.describe("Mi espacio › Página de inicio", story, () => {
       page.getByRole("heading", { name: "Mi espacio" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Mis eventos y cursos" }),
-    ).toBeVisible();
-    await expect(
       page.getByRole("link", { name: "Curso de discipulado" }),
     ).toHaveAttribute("href", "/e/curso");
     await expect(
@@ -160,7 +157,7 @@ test.describe("Mi espacio › Página de inicio", story, () => {
     await expect(
       menu.getByText("Grupos y ministerios", { exact: true }),
     ).toHaveCount(0);
-    await expect(menu.getByText("Resumen", { exact: true })).toHaveCount(0);
+    await expect(menu.getByText("Inicio", { exact: true })).toHaveCount(0);
   });
 
   test("quien administra también aterriza en Mi espacio y de ahí abre su sede", async ({

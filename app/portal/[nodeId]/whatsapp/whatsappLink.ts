@@ -21,12 +21,12 @@ type ConnectionStatus =
 
 export const connectionLabels: Record<
   ConnectionStatus,
-  { label: string; color: "default" | "warning" | "success" }
+  { label: string; tone: "neutral" | "warning" | "success" }
 > = {
-  NOT_CONNECTED: { label: "Sin conectar", color: "default" },
-  PENDING: { label: "Conexión pendiente", color: "warning" },
-  CONNECTED: { label: "Conectado", color: "success" },
-  DISCONNECTED: { label: "Desconectado", color: "default" },
+  NOT_CONNECTED: { label: "Sin conectar", tone: "neutral" },
+  PENDING: { label: "Conexión pendiente", tone: "warning" },
+  CONNECTED: { label: "Conectado", tone: "success" },
+  DISCONNECTED: { label: "Desconectado", tone: "neutral" },
 };
 
 type DisconnectReason =

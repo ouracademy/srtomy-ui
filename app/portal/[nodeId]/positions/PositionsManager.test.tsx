@@ -78,11 +78,11 @@ describe("PositionsManager", () => {
     setup();
 
     expect(
-      screen.getByRole("row", { name: /Pastor.*2 permisos.*2/ }),
-    ).toBeInTheDocument();
+      screen.getByRole("button", { name: "Abrir Pastor" }),
+    ).toHaveAccessibleDescription(/Pastor.*2 permisos.*2 personas/);
     expect(
-      screen.getByRole("row", { name: /Ujier.*Sin acceso a la app.*0/ }),
-    ).toBeInTheDocument();
+      screen.getByRole("button", { name: "Abrir Ujier" }),
+    ).toHaveAccessibleDescription(/Ujier.*Sin acceso a la app.*0 personas/);
   });
 
   it("lists the permissions of a position from its info icon", async () => {
@@ -187,7 +187,7 @@ describe("PositionsManager", () => {
       screen.getByRole("combobox", { name: "Nuevo cargo" }),
       "Hermano servidor",
     );
-    await user.click(screen.getByRole("button", { name: "Agregar" }));
+    await user.click(screen.getByRole("button", { name: "Agregar cargo" }));
 
     expect(onCreate).toHaveBeenCalledWith("Hermano servidor", []);
   });
@@ -200,7 +200,7 @@ describe("PositionsManager", () => {
       "Catequista",
     );
     expect(screen.getByText(/Se creará con 1 permiso/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Agregar" }));
+    await user.click(screen.getByRole("button", { name: "Agregar cargo" }));
 
     expect(onCreate).toHaveBeenCalledWith("Catequista", ["events.read"]);
   });
@@ -216,7 +216,7 @@ describe("PositionsManager", () => {
       screen.getByRole("combobox", { name: "Copiar permisos de" }),
     );
     await user.click(screen.getByRole("option", { name: "Pastor" }));
-    await user.click(screen.getByRole("button", { name: "Agregar" }));
+    await user.click(screen.getByRole("button", { name: "Agregar cargo" }));
 
     expect(onCreate).toHaveBeenCalledWith("Copastor", [
       "members.read",
@@ -240,6 +240,7 @@ describe("PositionsManager", () => {
   it("renames a position", async () => {
     const { user, onRename } = setup();
 
+    await user.click(screen.getByRole("button", { name: "Abrir Ujier" }));
     await user.click(screen.getByRole("button", { name: "Renombrar Ujier" }));
     const field = screen.getByRole("textbox", { name: "Nombre" });
     await user.clear(field);
@@ -252,6 +253,7 @@ describe("PositionsManager", () => {
   it("deletes a position nobody depends on after confirming", async () => {
     const { user, onDelete } = setup();
 
+    await user.click(screen.getByRole("button", { name: "Abrir Ujier" }));
     await user.click(screen.getByRole("button", { name: "Eliminar Ujier" }));
     await user.click(screen.getByRole("button", { name: "Eliminar" }));
 
@@ -261,6 +263,7 @@ describe("PositionsManager", () => {
   it("closes the confirmation with the X without deleting", async () => {
     const { user, onDelete } = setup();
 
+    await user.click(screen.getByRole("button", { name: "Abrir Ujier" }));
     await user.click(screen.getByRole("button", { name: "Eliminar Ujier" }));
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
 
@@ -274,6 +277,7 @@ describe("PositionsManager", () => {
   it("warns that deleting a position that gives access takes it from people with an account", async () => {
     const { user, onDelete } = setup();
 
+    await user.click(screen.getByRole("button", { name: "Abrir Pastor" }));
     await user.click(screen.getByRole("button", { name: "Eliminar Pastor" }));
 
     expect(
@@ -292,12 +296,12 @@ describe("PositionsManager", () => {
 
     expect(screen.getByText("Pastor")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Agregar" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /renombrar/i }),
+      screen.queryByRole("button", { name: "Agregar cargo" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Abrir Pastor" }));
+    expect(
+      screen.queryByRole("button", { name: /renombrar|eliminar/i }),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("checkbox", { name: "Crear y editar personas" }),
     ).toBeDisabled();
@@ -309,6 +313,7 @@ describe("PositionsManager", () => {
   it("closes the rename dialog with the X without renaming", async () => {
     const { user, onRename } = setup();
 
+    await user.click(screen.getByRole("button", { name: "Abrir Ujier" }));
     await user.click(screen.getByRole("button", { name: "Renombrar Ujier" }));
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
 
@@ -316,5 +321,27 @@ describe("PositionsManager", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(onRename).not.toHaveBeenCalled();
+  });
+
+  it("requires the name of a new position, not where to copy from", () => {
+    setup();
+
+    expect(
+      screen.getByRole("combobox", { name: "Nuevo cargo" }),
+    ).toBeRequired();
+    expect(
+      screen.getByRole("combobox", { name: "Copiar permisos de" }),
+    ).not.toHaveAttribute("aria-required");
+    // One field: the asterisk says it, without the note.
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+
+  it("requires the new name when renaming", async () => {
+    const { user } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Abrir Ujier" }));
+    await user.click(screen.getByRole("button", { name: "Renombrar Ujier" }));
+
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toBeRequired();
   });
 });

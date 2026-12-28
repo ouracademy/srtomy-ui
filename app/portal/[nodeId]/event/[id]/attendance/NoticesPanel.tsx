@@ -5,6 +5,7 @@ import {
   useGetEventsByIdNotices,
 } from "@/app/(api)/generated";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
+import { requiredMarkSx } from "@/app/(components)/requiredMark";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import {
@@ -77,7 +78,7 @@ export const NoticesPanel = ({ eventId, canPost }: NoticesPanelProps) => {
           solos.
         </Typography>
         {canPost && (
-          <form onSubmit={post}>
+          <form noValidate onSubmit={post}>
             <Stack spacing={1}>
               <TextField
                 label="Nuevo aviso"
@@ -85,7 +86,8 @@ export const NoticesPanel = ({ eventId, canPost }: NoticesPanelProps) => {
                 minRows={2}
                 value={message}
                 onChange={(change) => setMessage(change.target.value)}
-                slotProps={{ htmlInput: { maxLength: 1000 } }}
+                slotProps={{ htmlInput: { maxLength: 1000, required: true } }}
+                sx={requiredMarkSx}
               />
               <div>
                 <SaveButton name="Publicar aviso" loading={saving} />

@@ -18,12 +18,34 @@ import {
   selectionForPreset,
   type DateRangeSelection,
   type RangePreset,
-} from "./dateRange";
+} from "@/app/(components)/dateRange";
 
 type DateRangeSelectorProps = Readonly<{
   value: DateRangeSelection;
   onChange: (selection: DateRangeSelection) => void;
 }>;
+
+// The look of SegmentedFilter, which cannot be used here: it says nothing when
+// the chosen option is clicked again, and "Personalizado" reopens its dates.
+const segmentedSx = {
+  maxWidth: "100%",
+  overflowX: "auto",
+  gap: 0.5,
+  p: 0.5,
+  bgcolor: "mist",
+  borderRadius: "12px",
+  "& .MuiToggleButtonGroup-grouped": {
+    flexShrink: 0,
+    whiteSpace: "nowrap",
+    border: 0,
+    borderRadius: "9px",
+    px: 1.75,
+    color: "text.secondary",
+  },
+  "& .MuiToggleButtonGroup-grouped.Mui-selected, & .MuiToggleButtonGroup-grouped.Mui-selected:hover":
+    { bgcolor: "background.paper", color: "text.primary", boxShadow: 1 },
+  "& .Mui-focusVisible": { outlineOffset: -3, boxShadow: "none" },
+} as const;
 
 // Google-Analytics-style period picker: a row of fixed-length presets, plus
 // "Personalizado", which opens two date pickers in a popover instead of
@@ -59,10 +81,9 @@ export const DateRangeSelector = ({
     >
       <ToggleButtonGroup
         exclusive
-        size="small"
         aria-label="Periodo"
         value={value.preset}
-        sx={{ flexWrap: "wrap", maxWidth: "100%" }}
+        sx={segmentedSx}
         onChange={(_event, preset: RangePreset | null) => {
           if (!preset || preset === "custom") return;
           onChange(selectionForPreset(preset, new Date()));

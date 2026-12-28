@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 import { Button } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useGetOrganizationsById } from "@/app/(api)/generated";
@@ -25,7 +26,12 @@ export const DeletePersonButton = ({
 
   return (
     <>
-      <Button color="error" variant="outlined" onClick={() => setOpen(true)}>
+      <Button
+        color="error"
+        variant="outlined"
+        startIcon={<DeleteOutlined />}
+        onClick={() => setOpen(true)}
+      >
         Eliminar
       </Button>
       <DeletePersonDialog

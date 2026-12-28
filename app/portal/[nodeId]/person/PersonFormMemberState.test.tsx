@@ -59,7 +59,7 @@ describe("PersonForm member state", () => {
       screen.getByRole("combobox", { name: "Estado en Jóvenes" }),
     );
     await user.click(screen.getByRole("option", { name: "Asistente" }));
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     await waitFor(() => expect(submit).toHaveBeenCalledOnce());
     expect(submit.mock.calls[0]?.[0]).toMatchObject({

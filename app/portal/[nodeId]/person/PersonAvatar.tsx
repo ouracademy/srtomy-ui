@@ -1,16 +1,15 @@
 import { Avatar } from "@mui/material";
 import type { PersonResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { palette } from "@/app/src/palette";
 
-// Dark enough for white text to pass the 4.5:1 contrast of WCAG AA.
+// The category colors of the theme, all dark enough for white text.
 const tones = [
-  "#1565c0",
-  "#00796b",
-  "#6a1b9a",
-  "#c2410c",
-  "#4e5d78",
-  "#b0396b",
-  "#2e7d32",
-  "#8a6d00",
+  palette.catTeal,
+  palette.catIndigo,
+  palette.catPlum,
+  palette.catRust,
+  palette.catSlate,
+  palette.catBronze,
 ];
 
 const firstLetter = (text: string | undefined) =>
@@ -34,13 +33,12 @@ export const personInitials = (person: PersonResponse): string => {
 export const toneFor = (key: string): string => {
   let hash = 0;
   for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return tones[hash % tones.length] ?? "#1565c0";
+  return tones[hash % tones.length] ?? palette.catTeal;
 };
 
 // The photo of a person is not in the API yet: their initials stand in for it.
-// The signed-in user gets the background of their avatar in the header
-// (UserMenu), so they look the same in both places. White initials on that
-// light blue are under the 4.5:1 contrast of WCAG AA, so these are dark.
+// The signed-in user gets the ink of their avatar in the top bar (UserMenu), so
+// they look the same in both places.
 export const PersonAvatar = ({
   person,
   isYou = false,
@@ -48,12 +46,14 @@ export const PersonAvatar = ({
   <Avatar
     aria-hidden
     sx={{
-      width: 44,
-      height: 44,
-      fontSize: 15,
-      fontWeight: 500,
-      bgcolor: isYou ? "#1976d2" : toneFor(person.id ?? person.fullName ?? ""),
-      // color: isYou ? "#ffffff" : "text.primary",
+      width: 40,
+      height: 40,
+      fontSize: 14,
+      fontWeight: 600,
+      color: "primary.contrastText",
+      bgcolor: isYou
+        ? "primary.main"
+        : toneFor(person.id ?? person.fullName ?? ""),
     }}
   >
     {personInitials(person)}

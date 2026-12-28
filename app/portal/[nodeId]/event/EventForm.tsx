@@ -39,6 +39,7 @@ import {
 } from "@/app/(components)/filledField";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SaveButton } from "@/app/(components)/SaveButton";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { RegistrationFields } from "@/app/(components)/RegistrationFields";
 import { registrationErrors } from "@/app/(components)/registration";
 import { lastsSeveralDays } from "@/app/(components)/eventRange";
@@ -104,6 +105,7 @@ export const EventForm = ({
 
   const registrationFields = (
     <RegistrationFields
+      requiredNote={false}
       value={registration}
       onChange={(value) =>
         formContext.setValue("registration", value, { shouldDirty: true })
@@ -194,7 +196,7 @@ export const EventForm = ({
           formContext.setValue("startTime", value);
         }
       }}
-      slotProps={{ textField: filledPickerField }}
+      slotProps={{ textField: { ...filledPickerField, required: true } }}
       viewRenderers={{
         hours: renderTimeViewClock,
         minutes: renderTimeViewClock,
@@ -219,6 +221,7 @@ export const EventForm = ({
       slotProps={{
         textField: {
           ...filledPickerField,
+          required: true,
           error: Boolean(formContext.formState.errors.endTime),
           helperText: formContext.formState.errors.endTime?.message,
         },
@@ -243,6 +246,7 @@ export const EventForm = ({
           spacing={basic ? 2 : 3}
           sx={{ px: FORM_PADDING_X, pt: basic ? 2 : 3 }}
         >
+          {editable && <RequiredFieldsNote />}
           {!lockType && caption(kindTitle(type))}
           <Box>
             {container && (

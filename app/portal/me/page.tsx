@@ -1,8 +1,7 @@
 "use client";
 
 import { useAuth0 } from "@auth0/auth0-react";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import { Box, Stack, Typography } from "@mui/material";
+import { Stack } from "@mui/material";
 import React from "react";
 import {
   deletePublicRegistrationsByCancelCode,
@@ -14,21 +13,17 @@ import {
   useGetMeSharedEvents,
 } from "@/app/(api)/generated";
 import Loading from "@/app/(components)/Loading";
+import { PageHeader } from "@/app/(components)/PageHeader";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import MenuDrawer from "../MenuDrawer";
 import { PendingInvitations } from "../PendingInvitations";
-import { PortalMenu } from "../PortalMenu";
 import { SharedWithMe } from "../SharedWithMe";
 import { useAcceptInvitation } from "../useAcceptInvitation";
 import { suggestedNames } from "@/app/(components)/userNames";
 import { MyEvents } from "./MyEvents";
 import { MyNodes } from "./MyNodes";
-
-const menu = [
-  { label: "Mi espacio", href: "/portal/me", Icon: HomeOutlinedIcon },
-];
 
 // "Mi espacio": what concerns the signed-in user whatever their access is, so
 // it is open to anyone with a session. Only shows their own data (the API
@@ -74,70 +69,78 @@ export default function MySpacePage() {
     void invitations.mutate();
   });
 
+  const myNodes = (
+    <Section loading={nodes.isLoading} failed={!nodes.data} error={nodes.error}>
+      <MyNodes nodes={nodes.data ?? []} />
+    </Section>
+  );
+  // Invitations waiting for an answer go first; with none, the message that
+  // says so goes last. The key keeps what was typed or answered when it moves.
+  const waiting = Boolean(invitations.data?.length);
+  const myInvitations = (
+    <Section
+      key="invitations"
+      loading={invitations.isLoading}
+      failed={!invitations.data}
+      error={invitations.error}
+    >
+      <PendingInvitations
+        invitations={invitations.data ?? []}
+        suggestedName={suggestedNames(user)}
+        accept={acceptInvitation}
+        showEmpty
+      />
+    </Section>
+  );
+
   return (
-    <MenuDrawer listDrawer={<PortalMenu items={menu} />}>
-      <Box sx={{ maxWidth: 900 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Mi espacio
-        </Typography>
-        {isLoading ? (
-          <Loading />
-        ) : !organizations ? (
-          <ResourceError error={organizationsError ?? meError} />
-        ) : (
-          <Stack spacing={3}>
-            <Section
-              loading={events.isLoading}
-              failed={!events.data}
-              error={events.error}
+    <MenuDrawer>
+      <PageHeader
+        title="Mi espacio"
+        subtitle="Lo tuyo, sin importar en qué sede o grupo estés."
+      />
+      {isLoading ? (
+        <Loading />
+      ) : !organizations ? (
+        <ResourceError error={organizationsError ?? meError} />
+      ) : (
+        <Stack spacing={3.5} useFlexGap>
+          {waiting && myInvitations}
+          {events.data && !events.isLoading ? (
+            <MyEvents
+              events={events.data}
+              onCancel={cancelRegistration}
+              beside={myNodes}
+            />
+          ) : (
+            <>
+              <Section loading={events.isLoading} failed error={events.error} />
+              {myNodes}
+            </>
+          )}
+          <Section
+            loading={shared.isLoading}
+            failed={!shared.data}
+            error={shared.error}
+          >
+            <SharedWithMe
+              events={sharedOnly}
+              showEmpty
+              description="Eventos que otra persona te compartió y que todavía no son tuyos por inscripción ni asistencia."
+            />
+          </Section>
+          {!waiting && myInvitations}
+          {/* <Box>
+            <Button
+              component={NextLink}
+              href="/portal?nueva=1"
+              startIcon={<AddIcon />}
             >
-              <MyEvents
-                events={events.data ?? []}
-                onCancel={cancelRegistration}
-              />
-            </Section>
-            <Section
-              loading={nodes.isLoading}
-              failed={!nodes.data}
-              error={nodes.error}
-            >
-              <MyNodes nodes={nodes.data ?? []} />
-            </Section>
-            <Section
-              loading={shared.isLoading}
-              failed={!shared.data}
-              error={shared.error}
-            >
-              <SharedWithMe
-                events={sharedOnly}
-                showEmpty
-                description="Eventos que otra persona te compartió y que todavía no son tuyos por inscripción ni asistencia."
-              />
-            </Section>
-            <Section
-              loading={invitations.isLoading}
-              failed={!invitations.data}
-              error={invitations.error}
-            >
-              <PendingInvitations
-                invitations={invitations.data ?? []}
-                suggestedName={suggestedNames(user)}
-                accept={acceptInvitation}
-                showEmpty
-              />
-            </Section>
-            {/* <Box>
-              <Button
-                component={NextLink}
-                href="/portal?nueva=1"
-                startIcon={<AddIcon />}
-              >
-                Agregar otra iglesia
-              </Button>
-            </Box> */}
-          </Stack>
-        )}
-      </Box>
+              Agregar otra iglesia
+            </Button>
+          </Box> */}
+        </Stack>
+      )}
     </MenuDrawer>
   );
 }
@@ -152,7 +155,7 @@ const Section = ({
   loading: boolean;
   failed: boolean;
   error: unknown;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }>) => {
   if (loading) return <Loading />;
   if (failed) return <ResourceError error={error} />;

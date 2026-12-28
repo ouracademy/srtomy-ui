@@ -29,6 +29,10 @@ const nodes = flattenTree(
   ]),
 );
 
+// The label before each figure is hidden, so the text spans two elements.
+const paragraph = (text: string) => (_: string, element: Element | null) =>
+  element?.tagName === "P" && element.textContent === text;
+
 const setup = () => {
   render(
     <DirectoryList
@@ -50,9 +54,13 @@ describe("DirectoryList", () => {
         .map((h) => h.textContent),
     ).toEqual(["Iglesia Central", "Alabanza", "Jóvenes"]);
     expect(screen.getByText("Para los de 18 a 30")).toBeTruthy();
-    expect(screen.getByText("Horario: Sábados 5 pm")).toBeTruthy();
-    expect(screen.getByText("Equipo: Ana Ruiz, Luis Paz")).toBeTruthy();
-    expect(screen.getByText("Equipo: Eva Sol")).toBeTruthy();
+    expect(screen.getByText(paragraph("Horario: Sábados 5 pm"))).toBeTruthy();
+    expect(
+      screen.getByText(paragraph("Equipo: Ana Ruiz, Luis Paz")),
+    ).toBeTruthy();
+    expect(screen.getByText(paragraph("Equipo: Eva Sol"))).toBeTruthy();
+    // Only the church has nobody in its team.
+    expect(screen.getByText("Sin equipo todavía")).toBeTruthy();
   });
 
   it("opens the people of one node at a time", async () => {

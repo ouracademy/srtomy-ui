@@ -1,5 +1,4 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { FormContainer } from "react-hook-form-mui";
 import { afterEach, describe, expect, it } from "vitest";
 import { emptySocialLinks } from "@/app/(components)/SocialLinks";
@@ -20,26 +19,19 @@ const setup = (disabled = false) => {
       <SocialLinksSection prefix="socialLinks" disabled={disabled} />
     </FormContainer>,
   );
-  return userEvent.setup();
 };
 
 describe("SocialLinksSection", () => {
-  it("is folded and says it is optional", () => {
+  it("is a section with a title", () => {
     setup();
 
-    const toggle = screen.getByRole("button", {
-      name: /Redes sociales y sitio web/,
-    });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.getByText(/opcional/)).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Redes sociales y sitio web" }),
+    ).toBeTruthy();
   });
 
-  it("has one field per network, with the saved links", async () => {
-    const user = setup();
-
-    await user.click(
-      screen.getByRole("button", { name: /Redes sociales y sitio web/ }),
-    );
+  it("has one optional field per network, with the saved links", () => {
+    setup();
 
     for (const name of [
       "Sitio web",
@@ -48,7 +40,7 @@ describe("SocialLinksSection", () => {
       "YouTube",
       "TikTok",
     ]) {
-      expect(screen.getByRole("textbox", { name })).toBeTruthy();
+      expect(screen.getByRole("textbox", { name })).not.toBeRequired();
     }
     expect(
       (screen.getByRole("textbox", { name: "Instagram" }) as HTMLInputElement)
@@ -56,12 +48,8 @@ describe("SocialLinksSection", () => {
     ).toBe("https://instagram.com/jovenes");
   });
 
-  it("cannot be edited when disabled", async () => {
-    const user = setup(true);
-
-    await user.click(
-      screen.getByRole("button", { name: /Redes sociales y sitio web/ }),
-    );
+  it("cannot be edited when disabled", () => {
+    setup(true);
 
     expect(
       screen

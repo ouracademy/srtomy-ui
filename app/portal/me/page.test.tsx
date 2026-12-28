@@ -82,14 +82,14 @@ describe("Mi espacio", () => {
 
     expect(screen.getByRole("heading", { name: "Mi espacio" })).toBeTruthy();
     for (const name of [
-      "Mis eventos y cursos",
+      "Asistí",
       "Mis grupos y ministerios",
       "Compartidos contigo",
       "Tienes invitaciones",
     ]) {
       expect(screen.getByRole("heading", { name })).toBeTruthy();
     }
-    expect(screen.getByRole("link", { name: "Retiro" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Retiro/ })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Directorio" })).toBeNull();
   });
 
@@ -122,9 +122,7 @@ describe("Mi espacio", () => {
 
     render(<MySpacePage />);
 
-    expect(
-      screen.queryByRole("heading", { name: "Mis eventos y cursos" }),
-    ).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Asistí" })).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Mis grupos y ministerios" }),
     ).toBeTruthy();
@@ -138,9 +136,26 @@ describe("Mi espacio", () => {
     render(<MySpacePage />);
 
     const shared = screen.getByRole("list", { name: "Compartidos contigo" });
-    // "Retiro" is in "Mis eventos y cursos" (the user went); "Vigilia" is not.
-    expect(within(shared).queryByRole("link", { name: "Retiro" })).toBeNull();
-    expect(within(shared).getByRole("link", { name: "Vigilia" })).toBeTruthy();
+    // "Retiro" is in "Asistí" (the user went); "Vigilia" is not.
+    expect(within(shared).queryByRole("link", { name: /^Retiro/ })).toBeNull();
+    expect(within(shared).getByRole("link", { name: /^Vigilia/ })).toBeTruthy();
+  });
+
+  it("puts waiting invitations first and the message of none last", () => {
+    render(<MySpacePage />);
+    const order = () =>
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent);
+    expect(order().at(-1)).toBe("Tienes invitaciones");
+    cleanup();
+
+    hooks.useGetMeInvitations.mockReturnValue(
+      ok([{ id: "i1", organizationName: "Sede Norte" }]),
+    );
+    render(<MySpacePage />);
+
+    expect(order()[0]).toBe("Tienes invitaciones");
   });
 
   it("explains in plain words what each of the two sections is", () => {

@@ -5,7 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DateRangeSelector } from "./DateRangeSelector";
-import { selectionForPreset } from "./dateRange";
+import { selectionForPreset } from "@/app/(components)/dateRange";
 
 const NOW = new Date(2026, 9, 30); // Fri 30 Oct 2026
 

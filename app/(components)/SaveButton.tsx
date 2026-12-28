@@ -22,11 +22,7 @@ export const SaveButton = ({
       type="submit"
       loading={loading}
       startIcon={add ? <AddIcon /> : undefined}
-      sx={{
-        ...filledButtonSx("primary"),
-        padding: "10px 40px",
-        fontSize: "12px",
-      }}
+      sx={{ ...filledButtonSx("primary"), px: 5 }}
       onClick={onClick}
     >
       {name}
