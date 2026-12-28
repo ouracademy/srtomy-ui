@@ -9,7 +9,9 @@ import { NotificationsBell } from "./NotificationsBell";
 
 // The API in memory: what the bell reads is what it last wrote.
 const api = vi.hoisted(() => {
-  const state = { notices: [] as { id?: string; read?: boolean }[] };
+  const state = {
+    notices: [] as { id?: string; read?: boolean; title?: string }[],
+  };
   const read = (matches: (id?: string) => boolean) => {
     state.notices = state.notices.map((notice) =>
       matches(notice.id) ? { ...notice, read: true } : notice,
@@ -293,6 +295,43 @@ describe("NotificationsBell", () => {
 
     await waitFor(() => expect(screen.queryByText("Nuevo")).toBeNull());
     expect(titles()).toHaveLength(25);
+  });
+
+  // The API answers the first page and keeps failing the second.
+  const failSecondPage = () => {
+    const answer = api.list.getMockImplementation();
+    api.list.mockImplementation(async (params) => {
+      if (params.page === 1 || !answer) throw new Error("sin red");
+      return answer(params);
+    });
+    return () => answer && api.list.mockImplementation(answer);
+  };
+
+  it("updates the pages shown while the next one keeps failing", async () => {
+    api.state.notices = many(25);
+    const user = await openBell();
+    await notice("Aviso 0");
+    const restore = failSecondPage();
+    try {
+      await user.click(screen.getByRole("button", { name: "Ver más" }));
+      await screen.findByRole("alert");
+
+      await user.click(
+        screen.getByRole("button", { name: "Marcar todo como leído" }),
+      );
+      await waitFor(() => expect(screen.queryByText("Nuevo")).toBeNull());
+
+      // What arrives later shows too.
+      api.state.notices = [
+        { ...old, id: "new", title: "Aviso 99" },
+        ...api.state.notices,
+      ];
+      await user.keyboard("{Escape}");
+      await user.click(await bell("Avisos"));
+      expect(await notice("Aviso 99")).toBeTruthy();
+    } finally {
+      restore();
+    }
   });
 
   it("asks for the count every minute, only while the tab is visible", async () => {

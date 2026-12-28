@@ -82,24 +82,27 @@ export const NoticeList = ({
   onMore,
 }: NoticeListProps) => {
   const listRef = React.useRef<HTMLUListElement>(null);
-  // Where the notices asked for with «Ver más» will start.
-  const awaited = React.useRef<number | null>(null);
+  // The last one shown when «Ver más» was pressed.
+  const awaited = React.useRef<string | null>(null);
 
-  // The focus goes to the first one that arrives: the reader continues from
-  // there, and it is not lost when the button goes away with the last page.
+  // The focus goes to the first one added below it: the reader continues from
+  // there, and it is not lost when the button goes away with the last page. By
+  // id, not position: a notice that arrived meanwhile pushes the others down.
   React.useEffect(() => {
-    const first = awaited.current;
-    if (first === null || notices.length <= first) return;
+    if (awaited.current === null) return;
+    const next =
+      notices.findIndex((notice) => notice.id === awaited.current) + 1;
+    if (next === 0 || next >= notices.length) return;
     awaited.current = null;
     listRef.current
       ?.querySelectorAll<HTMLElement>("a, [role=button]")
-      [first]?.focus();
-  }, [notices.length]);
+      [next]?.focus();
+  }, [notices]);
 
   const more = () => {
     // Not `disabled` while it asks, which would drop the focus.
     if (loadingMore) return;
-    awaited.current = notices.length;
+    awaited.current = notices.at(-1)?.id ?? null;
     onMore();
   };
 

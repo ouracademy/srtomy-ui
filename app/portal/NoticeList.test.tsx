@@ -59,6 +59,17 @@ describe("NoticeList", () => {
     expect(document.activeElement?.textContent).toContain("Segundo aviso");
   });
 
+  it("skips a notice that arrived meanwhile when it moves the focus", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(list());
+    await user.click(more());
+    const arrived = { id: "n0", title: "Aviso recién llegado", read: false };
+
+    rerender(list({ notices: [arrived, ...notices] }));
+
+    expect(document.activeElement?.textContent).toContain("Segundo aviso");
+  });
+
   it("says the next page failed and lets the user ask again", async () => {
     const user = userEvent.setup();
     render(list({ failedMore: true }));

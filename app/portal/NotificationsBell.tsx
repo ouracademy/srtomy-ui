@@ -11,48 +11,22 @@ import {
   Typography,
 } from "@mui/material";
 import * as React from "react";
-import useSWRInfinite from "swr/infinite";
 import {
-  getGetMeNotificationsKey,
-  getMeNotifications,
   postMeNotificationsByIdRead,
   useGetMeNotificationsUnreadCount,
   usePostMeNotificationsReadAll,
 } from "@/app/(api)/generated";
-import type {
-  GetMeNotificationsParams,
-  NotificationResponse,
-  PageNotificationResponse,
-} from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import type { NotificationResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { NoticeList } from "./NoticeList";
+import { useNoticePages } from "./useNoticePages";
 
 const REFRESH_MS = 60_000;
-const PAGE_SIZE = 20;
 
 // The bell says its own errors (and the count fails in silence), so the
 // portal's message for a failed read does not show every minute.
 const quiet = () => {};
-
-// The key of each page of the list; none while the panel has not been opened,
-// nor past the last page.
-const pageKey =
-  (opened: boolean) =>
-  (page: number, previous: PageNotificationResponse | null) =>
-    opened && !previous?.last
-      ? getGetMeNotificationsKey({ page, size: PAGE_SIZE })
-      : null;
-
-// A notice that arrives between two pages pushes the others down, so one can
-// come in both: it is shown once.
-const uniqueNotices = (pages: PageNotificationResponse[]) => [
-  ...new Map(
-    pages
-      .flatMap((page) => page.content ?? [])
-      .map((notice) => [notice.id, notice]),
-  ).values(),
-];
 
 // Bell of the top bar with the notices the API keeps for the user (flag
 // release_notifications; off, the bell is EventsBell). The count is asked every
@@ -70,28 +44,17 @@ export const NotificationsBell = () => {
       onError: quiet,
     },
   });
-  // Every page is asked again together: keeping an old one would skip the
-  // notices pushed down to it, or leave it as unread.
-  const list = useSWRInfinite(
-    pageKey(opened),
-    ([, params]: readonly [string, GetMeNotificationsParams?]) =>
-      getMeNotifications(params),
-    { revalidateAll: true, onError: quiet },
-  );
+  const list = useNoticePages(opened);
   const readAll = usePostMeNotificationsReadAll();
 
   const count = unread.data?.count ?? 0;
-  const pages = list.data;
-  const notices = pages && uniqueNotices(pages);
-  const failed = !notices && Boolean(list.error);
-  // «Ver más» was pressed and its page is not here yet.
-  const missing = Boolean(pages && pages.length < list.size);
+  const { notices, failed } = list;
 
   const open = (button: HTMLElement) => {
     setAnchorEl(button);
     setOpened(true);
     unread.mutate();
-    list.mutate();
+    list.reload();
   };
 
   const markRead = async (id: string) => {
@@ -104,12 +67,13 @@ export const NotificationsBell = () => {
           populateCache: false,
         },
       );
+      list.markRead([id]);
     } catch (error) {
       alert.showMessage(
         apiErrorMessage(error, "No se pudo marcar el aviso como leído"),
       );
     }
-    await list.mutate();
+    await list.reload();
   };
 
   // The button pressed goes away with its action; left without focus, Escape
@@ -118,7 +82,7 @@ export const NotificationsBell = () => {
 
   const retry = () => {
     keepFocus();
-    list.mutate();
+    list.reload();
   };
 
   const markAllRead = async () => {
@@ -131,7 +95,8 @@ export const NotificationsBell = () => {
       );
       return;
     }
-    await Promise.all([unread.mutate(), list.mutate()]);
+    list.markRead((notices ?? []).map((notice) => notice.id));
+    await Promise.all([unread.mutate(), list.reload()]);
   };
 
   const openNotice = (notice: NotificationResponse) => {
@@ -229,10 +194,10 @@ export const NotificationsBell = () => {
           <NoticeList
             notices={notices}
             onOpen={openNotice}
-            hasMore={pages?.at(-1)?.last === false}
-            loadingMore={missing && list.isValidating}
-            failedMore={missing && Boolean(list.error)}
-            onMore={() => void list.setSize((pages?.length ?? 0) + 1)}
+            hasMore={list.hasMore}
+            loadingMore={list.loadingMore}
+            failedMore={list.failedMore}
+            onMore={list.loadMore}
           />
         )}
       </Popover>
