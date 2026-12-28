@@ -84,7 +84,7 @@ export const TodayEvents = ({
 }: TodayEventsProps) => {
   // The one going on or next; once all are over, the last.
   const main =
-    events.find((event) => event.end && event.end >= new Date()) ??
+    events.find((event) => event.end && new Date(event.end) >= new Date()) ??
     events.at(-1);
   const others = events.filter((event) => event !== main);
   const href = (event: EventResponse) =>

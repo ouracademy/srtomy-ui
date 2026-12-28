@@ -18,7 +18,7 @@ import {
   selectionForPreset,
   type DateRangeSelection,
   type RangePreset,
-} from "./dateRange";
+} from "@/app/(components)/dateRange";
 
 type DateRangeSelectorProps = Readonly<{
   value: DateRangeSelection;

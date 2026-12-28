@@ -22,8 +22,14 @@ const answer = (data: unknown) => ({
   mutate: vi.fn(),
 });
 
+// As the API sends it: the generated type says Date, but nothing converts it.
 const at = (hours: number, minutes = 0) =>
-  set(new Date(), { hours, minutes, seconds: 0, milliseconds: 0 });
+  set(new Date(), {
+    hours,
+    minutes,
+    seconds: 0,
+    milliseconds: 0,
+  }).toISOString();
 
 // Both end late in the day, so the first one is still the next whenever this runs.
 const service = {
