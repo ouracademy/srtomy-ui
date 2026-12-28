@@ -141,6 +141,8 @@ const theme = createTheme({
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
+          // `disableElevation` takes the shadow off a focused button.
+          "&.Mui-focusVisible": focusRing,
           minHeight: 44,
           borderRadius: radius.control,
           paddingInline: 18,

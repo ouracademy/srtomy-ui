@@ -134,10 +134,14 @@ export const CustomRecurrenceDialog = ({
             </TextField>
           </Stack>
           {frequency === "WEEKLY" && (
-            <Box>
+            <Box role="group" aria-label="Repetir el, obligatorio">
               <Typography sx={{ padding: "10px 0px" }}>
                 Repetir el
-                <Box component="span" sx={{ color: "error.main" }}>
+                <Box
+                  component="span"
+                  aria-hidden="true"
+                  sx={{ color: "error.main" }}
+                >
                   {" *"}
                 </Box>
               </Typography>

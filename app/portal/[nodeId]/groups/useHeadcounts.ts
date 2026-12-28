@@ -23,6 +23,9 @@ export const useHeadcounts = (ids: string[], enabled: boolean) => {
   const { data } = useSWR(
     enabled && ids.length > 0 ? (["headcounts", ids] as const) : null,
     headcounts,
+    // One request per node: not again on every return to the window, and the
+    // counts already there stay while a new node's arrives.
+    { revalidateOnFocus: false, keepPreviousData: true },
   );
   return data;
 };

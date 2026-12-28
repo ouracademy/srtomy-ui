@@ -1,5 +1,6 @@
 "use client";
 
+import { visuallyHidden } from "../visuallyHidden";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
@@ -19,16 +20,6 @@ type DirectoryListProps = Readonly<{
   // The people of an opened node; it may be hidden for the user.
   renderPeople: (node: DirectoryTreeNode) => React.ReactNode;
 }>;
-
-// Read by screen readers only.
-const visuallyHidden = {
-  position: "absolute",
-  width: "1px",
-  height: "1px",
-  overflow: "hidden",
-  clipPath: "inset(50%)",
-  whiteSpace: "nowrap",
-} as const;
 
 // Deeper nodes stop moving right, so a phone keeps room for their text.
 const MAX_INDENT = 4;

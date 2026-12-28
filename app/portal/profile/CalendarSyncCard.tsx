@@ -105,6 +105,10 @@ export const CalendarSyncCard = () => {
               py: 1.25,
               pl: 2,
               pr: 1.25,
+              "&:has(input:focus-visible)": {
+                outline: "2px solid",
+                outlineColor: "text.primary",
+              },
             }}
           >
             <InputBase

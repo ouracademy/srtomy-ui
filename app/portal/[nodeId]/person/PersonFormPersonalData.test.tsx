@@ -2,6 +2,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { addYears, subYears } from "date-fns";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PersonForm, type PersonDetailFormData } from "./PersonForm";
 
@@ -54,6 +55,18 @@ describe("PersonForm personal data", () => {
     setup({ age: 30 });
 
     expect(screen.getByText("Tiene 30 años.")).toBeInTheDocument();
+  });
+
+  it("works the age out of the birth date, not of what was recorded", () => {
+    setup({ birthdate: subYears(new Date(), 36), age: 30 });
+
+    expect(screen.getByText("Tiene 36 años.")).toBeInTheDocument();
+  });
+
+  it("says no age for a birth date in the future", () => {
+    setup({ birthdate: addYears(new Date(), 2) });
+
+    expect(screen.getByText("La edad se calcula sola.")).toBeInTheDocument();
   });
 
   it("saves the baptism ticked", async () => {

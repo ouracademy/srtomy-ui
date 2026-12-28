@@ -84,7 +84,7 @@ export const TodayEvents = ({
 }: TodayEventsProps) => {
   // The one going on or next; once all are over, the last.
   const main =
-    events.find((event) => event.end && new Date(event.end) >= new Date()) ??
+    events.find((event) => event.end && event.end >= new Date()) ??
     events.at(-1);
   const others = events.filter((event) => event !== main);
   const href = (event: EventResponse) =>
@@ -189,7 +189,11 @@ export const TodayEvents = ({
                   }
                   primary={event.title}
                   secondary={hours(event)}
-                  trailing={<AttendanceCount eventId={event.id ?? ""} />}
+                  trailing={
+                    <Box sx={{ maxWidth: { xs: 150, sm: "none" } }}>
+                      <AttendanceCount eventId={event.id ?? ""} />
+                    </Box>
+                  }
                   href={href(event)}
                 />
               ))}

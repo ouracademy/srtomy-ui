@@ -63,6 +63,7 @@ const schema = z.object({
   lastName: z.string().trim().min(1, { message: requiredLastNameMessage }),
   phoneNumber: z.string().optional(),
   email: z.union([z.literal(""), z.string().trim().email(invalidEmailMessage)]),
+  // Only read: what was recorded for someone with no birth date.
   age: z.number().optional(),
   birthdate: z.date().optional().nullable(),
   hasBeenBaptized: z.enum(["YES", "NO"]).optional(),
@@ -89,7 +90,6 @@ export const toPersonPayload = (
   lastName: data.lastName,
   phoneNumber: phoneToSend(data.phoneNumber),
   email: data.email.trim() || undefined,
-  age: data.age,
   birthdate: data.birthdate
     ? formatISO(data.birthdate, { representation: "date" })
     : undefined,
@@ -136,9 +136,10 @@ const MemberStateField = ({ nodeName }: { nodeName: string }) => {
   );
 };
 
-function isValidDate(date: Date) {
-  return date instanceof Date && !Number.isNaN(date.getTime());
-}
+const ageOn = (birthdate: Date) => {
+  const years = differenceInYears(new Date(), birthdate);
+  return years >= 0 ? years : undefined;
+};
 
 export const PersonForm = ({
   initialValues,
@@ -162,15 +163,6 @@ export const PersonForm = ({
 
   if (isLoading) return <Loading />;
   if (!positions) return <ResourceError error={positionsError} />;
-
-  const handleChange = (birthdate: Date | null) => {
-    formContext.setValue("birthdate", birthdate);
-
-    if (birthdate && isValidDate(birthdate)) {
-      const age = differenceInYears(new Date(), birthdate);
-      formContext.setValue("age", age);
-    }
-  };
 
   const nodeName = node?.name ?? "este lugar";
 
@@ -254,7 +246,7 @@ export const PersonForm = ({
           >
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6 }}>
-                <BirthdateField onChange={handleChange} />
+                <BirthdateField />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <BaptizedField />
@@ -281,18 +273,20 @@ export const PersonForm = ({
 };
 
 // The age is not typed: it comes from the birth date and is said under it.
-const BirthdateField = ({
-  onChange,
-}: {
-  onChange: (birthdate: Date | null) => void;
-}) => {
-  const age = useWatch<PersonDetailFormData, "age">({ name: "age" });
+const BirthdateField = () => {
+  const { formState } = useFormContext<PersonDetailFormData>();
+  const birthdate = useWatch<PersonDetailFormData, "birthdate">({
+    name: "birthdate",
+  });
+  const recorded = formState.defaultValues;
+  const age = birthdate
+    ? ageOn(birthdate)
+    : !recorded?.birthdate && recorded?.age;
   return (
     <DatePickerElement
       sx={{ width: "100%" }}
       name="birthdate"
       label="Fecha de nacimiento"
-      onChange={onChange}
       helperText={
         typeof age === "number"
           ? `Tiene ${age} ${age === 1 ? "año" : "años"}.`

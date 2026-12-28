@@ -6,5 +6,7 @@ export const requiredMarkSx = {
   "& .MuiInputLabel-root::after, & legend > span::after": {
     content: '" *" / ""',
     color: "error.main",
+    // Older Safari drops a `content` with an alternative.
+    "@supports not (content: 'x' / '')": { content: '" *"' },
   },
 } as const;
