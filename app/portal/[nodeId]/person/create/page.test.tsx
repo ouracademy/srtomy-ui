@@ -34,6 +34,14 @@ const renderPage = () =>
   });
 
 describe("registering a person", () => {
+  it("goes back to the list with Cancelar", async () => {
+    await renderPage();
+
+    expect(
+      await screen.findByRole("link", { name: "Cancelar" }),
+    ).toHaveAttribute("href", "/portal/n1/person");
+  });
+
   it("sends no phone when the phone field was left with only its country code", async () => {
     api.postPeople.mockResolvedValue("p1");
     await renderPage();

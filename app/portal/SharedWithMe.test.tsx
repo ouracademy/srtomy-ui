@@ -38,11 +38,11 @@ describe("SharedWithMe", () => {
       screen.getByRole("heading", { name: "Compartidos contigo" }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Retiro" }).getAttribute("href"),
+      screen.getByRole("link", { name: /^Retiro/ }).getAttribute("href"),
     ).toBe("/e/abc");
     expect(
       screen
-        .getByRole("link", { name: "Curso de discipulado" })
+        .getByRole("link", { name: /^Curso de discipulado/ })
         .getAttribute("href"),
     ).toBe("/e/def");
     expect(

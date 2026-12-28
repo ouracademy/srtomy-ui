@@ -25,6 +25,7 @@ import type {
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { QrImage } from "@/app/(components)/QrImage";
 import { primaryButtonSx } from "@/app/(components)/buttonStyles";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { formatPrice, remainingLabel } from "@/app/(components)/registration";
 import { eventWhen } from "./eventWhen";
 import { EventNotices } from "./EventNotices";
@@ -269,10 +270,12 @@ export const SharedEventPage = ({
             <Typography variant="h6" component="h2">
               Inscribirse
             </Typography>
-            <FormControl>
+            <RequiredFieldsNote />
+            <FormControl required>
               <FormLabel id="ticket-choice">Tipo de ticket</FormLabel>
               <RadioGroup
                 aria-labelledby="ticket-choice"
+                aria-required
                 value={ticketId}
                 onChange={(change) => setTicketId(change.target.value)}
               >

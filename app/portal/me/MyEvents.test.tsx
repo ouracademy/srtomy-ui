@@ -86,11 +86,11 @@ describe("MyEvents", () => {
     expect(within(place).queryByText("Culto dominical")).toBeNull();
     const went = screen.getByRole("list", { name: "Asistí" });
     expect(
-      within(went).getByRole("link", { name: "Culto dominical" }),
+      within(went).getByRole("link", { name: /^Culto dominical/ }),
     ).toBeTruthy();
     // Went with a ticket: it is in "Asistí" only.
     expect(
-      within(went).getByRole("link", { name: "Taller de música" }),
+      within(went).getByRole("link", { name: /^Taller de música/ }),
     ).toBeTruthy();
     expect(within(place).queryByText("Taller de música")).toBeNull();
     expect(within(went).getAllByText("Asististe")).toHaveLength(2);

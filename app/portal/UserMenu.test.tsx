@@ -1,6 +1,8 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
+import { palette } from "@/app/src/palette";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import { UserMenu } from "./UserMenu";
 
@@ -30,19 +32,33 @@ describe("UserMenu", () => {
     expect(screen.getByRole("button", { name: "Ana Díaz" })).toBeTruthy();
   });
 
-  it("renders the first letter of the name next to the full name", () => {
+  it("renders the first letter of the name, and the full name in the menu", async () => {
+    const user = userEvent.setup();
     render(<UserMenu />);
 
     const initial = screen.getByText("A");
     expect(initial.getAttribute("aria-hidden")).toBe("true");
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+
     expect(screen.getByText("Ana Díaz")).toBeTruthy();
   });
 
-  it("paints the avatar with the blue of the signed-in user in Personas (#1976d2)", () => {
-    render(<UserMenu />);
+  it("leads to Mi espacio", async () => {
+    const user = userEvent.setup();
+    render(<UserMenu nodeId="42" />);
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    await user.click(screen.getByRole("menuitem", { name: "Mi espacio" }));
+
+    expect(push).toHaveBeenCalledWith("/portal/me");
+  });
+
+  it("paints the avatar in ink, the primary color of the portal theme", () => {
+    renderWithTheme(<UserMenu />);
 
     expect(screen.getByText("A")).toHaveStyle({
-      backgroundColor: "rgb(25, 118, 210)",
+      backgroundColor: palette.ink,
     });
   });
 
@@ -133,7 +149,12 @@ describe("UserMenu entry «Plan y pagos»", () => {
     const names = screen
       .getAllByRole("menuitem")
       .map((item) => item.textContent);
-    expect(names).toEqual(["Perfil", "Plan y pagos", "Cerrar sesión"]);
+    expect(names).toEqual([
+      "Mi espacio",
+      "Perfil",
+      "Plan y pagos",
+      "Cerrar sesión",
+    ]);
   });
 
   it("leads to the plan of that church", async () => {

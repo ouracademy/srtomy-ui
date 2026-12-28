@@ -57,16 +57,16 @@ describe("Cargos y accesos", () => {
     await renderPage(["positions.manage", "invitations.send"]);
 
     expect(
-      screen.getByRole("tab", { name: "Invitaciones" }),
+      screen.getByRole("button", { name: "Invitaciones" }),
     ).toBeInTheDocument();
   });
 
   it("has no invitations tab for who cannot invite", async () => {
     await renderPage(["positions.manage", "iam.read"]);
 
-    expect(screen.getByRole("tab", { name: "Cargos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cargos" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("tab", { name: "Invitaciones" }),
+      screen.queryByRole("button", { name: "Invitaciones" }),
     ).not.toBeInTheDocument();
   });
 });

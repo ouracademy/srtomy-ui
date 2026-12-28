@@ -61,6 +61,23 @@ const mockFreeChurch = async ({ page }: { page: Page }) => {
   );
 };
 
+const capture = async (page: Page, what: string) =>
+  test.info().attach(`captura: ${what}`, {
+    body: await page.screenshot(),
+    contentType: "image/png",
+  });
+
+const planCard = (page: Page, name: string) =>
+  page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { name }) });
+
+// What the API leaves out of a plan that has no such price.
+const withoutPrices: Record<string, object> = {
+  BASIC: { monthlyPrice: undefined, yearlyPrice: undefined },
+  COMPLETE: { yearlyPrice: undefined },
+};
+
 test.describe("Iglesia › Plan y pagos", story, () => {
   test.beforeEach(mockFreeChurch);
 
@@ -72,16 +89,15 @@ test.describe("Iglesia › Plan y pagos", story, () => {
     await page.getByRole("menuitem", { name: "Plan y pagos" }).click();
 
     await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
-    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+    await expect(page.getByLabel("Tu plan actual")).toContainText("Gratis");
     await expect(page.getByText("50 de 50 personas")).toBeVisible();
     await expect(page.getByText("1 de 1 sede")).toBeVisible();
 
-    const plans = page.getByRole("article");
-    await expect(plans).toHaveCount(3);
-    await expect(plans.nth(1)).toContainText("S/ 45 al mes");
-    await expect(plans.nth(1)).toContainText("S/ 450 al año");
-    await expect(plans.nth(2)).toContainText("S/ 99 al mes");
-    await expect(plans.nth(2)).toContainText("S/ 990 al año");
+    await expect(page.getByRole("article")).toHaveCount(3);
+    await expect(planCard(page, "Básico")).toContainText("S/ 45 al mes");
+    await expect(planCard(page, "Básico")).toContainText("S/ 450 al año");
+    await expect(planCard(page, "Completo")).toContainText("S/ 99 al mes");
+    await expect(planCard(page, "Completo")).toContainText("S/ 990 al año");
     await expect(page.getByRole("button", { name: /pagar/i })).toHaveCount(0);
 
     await test
@@ -92,12 +108,39 @@ test.describe("Iglesia › Plan y pagos", story, () => {
       });
   });
 
+  // ouracademy/srtomy-ui#333
+  test("un plan sin precio no se ofrece como gratis @captura", async ({
+    page,
+  }) => {
+    await page.route(`**/v1/organizations/${CHURCH_ID}/billing`, (route) =>
+      route.fulfill(
+        json({
+          ...freeChurch,
+          people: 30,
+          plans: freeChurch.plans.map((plan) => ({
+            ...plan,
+            ...withoutPrices[plan.plan],
+          })),
+        }),
+      ),
+    );
+    await page.goto(`/portal/${CHURCH_ID}/billing`);
+
+    await expect(page.getByText("30 de 50 personas")).toBeVisible();
+    await expect(planCard(page, "Básico")).toContainText("Hasta 150 personas");
+    await expect(planCard(page, "Básico")).not.toContainText(/Gratis|S\//);
+    await expect(planCard(page, "Completo")).toContainText("S/ 99 al mes");
+    await expect(planCard(page, "Completo")).not.toContainText("al año");
+
+    await capture(page, "Plan y pagos con un plan sin precio");
+  });
+
   test("«Plan y pagos» está en el menú de usuario, debajo de Perfil, y ya no en el menú lateral", async ({
     page,
   }) => {
     // On a screen that loads with its data mocked, so the picture is not of an error.
     await page.goto(`/portal/${CHURCH_ID}/billing`);
-    await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+    await expect(page.getByLabel("Tu plan actual")).toContainText("Gratis");
     await expect(page.getByRole("link", { name: "Personas" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Plan y pagos" })).toHaveCount(
       0,
@@ -105,6 +148,7 @@ test.describe("Iglesia › Plan y pagos", story, () => {
 
     await page.getByRole("button", { name: USER_NAME }).click();
     await expect(page.getByRole("menuitem")).toHaveText([
+      "Mi espacio",
       "Perfil",
       "Plan y pagos",
       "Cerrar sesión",
@@ -178,12 +222,6 @@ const registerPerson51 = async (page: Page) => {
   return dialog;
 };
 
-const capture = async (page: Page, what: string) =>
-  test.info().attach(`captura: ${what}`, {
-    body: await page.screenshot(),
-    contentType: "image/png",
-  });
-
 test.describe(
   "Iglesia › Plan y pagos",
   { tag: "@story", annotation: { type: "issue", description: "#303" } },
@@ -218,7 +256,7 @@ test.describe(
       await page.getByRole("button", { name: "Guardar" }).click();
       await dialog.getByRole("link", { name: "Ver planes" }).click();
       await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
-      await expect(page.getByText("Tu plan actual: Gratis")).toBeVisible();
+      await expect(page.getByLabel("Tu plan actual")).toContainText("Gratis");
       await expect(dialog).toBeHidden();
       await capture(page, "«Plan y pagos» después de «Ver planes»");
     });

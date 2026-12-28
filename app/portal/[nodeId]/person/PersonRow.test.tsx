@@ -28,7 +28,7 @@ describe("PersonRow", () => {
 
     const link = screen.getByRole("link", { name: /Ana Diaz/ });
     expect(link).toHaveAttribute("href", "/portal/n1/person/p1");
-    expect(link).toHaveTextContent("Miembro");
+    expect(screen.getByRole("listitem")).toHaveTextContent("Miembro");
   });
 
   it("names a person that has no name", () => {

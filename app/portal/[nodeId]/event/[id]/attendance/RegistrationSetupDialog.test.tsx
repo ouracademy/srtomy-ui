@@ -183,3 +183,17 @@ describe("RegistrationSetupDialog", () => {
     expect(close).toHaveBeenCalledOnce();
   });
 });
+
+describe("RegistrationSetupDialog required fields", () => {
+  it("asks for the name of each ticket, not for its price or seats", () => {
+    setup({ setup: withTickets });
+
+    const ticket = within(screen.getByRole("group", { name: "Ticket 1" }));
+    expect(ticket.getByLabelText("Nombre")).toBeRequired();
+    expect(ticket.getByLabelText("Precio (S/)")).not.toBeRequired();
+    expect(ticket.getByLabelText("Cupos")).not.toBeRequired();
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+  });
+});

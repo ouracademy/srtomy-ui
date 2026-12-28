@@ -79,3 +79,14 @@ describe("EventSpeakersPopover", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("EventSpeakersPopover required fields", () => {
+  it("has none: the event may have no speakers", () => {
+    openCard(EventSpeakersPopover, oneOff);
+
+    expect(
+      screen.getByRole("combobox", { name: "Ponentes" }),
+    ).not.toBeRequired();
+    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+  });
+});

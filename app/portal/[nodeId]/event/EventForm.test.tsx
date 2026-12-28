@@ -571,3 +571,48 @@ describe("EventForm", () => {
     });
   });
 });
+
+const NOTE = "Los campos con * son obligatorios.";
+
+// A picker is a group of sections; the value it submits is in its own input.
+const pickerInput = (name: string) =>
+  screen.getByRole("group", { name }).parentElement?.querySelector("input");
+
+describe("EventForm required fields", () => {
+  it.each([
+    ["a new event", true],
+    ["the full form", false],
+  ])("marks the title, days and hours of %s", (_name, basic) => {
+    renderWith({
+      basic,
+      initialValues: { ...initialValues, endDate: new Date(2026, 9, 25) },
+    });
+
+    expect(screen.getByRole("textbox", { name: "Título" })).toBeRequired();
+    for (const name of ["Fecha", "Hasta", "Hora de inicio", "Hora de fin"]) {
+      expect(pickerInput(name)).toBeRequired();
+      expect(
+        screen.getByRole("group", { name }).parentElement,
+      ).toHaveTextContent(`${name} *`);
+    }
+    expect(screen.getByText(NOTE)).toBeInTheDocument();
+  });
+
+  it("does not mark the place, the speakers or the description", () => {
+    renderWith();
+
+    for (const name of ["Lugar", "Ponentes", "Descripción"]) {
+      expect(
+        screen.getByRole(name === "Descripción" ? "textbox" : "combobox", {
+          name,
+        }),
+      ).not.toBeRequired();
+    }
+  });
+
+  it("has no note on a form that is only shown", () => {
+    renderWith({ editable: false });
+
+    expect(screen.queryByText(NOTE)).not.toBeInTheDocument();
+  });
+});

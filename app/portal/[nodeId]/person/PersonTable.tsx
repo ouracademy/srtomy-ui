@@ -1,7 +1,9 @@
 "use client";
 import React from "react";
 import { useAuth0 } from "@auth0/auth0-react";
-import { Box, Button, List, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
+import { EmptyState } from "@/app/(components)/EmptyState";
+import { ListCard } from "@/app/(components)/ListCard";
 import { useGetOrganizationsById, useGetPeople } from "@/app/(api)/generated";
 import type { PersonResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { useSearchParams } from "next/navigation";
@@ -68,61 +70,63 @@ export const PersonTable = ({ nodeId }: PersonTableProps) => {
   return (
     <>
       {rows.length === 0 ? (
-        <Box sx={{ px: 2, py: 5, textAlign: "center" }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 500 }}>
-            {filtered ? "No encontramos a nadie" : "Aún no hay personas"}
-          </Typography>
-          <Typography sx={{ color: "text.secondary" }}>
-            {filtered
+        <EmptyState
+          title={filtered ? "No encontramos a nadie" : "Aún no hay personas"}
+          description={
+            filtered
               ? "Pruebe con otro nombre o quite el filtro de estado."
-              : "Agregue a la primera persona con el botón de arriba."}
-          </Typography>
-        </Box>
+              : "Agregue a la primera persona con el botón de arriba."
+          }
+        />
       ) : (
-        <List
-          aria-label="Personas"
-          sx={{ px: 1, pb: 1, pt: 0, display: "grid", gap: 0.25 }}
-        >
-          {rows.map((person) => (
-            <PersonRow
-              key={person.id}
-              person={person}
-              nodeId={nodeId}
-              canDelete={canDelete}
-              isYou={isCurrentUser(person, user)}
-              onDelete={setPersonToDelete}
-            />
-          ))}
-        </List>
-      )}
-      {rows.length > 0 && (
+        // The card holds the footer too, so the list inside has no border.
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 1.5,
-            px: 2.25,
-            py: 1.5,
-            borderTop: 1,
+            border: 1,
             borderColor: "divider",
+            borderRadius: "16px",
+            overflow: "hidden",
+            "& > ul": { border: 0, borderRadius: 0 },
           }}
         >
-          <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            Mostrando {rows.length} de {total}
-          </Typography>
-          {rows.length < total && (
-            <Button
-              variant="outlined"
-              size="small"
-              loading={isValidating}
-              onClick={() => setGrown({ filterKey, steps: steps + 1 })}
-              sx={{ borderRadius: 999 }}
-            >
-              Ver más
-            </Button>
-          )}
+          <ListCard label="Personas">
+            {rows.map((person) => (
+              <PersonRow
+                key={person.id}
+                person={person}
+                nodeId={nodeId}
+                canDelete={canDelete}
+                isYou={isCurrentUser(person, user)}
+                onDelete={setPersonToDelete}
+              />
+            ))}
+          </ListCard>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: 1.5,
+              px: { xs: 1.75, sm: 2.5 },
+              py: 1.75,
+              borderTop: 1,
+              borderColor: "divider",
+            }}
+          >
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              Mostrando {rows.length} de {total}
+            </Typography>
+            {rows.length < total && (
+              <Button
+                variant="outlined"
+                loading={isValidating}
+                onClick={() => setGrown({ filterKey, steps: steps + 1 })}
+              >
+                Ver más
+              </Button>
+            )}
+          </Box>
         </Box>
       )}
       <DeletePersonDialog

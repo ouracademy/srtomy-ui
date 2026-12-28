@@ -20,6 +20,19 @@ describe("LandingHeader", () => {
     );
   });
 
+  it("links to the features and prices from any page", () => {
+    useAuth0.mockReturnValue({ isAuthenticated: false, isLoading: false });
+    render(<LandingHeader />);
+    expect(screen.getByRole("link", { name: "Funciones" })).toHaveAttribute(
+      "href",
+      "/#funciones",
+    );
+    expect(screen.getByRole("link", { name: "Precios" })).toHaveAttribute(
+      "href",
+      "/#precios",
+    );
+  });
+
   it("offers to log in or start for free without a session", () => {
     useAuth0.mockReturnValue({ isAuthenticated: false, isLoading: false });
     render(<LandingHeader />);

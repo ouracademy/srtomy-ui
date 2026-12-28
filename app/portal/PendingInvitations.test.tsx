@@ -26,7 +26,7 @@ describe("PendingInvitations", () => {
     expect(
       screen.getByRole("heading", { name: "Tienes invitaciones" }),
     ).toBeTruthy();
-    expect(screen.getByText("Sede Norte")).toBeTruthy();
+    expect(screen.getByText("Te invitaron a Sede Norte")).toBeTruthy();
     expect(screen.getByText("Con el cargo Ujier")).toBeTruthy();
     expect(screen.getByText("Para usar la aplicación")).toBeTruthy();
   });
@@ -37,7 +37,7 @@ describe("PendingInvitations", () => {
     render(<PendingInvitations invitations={invitations} accept={accept} />);
 
     await user.click(
-      screen.getByRole("button", { name: "Aceptar la invitación a Jóvenes" }),
+      screen.getByRole("button", { name: "Aceptar invitación a Jóvenes" }),
     );
 
     expect(accept).toHaveBeenCalledWith(invitations[1], undefined);
@@ -50,7 +50,7 @@ describe("PendingInvitations", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Aceptar la invitación a Sede Norte",
+        name: "Aceptar invitación a Sede Norte",
       }),
     );
 
@@ -70,20 +70,24 @@ describe("PendingInvitations", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Aceptar la invitación a Sede Sur" }),
+      screen.getByRole("button", { name: "Aceptar invitación a Sede Sur" }),
     );
     expect(accept).not.toHaveBeenCalled();
 
+    expect(screen.getByText("Los campos con * son obligatorios.")).toBeTruthy();
+    expect(screen.getByLabelText(/Nombre/)).toBeRequired();
+    expect(screen.getByLabelText(/Apellido/)).toBeRequired();
+
     await user.type(screen.getByLabelText(/Nombre/), "Beto");
     await user.click(
-      screen.getByRole("button", { name: "Aceptar la invitación a Sede Sur" }),
+      screen.getByRole("button", { name: "Aceptar invitación a Sede Sur" }),
     );
     expect(screen.getByText("Ingrese su apellido")).toBeTruthy();
     expect(accept).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText(/Apellido/), "Pérez");
     await user.click(
-      screen.getByRole("button", { name: "Aceptar la invitación a Sede Sur" }),
+      screen.getByRole("button", { name: "Aceptar invitación a Sede Sur" }),
     );
 
     expect(accept).toHaveBeenCalledWith(expect.objectContaining({ id: "i3" }), {

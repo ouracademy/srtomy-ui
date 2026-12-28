@@ -6,12 +6,9 @@ import MoreVert from "@mui/icons-material/MoreVert";
 import OpenInNew from "@mui/icons-material/OpenInNew";
 import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
 import {
-  alpha,
-  Avatar,
   Box,
-  Chip,
+  ButtonBase,
   IconButton,
-  ListItemButton,
   ListItemIcon,
   Menu,
   MenuItem,
@@ -19,111 +16,123 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import type { OrganizationResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { IconTile } from "@/app/(components)/ListCard";
 import { PlaceIcon } from "@/app/(components)/placeIcon";
+import { StatusTag } from "@/app/(components)/StatusTag";
 import { nodeTypeLabels } from "@/app/(components)/organizationTree";
-
-type Tone = "info" | "secondary" | "neutral";
-
-// Groups are blue and ministries purple; sedes and churches stay neutral.
-const toneOf = (type: string | undefined): Tone =>
-  type === "GROUP" ? "info" : type === "MINISTRY" ? "secondary" : "neutral";
 
 export type GroupToDelete = { id: string; name: string };
 
 type GroupRowProps = Readonly<{
   group: OrganizationResponse;
+  // How many people it has, once known.
+  people?: number;
   // Without the permission the menu only offers to open it.
   canDelete: boolean;
   onDelete: (group: GroupToDelete) => void;
 }>;
 
-// One child of the node: icon, name, schedule (address for a sede) and type.
-// The whole row opens it; the menu at the end has the other actions.
-export const GroupRow = ({ group, canDelete, onDelete }: GroupRowProps) => {
+// One child of the node as a card: icon, type, name, schedule (address for a
+// sede) and people. The whole card opens it; its menu has the other actions.
+export const GroupRow = ({
+  group,
+  people,
+  canDelete,
+  onDelete,
+}: GroupRowProps) => {
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const name = group.name?.trim() || "Sin nombre";
   const href = `/portal/${group.id}/location`;
-  const tone = toneOf(group.type);
   const isLocation = group.type === "LOCATION";
   const detail = (isLocation ? group.address : group.schedule)?.trim();
+  const missing = isLocation ? "Sin dirección registrada" : "Sin horario";
   const close = () => setAnchor(null);
 
   return (
-    <Box
-      component="li"
-      sx={{ display: "flex", alignItems: "center", gap: 0.5, minWidth: 0 }}
-    >
-      <ListItemButton
+    <Box component="li" sx={{ position: "relative", minWidth: 0 }}>
+      <ButtonBase
         component={Link}
         href={href}
-        sx={{ flex: 1, minWidth: 0, gap: 1.75, borderRadius: 3, py: 1.25 }}
+        sx={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "stretch",
+          justifyContent: "flex-start",
+          textAlign: "left",
+          gap: 2.75,
+          p: 3,
+          border: 1,
+          borderColor: "divider",
+          borderRadius: "16px",
+          "&:hover": { bgcolor: "mist" },
+        }}
       >
-        <Avatar
-          variant="rounded"
-          aria-hidden
-          sx={(theme) => ({
-            width: 44,
-            height: 44,
-            borderRadius: 3,
-            bgcolor:
-              tone === "neutral"
-                ? "action.hover"
-                : alpha(theme.palette[tone].main, 0.12),
-            color: tone === "neutral" ? "text.secondary" : `${tone}.dark`,
-          })}
+        <Box
+          component="span"
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            // Room for the menu button, which sits outside the link.
+            pr: 5,
+          }}
         >
-          <PlaceIcon name={group.name} type={group.type} />
-        </Avatar>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography noWrap sx={{ fontWeight: 500 }}>
+          <IconTile>
+            <PlaceIcon name={group.name} type={group.type} />
+          </IconTile>
+          {group.type && (
+            <StatusTag>{nodeTypeLabels[group.type] ?? group.type}</StatusTag>
+          )}
+        </Box>
+        <Box component="span" sx={{ minWidth: 0 }}>
+          <Typography
+            component="span"
+            sx={{
+              display: "block",
+              fontWeight: 600,
+              fontSize: 18,
+              overflowWrap: "anywhere",
+            }}
+          >
             {name}
           </Typography>
           <Typography
+            component="span"
             variant="body2"
-            noWrap
             sx={{
-              color: "text.secondary",
               display: "flex",
               alignItems: "center",
               gap: 0.75,
-              fontStyle: detail ? "normal" : "italic",
+              mt: 0.5,
+              color: "text.secondary",
+              overflowWrap: "anywhere",
             }}
           >
-            {detail ? (
-              <>
-                {!isLocation && (
-                  <ScheduleOutlined sx={{ fontSize: 14 }} aria-hidden />
-                )}
-                {detail}
-              </>
-            ) : isLocation ? (
-              "Sin dirección registrada"
-            ) : (
-              "Sin horario"
+            {!isLocation && (
+              <ScheduleOutlined sx={{ fontSize: 16 }} aria-hidden />
             )}
+            {detail || missing}
           </Typography>
         </Box>
-        {group.type && (
-          <Chip
-            size="small"
-            label={nodeTypeLabels[group.type] ?? group.type}
-            sx={(theme) => ({
-              fontWeight: 500,
-              bgcolor:
-                tone === "neutral"
-                  ? "action.hover"
-                  : alpha(theme.palette[tone].main, 0.12),
-              color: tone === "neutral" ? "text.primary" : `${tone}.dark`,
-            })}
-          />
+        {people !== undefined && (
+          <Typography component="span" variant="body2">
+            <strong>{people}</strong> {people === 1 ? "persona" : "personas"}
+          </Typography>
         )}
-      </ListItemButton>
+      </ButtonBase>
       <IconButton
         aria-label={`Acciones para ${name}`}
         aria-haspopup="menu"
         aria-expanded={anchor ? true : undefined}
         onClick={(event) => setAnchor(event.currentTarget)}
-        sx={{ color: "text.secondary" }}
+        sx={{
+          position: "absolute",
+          top: 22,
+          right: 12,
+          color: "text.secondary",
+        }}
       >
         <MoreVert />
       </IconButton>

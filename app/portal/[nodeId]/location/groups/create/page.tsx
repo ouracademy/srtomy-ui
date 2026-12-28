@@ -29,6 +29,7 @@ export default function GroupCreatePage(props: Readonly<RouteProps<"nodeId">>) {
 
   return (
     <GroupForm
+      saveLabel="Guardar"
       initialValues={{
         name: "",
         description: "",

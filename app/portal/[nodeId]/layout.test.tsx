@@ -1,7 +1,8 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
 import NodeLayout from "./layout";
+import type { PortalMenuItem } from "../PortalMenu";
 
 const permissions = vi.hoisted(() => ({ held: [] as string[] }));
 
@@ -18,11 +19,14 @@ vi.mock("@/app/(hooks)/usePermissions", () => ({
   }),
 }));
 // The frame (top bar, picker) has its own tests; here only the menu matters.
-vi.mock("../MenuDrawer", () => ({
-  default: ({ listDrawer }: { listDrawer: React.ReactNode }) => (
-    <>{listDrawer}</>
-  ),
-}));
+vi.mock("../MenuDrawer", async () => {
+  const { PortalMenu } = await import("../PortalMenu");
+  return {
+    default: ({ items }: { items: PortalMenuItem[] }) => (
+      <PortalMenu items={items} />
+    ),
+  };
+});
 
 afterEach(() => {
   cleanup();
@@ -69,9 +73,38 @@ describe("menu of a node", () => {
     expect(
       screen.queryByRole("link", { name: "Cargos y accesos" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sede" })).toHaveAttribute(
+    expect(
+      screen.getByRole("link", { name: "Datos de la sede" }),
+    ).toHaveAttribute("href", "/portal/s/location");
+  });
+});
+
+describe("names that follow the type of the node", () => {
+  it.each([
+    ["CHURCH", "Datos de la iglesia", "Sedes"],
+    ["LOCATION", "Datos de la sede", "Grupos y ministerios"],
+    ["GROUP", "Datos del grupo", "Grupos"],
+    ["MINISTRY", "Datos del ministerio", "Grupos"],
+  ])("of a %s are «%s» and «%s»", async (type, data, children) => {
+    node.type = type;
+    await renderMenu(["org.read", "members.read"]);
+
+    expect(screen.getByRole("link", { name: data })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: children })).toBeInTheDocument();
+  });
+
+  it("groups the administration apart and calls the summary «Inicio»", async () => {
+    await renderMenu(["org.read", "members.read"]);
+
+    const admin = screen.getByRole("list", { name: "Administrar" });
+    expect(
+      within(admin)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Datos de la sede", "Cargos y accesos", "WhatsApp"]);
+    expect(screen.getByRole("link", { name: "Inicio" })).toHaveAttribute(
       "href",
-      "/portal/s/location",
+      "/portal/s",
     );
   });
 });

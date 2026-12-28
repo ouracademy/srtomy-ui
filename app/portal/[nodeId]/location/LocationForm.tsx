@@ -1,6 +1,6 @@
 "use client";
 
-import { Grid, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import {
   FormContainer,
   TextFieldElement,
@@ -8,7 +8,10 @@ import {
   useWatch,
 } from "react-hook-form-mui";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { FormSection } from "@/app/(components)/FormSection";
 import { ImageUploadStub } from "@/app/(components)/ImageUploadStub";
+import { PageHeader } from "@/app/(components)/PageHeader";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { SaveButton } from "@/app/(components)/SaveButton";
 import { SocialLinksSection } from "@/app/(components)/SocialLinksSection";
 import { TelFieldElement } from "@/app/(components)/TelFieldElement";
@@ -22,6 +25,7 @@ type LocationFormProps = {
   title: string;
   initialValues: OrganizationDetailForm;
   submit: (data: OrganizationDetailForm) => Promise<void>;
+  saveLabel?: string;
   // Without permission to edit, the data is shown but cannot be saved.
   canSave?: boolean;
   // Address of the public page, to show and copy.
@@ -34,6 +38,7 @@ export const LocationForm = ({
   title,
   submit,
   initialValues,
+  saveLabel = "Guardar cambios",
   canSave = true,
   slug,
   onCopy,
@@ -45,39 +50,47 @@ export const LocationForm = ({
 
   return (
     <FormContainer formContext={formContext} onSuccess={submit}>
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12 }}>
-          <Typography variant="h5" gutterBottom>
-            {title}
-          </Typography>
-        </Grid>
-        <Grid size={{ xs: 12 }}>
-          <LocationImage />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextFieldElement name="name" label="Nombre" required fullWidth />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextFieldElement name="address" label="Dirección" fullWidth />
-        </Grid>
-        <Grid size={{ xs: 12 }}>
-          <TelFieldElement name="phoneNumber" />
-        </Grid>
-        <Grid size={{ xs: 12 }}>
-          <SocialLinksSection prefix="socialLinks" />
-        </Grid>
-        <Grid size={{ xs: 12 }}>
-          <VisibilityFields orgChart slug={slug} onCopy={onCopy} />
-        </Grid>
-        {canSave && (
-          <Grid size={{ xs: 12 }}>
+      <PageHeader
+        title={title}
+        subtitle="Lo que ven las personas en el directorio y en la página pública."
+        actions={
+          canSave && (
             <SaveButton
-              name="Guardar"
+              name={saveLabel}
               loading={formContext.formState.isSubmitting}
             />
-          </Grid>
-        )}
-      </Grid>
+          )
+        }
+      />
+      <Box sx={{ mb: 3 }}>
+        <RequiredFieldsNote />
+      </Box>
+      <FormSection
+        title="Identidad"
+        description="Nombre, dirección y teléfono."
+      >
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "minmax(0, 1fr)",
+              sm: "repeat(2, minmax(0, 1fr))",
+            },
+            gap: 2,
+          }}
+        >
+          <Box sx={{ gridColumn: "1 / -1" }}>
+            <LocationImage />
+          </Box>
+          <TextFieldElement name="name" label="Nombre" required fullWidth />
+          <TelFieldElement name="phoneNumber" />
+          <Box sx={{ gridColumn: "1 / -1" }}>
+            <TextFieldElement name="address" label="Dirección" fullWidth />
+          </Box>
+        </Box>
+      </FormSection>
+      <SocialLinksSection prefix="socialLinks" />
+      <VisibilityFields orgChart slug={slug} onCopy={onCopy} />
     </FormContainer>
   );
 };

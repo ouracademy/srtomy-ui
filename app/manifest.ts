@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteDescription, siteName, themeColor } from "./site";
+import { palette } from "./src/palette";
 
 // With a valid manifest over HTTPS the browser offers its own install prompt;
 // no service worker is needed for that.
@@ -13,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/portal",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
+    background_color: palette.paper,
     theme_color: themeColor,
     icons: [
       {

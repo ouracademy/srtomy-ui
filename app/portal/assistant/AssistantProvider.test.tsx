@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scriptedTransport, textReply } from "./chatStream.test-utils";
-import { AssistantButton } from "./AssistantButton";
+import { AssistantProvider, AssistantTrigger } from "./AssistantProvider";
 
 const route = vi.hoisted(() => ({ pathname: "/portal/node-1" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
@@ -38,10 +38,17 @@ vi.mock("@/app/(api)/assistant", () => ({
   }),
 }));
 
+// The trigger sits in the top bar of the screen, under the provider.
+const portal = () => (
+  <AssistantProvider>
+    <AssistantTrigger />
+  </AssistantProvider>
+);
+
 const openButton = () =>
   screen.getByRole("button", { name: "Abrir asistente" });
 
-describe("AssistantButton", () => {
+describe("the assistant of the portal", () => {
   beforeEach(() => {
     route.pathname = "/portal/node-1";
     api.permissions = ["events.read", "members.read"];
@@ -49,15 +56,21 @@ describe("AssistantButton", () => {
   });
   afterEach(cleanup);
 
-  it("is a floating button with an accessible name on a node's screens", () => {
-    render(<AssistantButton />);
+  it("is a button with an accessible name on a node's screens", () => {
+    render(portal());
 
     expect(openButton()).toBeVisible();
   });
 
+  it("shows no button without the provider", () => {
+    render(<AssistantTrigger />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("does not show outside a node", () => {
     route.pathname = "/portal/me";
-    render(<AssistantButton />);
+    render(portal());
 
     expect(
       screen.queryByRole("button", { name: "Abrir asistente" }),
@@ -66,7 +79,7 @@ describe("AssistantButton", () => {
 
   it("opens the panel on the node with suggestions the user can ask", async () => {
     const user = userEvent.setup();
-    render(<AssistantButton />);
+    render(portal());
 
     await user.click(openButton());
 
@@ -82,7 +95,7 @@ describe("AssistantButton", () => {
 
   it("gives the focus back to the button when it closes", async () => {
     const user = userEvent.setup();
-    render(<AssistantButton />);
+    render(portal());
 
     await user.click(openButton());
     await user.keyboard("{Escape}");
@@ -98,7 +111,7 @@ describe("AssistantButton", () => {
     agent.transport = scriptedTransport([
       textReply("En Sede Central hay 40 personas."),
     ]).transport;
-    const { rerender } = render(<AssistantButton />);
+    const { rerender } = render(portal());
 
     await user.click(openButton());
     await user.type(
@@ -114,7 +127,7 @@ describe("AssistantButton", () => {
     );
 
     route.pathname = "/portal/node-2/event";
-    rerender(<AssistantButton />);
+    rerender(portal());
     await user.click(openButton());
 
     expect(screen.getByRole("dialog")).toHaveTextContent("En Jóvenes");

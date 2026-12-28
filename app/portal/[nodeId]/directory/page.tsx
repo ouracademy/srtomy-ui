@@ -1,10 +1,11 @@
 "use client";
 
-import { Stack, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import React from "react";
 import { useGetMeOrganizations } from "@/app/(api)/generated";
 import { ChurchDirectory } from "@/app/(components)/directory/ChurchDirectory";
 import Loading from "@/app/(components)/Loading";
+import { PageHeader } from "@/app/(components)/PageHeader";
 import { churchOf, withIds } from "@/app/(components)/organizationTree";
 import type { RouteProps } from "@/app/(components)/routeParams";
 
@@ -19,19 +20,12 @@ export default function DirectoryPage(props: Readonly<RouteProps<"nodeId">>) {
   if (!church) return <Loading />;
 
   return (
-    <Stack spacing={2} sx={{ maxWidth: 1000 }}>
-      <Typography variant="h5" component="h1">
-        Directorio de {church.name}
-      </Typography>
-      <Typography
-        sx={{
-          color: "text.secondary",
-        }}
-      >
-        Las sedes, grupos y ministerios de la iglesia. Cada uno decide quién ve
-        su lista de personas.
-      </Typography>
+    <Box>
+      <PageHeader
+        title="Directorio"
+        subtitle={`Las sedes, grupos y ministerios de ${church.name}, con su equipo y sus personas. Cada uno decide quién ve su lista de personas.`}
+      />
       <ChurchDirectory churchId={church.id} />
-    </Stack>
+    </Box>
   );
 }

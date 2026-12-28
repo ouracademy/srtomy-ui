@@ -5,4 +5,6 @@
 
 body {
   margin: 0px;
+  /* For the text that no MUI component wraps. */
+  font-family: var(--font-sans);
 }

@@ -26,6 +26,7 @@ export default function NewLocationPage(props: Readonly<RouteProps<"nodeId">>) {
   return (
     <LocationForm
       title="Registrar sede"
+      saveLabel="Guardar"
       initialValues={{
         name: "",
         address: "",

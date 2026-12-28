@@ -203,8 +203,16 @@ function Calendar({
         />
       )}
       {!isDesktop && (
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <Fab color="primary" aria-labelledby="Dialog" onClick={addNow}>
+        <Box
+          sx={{
+            position: "fixed",
+            right: 16,
+            // Over the phone's bottom bar, always in sight.
+            bottom: "calc(var(--bottom-bar, 0px) + 16px)",
+            zIndex: "fab",
+          }}
+        >
+          <Fab color="primary" aria-label="Agregar evento" onClick={addNow}>
             <AddIcon />
           </Fab>
         </Box>

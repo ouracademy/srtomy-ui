@@ -1,11 +1,18 @@
-import { Alert, Box, Grid, Stack } from "@mui/material";
-import { FormContainer, TextFieldElement, useForm } from "react-hook-form-mui";
+import { Alert, Box, Grid } from "@mui/material";
+import {
+  FormContainer,
+  TextFieldElement,
+  useForm,
+  useWatch,
+} from "react-hook-form-mui";
 import React from "react";
 import { GroupHeader } from "./GroupHeader";
 import { TypeCheckboxes } from "@/app/(components)/TypeCheckboxes";
 import { GroupTypeLabels } from "./Group";
 import { SocialLinksSection } from "@/app/(components)/SocialLinksSection";
-import { GroupVisibilitySection } from "./GroupVisibilitySection";
+import { VisibilitySection } from "@/app/(components)/VisibilityFields";
+import { ImageUploadStub } from "@/app/(components)/ImageUploadStub";
+import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { FormSection } from "@/app/(components)/FormSection";
@@ -35,6 +42,7 @@ export type GroupInitialValues = z.infer<typeof initialValuesSchema>;
 type GroupFormContext = {
   initialValues: GroupInitialValues;
   submit: (data: GroupInitialValues) => Promise<void>;
+  saveLabel?: string;
   canSave?: boolean;
   // Address of the public page, to show and copy.
   slug?: string;
@@ -44,6 +52,7 @@ type GroupFormContext = {
 export const GroupForm = ({
   submit,
   initialValues,
+  saveLabel = "Guardar cambios",
   canSave = true,
   slug,
   onCopy,
@@ -55,80 +64,79 @@ export const GroupForm = ({
 
   return (
     <FormContainer formContext={formContext} onSuccess={submit}>
-      <Stack spacing={3} sx={{ maxWidth: 760 }}>
-        <GroupHeader />
-        {!canSave && (
-          <Alert severity="info">
-            Puede ver estos datos, pero no cambiarlos. Pídale a un líder que lo
-            haga.
-          </Alert>
-        )}
-        <FormSection
-          title="Identidad"
-          description="Cómo se llama y de qué trata."
-        >
-          <Grid container spacing={2}>
-            <Grid size={12}>
-              <TextFieldElement
-                fullWidth
-                name="name"
-                label="Nombre"
-                required
-                disabled={!canSave}
-              />
-            </Grid>
-            <Grid size={12}>
-              <TypeCheckboxes
-                name="type"
-                label="Tipo"
-                options={groupTypes}
-                disabled={!canSave}
-              />
-            </Grid>
-            <Grid size={12}>
-              <TextFieldElement
-                fullWidth
-                name="description"
-                label="Descripción"
-                multiline
-                rows={3}
-                disabled={!canSave}
-              />
-            </Grid>
-          </Grid>
-        </FormSection>
-        <FormSection title="Reunión" description="Cuándo se junta.">
-          <TextFieldElement
-            fullWidth
-            name="schedule"
-            label="Horario"
-            placeholder="Sábados 5 pm"
-            disabled={!canSave}
-          />
-        </FormSection>
-        <GroupVisibilitySection
-          disabled={!canSave}
-          slug={slug}
-          onCopy={onCopy}
-        />
-        <SocialLinksSection prefix="socialLinks" disabled={!canSave} />
-        {canSave && (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "flex-start",
-              borderTop: 1,
-              borderColor: "divider",
-              pt: 2,
-            }}
-          >
+      <GroupHeader
+        actions={
+          canSave && (
             <SaveButton
-              name="Guardar"
+              name={saveLabel}
               loading={formContext.formState.isSubmitting}
             />
-          </Box>
-        )}
-      </Stack>
+          )
+        }
+      />
+      {!canSave && (
+        <Alert severity="info" sx={{ mb: 3 }}>
+          Puede ver estos datos, pero no cambiarlos. Pídale a un líder que lo
+          haga.
+        </Alert>
+      )}
+      <Box sx={{ mb: 3 }}>
+        <RequiredFieldsNote />
+      </Box>
+      <FormSection
+        title="Identidad"
+        description="Cómo se llama y de qué trata."
+      >
+        <Grid container spacing={2}>
+          <Grid size={12}>
+            <GroupImage />
+          </Grid>
+          <Grid size={12}>
+            <TextFieldElement
+              fullWidth
+              name="name"
+              label="Nombre"
+              required
+              disabled={!canSave}
+            />
+          </Grid>
+          <Grid size={12}>
+            <TypeCheckboxes
+              name="type"
+              label="Tipo"
+              options={groupTypes}
+              disabled={!canSave}
+            />
+          </Grid>
+          <Grid size={12}>
+            <TextFieldElement
+              fullWidth
+              name="description"
+              label="Descripción"
+              multiline
+              rows={3}
+              disabled={!canSave}
+            />
+          </Grid>
+        </Grid>
+      </FormSection>
+      <SocialLinksSection prefix="socialLinks" disabled={!canSave} />
+      <FormSection title="Reunión" description="Cuándo se junta.">
+        <TextFieldElement
+          fullWidth
+          name="schedule"
+          label="Horario"
+          placeholder="Sábados 5 pm"
+          disabled={!canSave}
+        />
+      </FormSection>
+      <VisibilitySection disabled={!canSave} slug={slug} onCopy={onCopy} />
     </FormContainer>
   );
+};
+
+// Inside the form: the default icon follows the name and type as they change.
+const GroupImage = () => {
+  const [name, type] = useWatch({ name: ["name", "type"] });
+  return <ImageUploadStub name={name} type={type} />;
 };

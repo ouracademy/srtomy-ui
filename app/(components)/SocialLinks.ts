@@ -6,11 +6,19 @@ import type {
 
 // Optional public links of a church, location, group or ministry.
 export const socialLinkFields = [
-  { name: "website", label: "Sitio web" },
-  { name: "facebookUrl", label: "Facebook" },
-  { name: "instagramUrl", label: "Instagram" },
-  { name: "youtubeUrl", label: "YouTube" },
-  { name: "tiktokUrl", label: "TikTok" },
+  { name: "website", label: "Sitio web", placeholder: "https://" },
+  {
+    name: "facebookUrl",
+    label: "Facebook",
+    placeholder: "https://facebook.com/",
+  },
+  {
+    name: "instagramUrl",
+    label: "Instagram",
+    placeholder: "https://instagram.com/",
+  },
+  { name: "youtubeUrl", label: "YouTube", placeholder: "https://youtube.com/" },
+  { name: "tiktokUrl", label: "TikTok", placeholder: "https://tiktok.com/" },
 ] as const;
 
 const link = z
