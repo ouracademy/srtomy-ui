@@ -15,7 +15,7 @@ type TopBarProps = Readonly<{
   section?: string;
   onSwitch: () => void;
   nodeId?: string;
-  isChurch: boolean;
+  billingChurchId?: string;
 }>;
 
 // The breadcrumb on a wide screen, the switcher on a phone; then the actions.
@@ -24,7 +24,7 @@ export const TopBar = ({
   section,
   onSwitch,
   nodeId,
-  isChurch,
+  billingChurchId,
 }: TopBarProps) => {
   const notificationsOn = useFlag("release_notifications");
   const crumbs = [
@@ -83,7 +83,7 @@ export const TopBar = ({
       </Box>
       <AssistantTrigger />
       {notificationsOn ? <NotificationsBell /> : <EventsBell />}
-      <UserMenu nodeId={nodeId} isChurch={isChurch} />
+      <UserMenu nodeId={nodeId} billingChurchId={billingChurchId} />
     </Box>
   );
 };
