@@ -39,6 +39,7 @@ const api = vi.hoisted(() => ({
   nodes: [] as { id: string }[],
   held: {} as Record<string, string[]>,
   owners: [] as object[],
+  invitations: [] as object[],
   memberships: [] as object[] | undefined,
   positions: [] as object[],
   form: undefined as
@@ -82,18 +83,21 @@ vi.mock("@/app/(api)/generated", () => {
     useGetOrganizationsByIdAccess: (id: string) =>
       read(id === "church" ? api.owners : []),
     useGetOrganizationsByIdPositions: () => read([]),
-    useGetOrganizationsByIdInvitations: () => read([]),
+    useGetOrganizationsByIdInvitations: () => read(api.invitations),
     useGetPositionsSuggestions: () => read([]),
     useGetIamPermissions: () => read([]),
-    useGetPeopleById: () =>
-      read({
+    // SWR asks for nobody when there is no id.
+    useGetPeopleById: (id: string) => {
+      const person = {
         id: "p1",
         firstName: "Ana",
         lastName: "Díaz",
         email: "ana@x.org",
         age: null,
         birthdate: null,
-      }),
+      };
+      return read(id ? person : undefined);
+    },
     useGetPeopleByIdMemberships: () => read(api.memberships),
     useGetOrganizationsByIdPeopleByPersonIdPositions: () => read(api.positions),
     putPeopleById: (...args: unknown[]) => api.updatePerson(...args),
@@ -157,6 +161,7 @@ beforeEach(() => {
   api.nodes = soleChurchNodes(1);
   api.held = locationAdmin;
   api.owners = [];
+  api.invitations = [];
   api.memberships = [{ organizationId: "church", memberState: "MEMBER" }];
   api.positions = [];
   api.updatePerson.mockReset().mockResolvedValue("p1");
@@ -318,6 +323,45 @@ describe("inviting from the only location", () => {
         expect.objectContaining({ personId: "p1" }),
       ),
     );
+  });
+});
+
+describe("inviting a church-only person without the church's permission", () => {
+  beforeEach(() => {
+    api.held = {
+      location: [...everything, "invitations.send"],
+      church: everything,
+    };
+    api.invitations = [
+      { id: "i1", email: "ana@x.org", personId: "p1", emailStatus: "FAILED" },
+    ];
+    globalThis.history.replaceState(null, "", "?tab=invitaciones&persona=p1");
+  });
+
+  it("says who invites them and does not send", async () => {
+    await show(<PositionsPage params={at("location")} />);
+
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "la invita quien administra la iglesia",
+    );
+    expect(button("Enviar invitación")).toBeDisabled();
+  });
+
+  it("does not offer to send their invitation again", async () => {
+    globalThis.history.replaceState(null, "", "?tab=invitaciones");
+    await show(<PositionsPage params={at("location")} />);
+
+    expect(button(/^Cancelar la invitación/)).toBeInTheDocument();
+    expect(button(/^Reenviar/)).not.toBeInTheDocument();
+  });
+
+  it("invites who belongs to the location", async () => {
+    api.memberships = [{ organizationId: "location" }];
+    await show(<PositionsPage params={at("location")} />);
+
+    await userEvent.setup().click(button("Enviar invitación")!);
+
+    await waitFor(() => expect(api.invite).toHaveBeenCalled());
   });
 });
 

@@ -2,6 +2,7 @@
 
 import LoadingButton from "@mui/lab/LoadingButton";
 import {
+  Alert,
   Autocomplete,
   Button,
   Dialog,
@@ -28,6 +29,7 @@ import {
   toInvitationRequest,
   type InvitationFormValues,
 } from "./invitationForm";
+import { useChurchInvitesOnly } from "./useChurchInvitesOnly";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 import { RequiredFieldsNote } from "@/app/(components)/RequiredFieldsNote";
 
@@ -79,6 +81,7 @@ export const InviteDialog = ({
     { swr: { enabled: open && !person && search.trim().length >= 2 } },
   );
   const errors = submitted ? invitationErrors(values) : {};
+  const { isPending, onlyChurch } = useChurchInvitesOnly(nodeId, person?.id);
   const needsEmail = person !== null && !person.email;
 
   const choose = (chosen: PersonResponse | string | null) => {
@@ -98,6 +101,7 @@ export const InviteDialog = ({
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
+    if (isPending || onlyChurch) return;
     if (Object.keys(invitationErrors(values)).length > 0) return;
     setSending(true);
     try {
@@ -151,6 +155,12 @@ export const InviteDialog = ({
                 />
               )}
             />
+            {onlyChurch && (
+              <Alert severity="info">
+                Esta persona es de la iglesia y no de esta sede: la invita quien
+                administra la iglesia.
+              </Alert>
+            )}
             {needsEmail && (
               <TextField
                 label={`Correo de ${person.fullName ?? person.name}`}
@@ -202,7 +212,8 @@ export const InviteDialog = ({
             type="submit"
             variant="contained"
             sx={primaryButtonSx}
-            loading={sending}
+            loading={sending || isPending}
+            disabled={onlyChurch}
           >
             Enviar invitación
           </LoadingButton>

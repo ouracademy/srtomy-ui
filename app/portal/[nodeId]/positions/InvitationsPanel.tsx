@@ -27,6 +27,7 @@ import { DialogDeleteConfirmation } from "@/app/(components)/DialogDeleteConfirm
 import { EmptyState } from "@/app/(components)/EmptyState";
 import { StatusTag } from "@/app/(components)/StatusTag";
 import { InviteDialog } from "./InviteDialog";
+import { ResendButton } from "./ResendButton";
 import { toInvitationRequest } from "./invitationForm";
 
 type InvitationsPanelProps = Readonly<{
@@ -170,14 +171,11 @@ export const InvitationsPanel = ({
                   </TableCell>
                   <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                     {invitation.emailStatus !== "SENT" && (
-                      <Button
-                        variant="outlined"
-                        sx={{ mr: 1 }}
-                        aria-label={`Reenviar la invitación a ${invitation.email}`}
-                        onClick={() => resend(invitation)}
-                      >
-                        Reenviar
-                      </Button>
+                      <ResendButton
+                        nodeId={nodeId}
+                        invitation={invitation}
+                        onResend={() => resend(invitation)}
+                      />
                     )}
                     <Button
                       variant="outlined"

@@ -1793,7 +1793,7 @@
           "invitations"
         ],
         "summary": "Invites someone by email to use the app as a person of a node, optionally with a position.",
-        "description": "Invites someone by email to use the app as a person of a node, optionally with a position. Inviting the same email again sends the email again. Needs `invitations.send` on the node.",
+        "description": "Invites someone by email to use the app as a person of a node, optionally with a position. Inviting the same email again sends the email again. Needs `invitations.send` on the node. While the single-location function is available, the only location of a church may also invite a person who belongs to the church and not to it, with `invitations.send` on the church.",
         "operationId": "create_3",
         "parameters": [
           {
@@ -7594,7 +7594,11 @@
           "schedule": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "name",
+          "slug"
+        ]
       }
     }
   }

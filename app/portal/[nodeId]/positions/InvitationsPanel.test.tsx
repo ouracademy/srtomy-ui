@@ -14,6 +14,9 @@ import type {
 import { InvitationsPanel } from "./InvitationsPanel";
 
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: undefined }),
+  useGetMePermissions: () => ({ data: undefined }),
+  useGetPeopleByIdMemberships: () => ({ data: undefined }),
   useGetPeople: (
     _params: unknown,
     options?: { swr?: { enabled?: boolean } },

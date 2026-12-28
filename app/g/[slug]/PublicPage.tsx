@@ -69,17 +69,13 @@ export const PublicPage = ({ page }: { page: PublicPageResponse }) => {
                 <ListRow
                   key={location.slug}
                   primary={
-                    location.slug ? (
-                      <Link
-                        component={NextLink}
-                        href={publicPagePath(location.slug)}
-                        sx={{ display: "inline-block", py: 1.25 }}
-                      >
-                        {location.name}
-                      </Link>
-                    ) : (
-                      location.name
-                    )
+                    <Link
+                      component={NextLink}
+                      href={publicPagePath(location.slug)}
+                      sx={{ display: "inline-block", py: 1.25 }}
+                    >
+                      {location.name}
+                    </Link>
                   }
                   secondary={
                     [location.address, location.schedule]
