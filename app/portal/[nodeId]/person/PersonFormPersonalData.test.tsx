@@ -22,12 +22,12 @@ const initial: PersonDetailFormData = {
   positions: [],
 };
 
-const setup = () => {
+const setup = (values: Partial<PersonDetailFormData> = {}) => {
   const submit = vi.fn().mockResolvedValue(undefined);
   render(
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <PersonForm
-        initialValues={initial}
+        initialValues={{ ...initial, ...values }}
         submit={submit}
         nodeId="n1"
         actions={<button type="button">Eliminar</button>}
@@ -38,29 +38,57 @@ const setup = () => {
 };
 
 describe("PersonForm personal data", () => {
-  it("folds birth date, age and baptism away until asked", async () => {
-    const { user } = setup();
-    const toggle = screen.getByRole("button", { name: /Datos personales/ });
+  it("shows birth date and baptism, and says the age comes by itself", () => {
+    setup();
 
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    await user.click(toggle);
-
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(await screen.findByLabelText("Edad")).toBeTruthy();
-    expect(screen.getByRole("switch", { name: "Bautizado" })).toBeTruthy();
+    expect(
+      screen.getByRole("group", { name: "Fecha de nacimiento" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("La edad se calcula sola.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: "Ya se bautizó" }),
+    ).not.toBeChecked();
   });
 
-  it("saves the baptism chosen with the switch", async () => {
+  it("says the age of the person", () => {
+    setup({ age: 30 });
+
+    expect(screen.getByText("Tiene 30 años.")).toBeInTheDocument();
+  });
+
+  it("saves the baptism ticked", async () => {
     const { submit, user } = setup();
 
-    await user.click(screen.getByRole("button", { name: /Datos personales/ }));
-    await user.click(screen.getByRole("switch", { name: "Bautizado" }));
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("checkbox", { name: "Ya se bautizó" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     await waitFor(() => expect(submit).toHaveBeenCalledOnce());
     expect(submit.mock.calls[0]?.[0]).toMatchObject({
       hasBeenBaptized: "YES",
     });
+  });
+
+  it("marks as required only what the form demands", () => {
+    setup();
+
+    expect(
+      screen.getByText("Los campos con * son obligatorios."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toBeRequired();
+    expect(screen.getByRole("textbox", { name: "Apellido" })).toBeRequired();
+    expect(
+      screen.getByRole("combobox", { name: "Estado en Sede" }),
+    ).toHaveAttribute("aria-required", "true");
+    expect(
+      screen.getByRole("textbox", { name: "Teléfono" }),
+    ).not.toBeRequired();
+    expect(
+      screen.getByRole("textbox", { name: "Correo electrónico" }),
+    ).not.toBeRequired();
+    expect(
+      screen.getByRole("checkbox", { name: "Ya se bautizó" }),
+    ).not.toBeRequired();
+    expect(screen.getByRole("combobox", { name: /cargos/ })).not.toBeRequired();
   });
 
   it("does not save an email that is not one and says why", async () => {
@@ -70,7 +98,7 @@ describe("PersonForm personal data", () => {
       screen.getByRole("textbox", { name: "Correo electrónico" }),
       "rosa@",
     );
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
     expect(
       await screen.findByText("Ingrese un correo válido"),
@@ -78,11 +106,15 @@ describe("PersonForm personal data", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it("keeps the person's name and the actions in the header", () => {
+  it("keeps the person's name, state and actions in the header", () => {
     setup();
 
     expect(screen.getByRole("heading", { name: "Rosa Díaz" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Eliminar" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "En Sede" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Personas" })).toHaveAttribute(
+      "href",
+      "/portal/n1/person",
+    );
   });
 });

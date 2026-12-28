@@ -4,28 +4,28 @@ import React from "react";
 import DeleteOutlined from "@mui/icons-material/DeleteOutlined";
 import MoreVert from "@mui/icons-material/MoreVert";
 import VisibilityOutlined from "@mui/icons-material/VisibilityOutlined";
-import {
-  Box,
-  Chip,
-  IconButton,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-} from "@mui/material";
+import { Box, IconButton, ListItemIcon, Menu, MenuItem } from "@mui/material";
 import Link from "next/link";
 import type { PersonResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { memberStateLabels } from "@/app/(components)/memberState";
+import { ListRow } from "@/app/(components)/ListCard";
+import { MemberStateTag } from "./MemberStateTag";
 import { PersonAvatar } from "./PersonAvatar";
 import type { PersonToDelete } from "./DeletePersonDialog";
 
-// Visitors and attendees are outlined: they are on the way to being members.
-const stateColors = {
-  VISITOR: "default",
-  MEMBERSHIP_IN_PROGRESS: "info",
-  MEMBER: "success",
-} as const;
+// One line, cut short on a narrow screen.
+const Truncated = ({ children }: Readonly<{ children: string }>) => (
+  <Box
+    component="span"
+    sx={{
+      display: "block",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    }}
+  >
+    {children}
+  </Box>
+);
 
 type PersonRowProps = Readonly<{
   person: PersonResponse;
@@ -53,52 +53,29 @@ export const PersonRow = ({
   const close = () => setAnchor(null);
 
   return (
-    <Box
-      component="li"
-      sx={{ display: "flex", alignItems: "center", gap: 0.5, minWidth: 0 }}
-    >
-      <ListItemButton
-        component={Link}
+    <>
+      <ListRow
         href={href}
-        sx={{ flex: 1, minWidth: 0, gap: 1.75, borderRadius: 3, py: 1.25 }}
-      >
-        <PersonAvatar person={person} isYou={isYou} />
-        <ListItemText
-          primary={name}
-          secondary={email || "Sin correo registrado"}
-          slotProps={{
-            primary: { noWrap: true, sx: { fontWeight: 500 } },
-            secondary: {
-              noWrap: true,
-              sx: { fontStyle: email ? "normal" : "italic" },
-            },
-          }}
-          sx={{ minWidth: 0, m: 0 }}
-        />
-        {person.memberState && (
-          <Chip
-            size="small"
-            label={memberStateLabels[person.memberState]}
-            color={stateColors[person.memberState]}
-            variant={person.memberState === "MEMBER" ? "filled" : "outlined"}
-            // The outlined info text is under the 4.5:1 contrast of WCAG AA.
-            sx={
-              person.memberState === "MEMBERSHIP_IN_PROGRESS"
-                ? { color: "info.dark", borderColor: "info.dark" }
-                : undefined
-            }
-          />
-        )}
-      </ListItemButton>
-      <IconButton
-        aria-label={`Acciones para ${name}`}
-        aria-haspopup="menu"
-        aria-expanded={anchor ? true : undefined}
-        onClick={(event) => setAnchor(event.currentTarget)}
-        sx={{ color: "text.secondary" }}
-      >
-        <MoreVert />
-      </IconButton>
+        leading={<PersonAvatar person={person} isYou={isYou} />}
+        primary={<Truncated>{name}</Truncated>}
+        secondary={<Truncated>{email || "Sin correo registrado"}</Truncated>}
+        trailing={
+          <>
+            {person.memberState && (
+              <MemberStateTag state={person.memberState} />
+            )}
+            <IconButton
+              aria-label={`Acciones para ${name}`}
+              aria-haspopup="menu"
+              aria-expanded={anchor ? true : undefined}
+              onClick={(event) => setAnchor(event.currentTarget)}
+              sx={{ color: "text.secondary" }}
+            >
+              <MoreVert />
+            </IconButton>
+          </>
+        }
+      />
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={close}>
         <MenuItem component={Link} href={href} onClick={close}>
           <ListItemIcon>
@@ -124,6 +101,6 @@ export const PersonRow = ({
           </MenuItem>
         )}
       </Menu>
-    </Box>
+    </>
   );
 };

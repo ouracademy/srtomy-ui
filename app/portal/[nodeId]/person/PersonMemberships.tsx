@@ -3,17 +3,10 @@
 import React from "react";
 import {
   Autocomplete,
-  Avatar,
+  Box,
   Button,
-  Chip,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
   MenuItem,
-  Paper,
   Select,
-  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -26,7 +19,10 @@ import type {
   MembershipResponse,
   OrganizationResponseType,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { FormSection } from "@/app/(components)/FormSection";
+import { IconTile, ListCard } from "@/app/(components)/ListCard";
 import Loading from "@/app/(components)/Loading";
+import { StatusTag } from "@/app/(components)/StatusTag";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import {
@@ -38,6 +34,7 @@ import {
 import { nodeTypeLabels, withIds } from "@/app/(components)/organizationTree";
 import { AddToNodeDialog } from "./AddToNodeDialog";
 import { DeletePersonDialog } from "./DeletePersonDialog";
+import { MemberStateTag } from "./MemberStateTag";
 import { addableNodes } from "./addableNodes";
 import { membershipBody } from "./membership";
 import { placeIconFor } from "@/app/(components)/placeIcon";
@@ -93,20 +90,11 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
   );
 
   return (
-    <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-      <Typography variant="h6" component="h2">
-        Pertenece a
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{
-          color: "text.secondary",
-        }}
-      >
-        El estado es de cada lugar: puede ser asistente de un grupo y miembro de
-        la iglesia.
-      </Typography>
-      <List aria-label="Lugares de la persona">
+    <FormSection
+      title="Pertenece a"
+      description="El estado es de cada lugar: puede ser asistente de un grupo y miembro de la iglesia."
+    >
+      <ListCard label="Lugares de la persona">
         {memberships.map((membership) => {
           const id = membership.organizationId ?? "";
           const here = id === nodeId;
@@ -118,81 +106,87 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
             ? membership.memberState
             : "VISITOR";
           return (
-            <ListItem
+            <Box
+              component="li"
               key={id}
-              divider
-              disableGutters
-              sx={{ flexWrap: "wrap", gap: 1 }}
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 1.75,
+                px: { xs: 1.75, sm: 2.5 },
+                py: 1.5,
+              }}
             >
-              <ListItemAvatar sx={{ minWidth: 0 }}>
-                <Avatar sx={{ bgcolor: "primary.light" }}>
-                  <Icon />
-                </Avatar>
-              </ListItemAvatar>
-              <ListItemText
-                sx={{ minWidth: 140 }}
-                primary={membership.organizationName}
-                slotProps={{ secondary: { component: "div" } }}
-                secondary={
-                  <Stack
-                    component="div"
-                    direction="row"
-                    spacing={1}
-                    sx={{ flexWrap: "wrap" }}
-                  >
-                    <span>
-                      {nodeTypeLabels[membership.organizationType ?? ""] ?? ""}
-                    </span>
-                    {membership.positions?.map((position) => (
-                      <Chip key={position} size="small" label={position} />
-                    ))}
-                  </Stack>
-                }
-              />
-              {here ? (
-                <Chip
-                  label={`${memberStateLabels[state]} · se cambia arriba`}
-                  size="small"
-                />
-              ) : (
-                <>
-                  <Select
-                    size="small"
-                    value={state}
-                    disabled={savingId === id}
-                    inputProps={{
-                      "aria-label": `Estado en ${membership.organizationName}`,
-                    }}
-                    onChange={(event) =>
-                      change(membership, event.target.value as MemberState)
-                    }
-                  >
-                    {memberStates.map((value) => (
-                      <MenuItem key={value} value={value}>
-                        {memberStateLabels[value]}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  <Button
-                    color="error"
-                    size="small"
-                    aria-label={`Quitar de ${membership.organizationName}`}
-                    onClick={() => setRemoving(membership)}
-                  >
-                    Quitar
-                  </Button>
-                </>
-              )}
-            </ListItem>
+              <IconTile>
+                <Icon fontSize="small" />
+              </IconTile>
+              <Box sx={{ flex: "1 1 140px", minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 600 }}>
+                  {membership.organizationName}
+                </Typography>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  {nodeTypeLabels[membership.organizationType ?? ""] ?? ""}
+                </Typography>
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  gap: 1,
+                  ml: "auto",
+                }}
+              >
+                {membership.positions?.map((position) => (
+                  <StatusTag key={position} tone="brand">
+                    {position}
+                  </StatusTag>
+                ))}
+                {here ? (
+                  <MemberStateTag state={state} note="se cambia arriba" />
+                ) : (
+                  <>
+                    <Select
+                      size="small"
+                      value={state}
+                      disabled={savingId === id}
+                      inputProps={{
+                        "aria-label": `Estado en ${membership.organizationName}`,
+                      }}
+                      onChange={(event) =>
+                        change(membership, event.target.value as MemberState)
+                      }
+                      sx={{ minHeight: 44 }}
+                    >
+                      {memberStates.map((value) => (
+                        <MenuItem key={value} value={value}>
+                          {memberStateLabels[value]}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                    <Button
+                      color="error"
+                      aria-label={`Quitar de ${membership.organizationName}`}
+                      onClick={() => setRemoving(membership)}
+                    >
+                      Quitar
+                    </Button>
+                  </>
+                )}
+              </Box>
+            </Box>
           );
         })}
-      </List>
+      </ListCard>
       {options.length > 0 && (
         <Autocomplete
           key={memberships.length}
           options={options}
           getOptionLabel={(option) => option.name ?? ""}
           groupBy={(option) => nodeTypeLabels[option.type ?? ""] ?? ""}
+          sx={{ mt: 2 }}
           onChange={(_event, option) =>
             option && setAdding({ id: option.id, name: option.name ?? "" })
           }
@@ -220,6 +214,6 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
         close={() => setRemoving(null)}
         onDeleted={() => mutate()}
       />
-    </Paper>
+    </FormSection>
   );
 };
