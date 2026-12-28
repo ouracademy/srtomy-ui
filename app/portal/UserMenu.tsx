@@ -19,14 +19,16 @@ import { useFlag } from "@/app/portal/flags/FlagsProvider";
 import { initialsOf } from "./[nodeId]/person/PersonHeader";
 
 type UserMenuProps = Readonly<{
+  // The node whose profile «Perfil» opens; none outside a node (Mi espacio).
   nodeId?: string;
-  // The node stands for its church (the plan is the church's): offers «Plan y pagos».
-  isChurch?: boolean;
+  // The node «Plan y pagos» opens (the plan is the church's): a church, or the
+  // only location that stands for one; nothing elsewhere.
+  billingChurchId?: string;
 }>;
 
 // The signed-in user's avatar with a menu to open their space, the profile, the
 // plan of the church (behind the flag of plans and payments) or log out.
-export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
+export const UserMenu = ({ nodeId, billingChurchId }: UserMenuProps) => {
   const { user, logout } = useAuth0();
   const router = useRouter();
   const plansOn = useFlag("release_plans_and_payments");
@@ -105,8 +107,8 @@ export const UserMenu = ({ nodeId, isChurch = false }: UserMenuProps) => {
           </ListItemIcon>
           Perfil
         </MenuItem>
-        {plansOn && isChurch && nodeId && (
-          <MenuItem onClick={() => go(`/portal/${nodeId}/billing`)}>
+        {plansOn && billingChurchId && (
+          <MenuItem onClick={() => go(`/portal/${billingChurchId}/billing`)}>
             <ListItemIcon>
               <PaymentsOutlinedIcon />
             </ListItemIcon>

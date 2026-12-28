@@ -16,7 +16,7 @@ type TopBarProps = Readonly<{
   section?: string;
   onSwitch: () => void;
   nodeId?: string;
-  isChurch: boolean;
+  billingChurchId?: string;
 }>;
 
 // The breadcrumb on a wide screen, the switcher on a phone; then the actions.
@@ -26,7 +26,7 @@ export const TopBar = ({
   section,
   onSwitch,
   nodeId,
-  isChurch,
+  billingChurchId,
 }: TopBarProps) => {
   const { atSole } = useSoleLocation();
   const crumbs = [
@@ -90,7 +90,7 @@ export const TopBar = ({
       </Box>
       <AssistantTrigger />
       <EventsBell />
-      <UserMenu nodeId={nodeId} isChurch={isChurch} />
+      <UserMenu nodeId={nodeId} billingChurchId={billingChurchId} />
     </Box>
   );
 };

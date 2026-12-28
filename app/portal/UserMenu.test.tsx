@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithTheme } from "@/app/(components)/renderWithTheme.test-utils";
@@ -105,6 +105,16 @@ describe("UserMenu", () => {
     expect(push).toHaveBeenCalledWith("/portal/42/profile");
   });
 
+  it("closes the menu when Perfil is clicked", async () => {
+    const user = userEvent.setup();
+    render(<UserMenu nodeId="42" />);
+
+    await user.click(screen.getByRole("button", { name: "Ana Díaz" }));
+    await user.click(screen.getByRole("menuitem", { name: "Perfil" }));
+
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
   it("logs out when Cerrar sesión is clicked", async () => {
     const user = userEvent.setup();
     render(<UserMenu />);
@@ -120,7 +130,7 @@ describe("UserMenu", () => {
 
 describe("UserMenu entry «Plan y pagos»", () => {
   const open = async (
-    props: { nodeId?: string; isChurch?: boolean },
+    props: { nodeId?: string; billingChurchId?: string },
     plansOn: boolean,
   ) => {
     const user = userEvent.setup();
@@ -134,7 +144,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   };
 
   it("is a menu item below Perfil in a church while the flag is on", async () => {
-    await open({ nodeId: "42", isChurch: true }, true);
+    await open({ nodeId: "42", billingChurchId: "42" }, true);
 
     const names = screen
       .getAllByRole("menuitem")
@@ -148,7 +158,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   });
 
   it("leads to the plan of that church", async () => {
-    const user = await open({ nodeId: "42", isChurch: true }, true);
+    const user = await open({ nodeId: "42", billingChurchId: "42" }, true);
 
     await user.click(screen.getByRole("menuitem", { name: "Plan y pagos" }));
 
@@ -156,7 +166,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   });
 
   it("is not offered outside a church (location, group, ministry)", async () => {
-    await open({ nodeId: "42", isChurch: false }, true);
+    await open({ nodeId: "42" }, true);
 
     expect(
       screen.queryByRole("menuitem", { name: "Plan y pagos" }),
@@ -172,7 +182,7 @@ describe("UserMenu entry «Plan y pagos»", () => {
   });
 
   it("is not offered in a church while the flag is off, and the other options stay", async () => {
-    await open({ nodeId: "42", isChurch: true }, false);
+    await open({ nodeId: "42", billingChurchId: "42" }, false);
 
     expect(
       screen.queryByRole("menuitem", { name: "Plan y pagos" }),

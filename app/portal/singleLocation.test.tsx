@@ -36,8 +36,8 @@ vi.mock("./assistant/AssistantProvider", () => ({
   AssistantTrigger: () => null,
 }));
 vi.mock("./UserMenu", () => ({
-  UserMenu: ({ isChurch }: { isChurch?: boolean }) => (
-    <span data-testid="user-menu">{isChurch ? "con plan" : "sin plan"}</span>
+  UserMenu: ({ billingChurchId }: { billingChurchId?: string }) => (
+    <span data-testid="user-menu">{billingChurchId ?? "sin plan"}</span>
   ),
 }));
 
@@ -142,7 +142,7 @@ describe("the frame of a church with a single location", () => {
     const crumbs = screen.getByRole("navigation", { name: "Ruta" });
     expect(crumbs).toHaveTextContent("Iglesia Vida Nueva");
     expect(crumbs).not.toHaveTextContent("Sede Principal");
-    expect(screen.getByTestId("user-menu")).toHaveTextContent("con plan");
+    expect(screen.getByTestId("user-menu")).toHaveTextContent("location");
   });
 
   it("reads church › group inside a group", () => {
