@@ -80,7 +80,9 @@ export default defineConfig({
         // never called and every flag is off. A spec that needs a flag on sets
         // FLAGS_FIXED_VALUES here, e.g. '{"release_<feature>":true}'.
         // release_plans_and_payments: tests/billing.spec.ts.
-        FLAGS_FIXED_VALUES: '{"release_plans_and_payments":true}',
+        // release_notifications: tests/notifications.spec.ts.
+        FLAGS_FIXED_VALUES:
+          '{"release_plans_and_payments":true,"release_notifications":true}',
       },
     },
   ],
