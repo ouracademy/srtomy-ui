@@ -1,30 +1,22 @@
 "use client";
 
 import AddIcon from "@mui/icons-material/Add";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import {
   Autocomplete,
   Box,
   Button,
+  ButtonBase,
   Collapse,
   Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
-  IconButton,
   MenuItem,
-  Paper,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   TextField,
   Typography,
 } from "@mui/material";
@@ -36,6 +28,8 @@ import type {
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 import { DialogDeleteConfirmation } from "@/app/(components)/DialogDeleteConfirmation";
+import { EmptyState } from "@/app/(components)/EmptyState";
+import { IconTile, ListCard } from "@/app/(components)/ListCard";
 import { PermissionPicker } from "@/app/(components)/PermissionPicker";
 import { PermissionsInfo } from "@/app/(components)/PermissionsInfo";
 
@@ -76,6 +70,9 @@ export const permissionsText = (count: number) =>
 // Only people with an account feel a change in what a position gives.
 const withAccount = (position: PositionSummaryResponse) =>
   (position.holders ?? []).filter((holder) => holder.email).length;
+
+const pluralPeople = (count: number) =>
+  `${count} ${count === 1 ? "persona" : "personas"}`;
 
 const accounts = (count: number) =>
   count === 1
@@ -178,26 +175,28 @@ export const PositionsManager = ({
           color: "text.secondary",
         }}
       >
-        Nombre los cargos como los llaman en su iglesia. Cada cargo puede dar
-        permisos en la aplicación: quien lo tenga podrá hacer eso en su sede,
-        grupo o ministerio y en todo lo que cuelga de él. Sin permisos, el cargo
+        Nombre los cargos como los llaman en su iglesia. Sin permisos, el cargo
         es solo un nombre.
       </Typography>
       {canManage && (
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
           <Autocomplete
             freeSolo
             options={available}
             inputValue={newName}
             onInputChange={(_event, value) => typeName(value)}
-            sx={{ flex: 1 }}
+            sx={{ flex: "1 1 240px" }}
             renderInput={(params) => (
-              <TextField {...params} label="Nuevo cargo" size="small" />
+              <TextField
+                {...params}
+                label="Nuevo cargo"
+                placeholder="Por ejemplo Catequista"
+                required
+              />
             )}
           />
           <TextField
             select
-            size="small"
             label="Copiar permisos de"
             value=""
             onChange={(event) =>
@@ -206,7 +205,7 @@ export const PositionsManager = ({
                   ?.effectivePermissions ?? [],
               )
             }
-            sx={{ minWidth: 200 }}
+            sx={{ flex: { xs: "1 1 100%", sm: "0 0 220px" } }}
           >
             {positions.map((position) => (
               <MenuItem key={position.id} value={position.id}>
@@ -220,9 +219,9 @@ export const PositionsManager = ({
             loading={creating}
             onClick={create}
           >
-            Agregar
+            Agregar cargo
           </Button>
-        </Stack>
+        </Box>
       )}
       {canManage && newName.trim() && (
         <Typography
@@ -235,107 +234,117 @@ export const PositionsManager = ({
           Podrá cambiarlos al abrir el cargo.
         </Typography>
       )}
-      <TableContainer component={Paper} variant="outlined">
-        <Table aria-label="Cargos">
-          <TableHead>
-            <TableRow>
-              <TableCell width={48} />
-              <TableCell>Cargo</TableCell>
-              <TableCell>Acceso</TableCell>
-              <TableCell align="right">Personas</TableCell>
-              {canManage && <TableCell />}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {positions.map((position) => {
-              const expanded = open === position.id;
-              return (
-                <React.Fragment key={position.id}>
-                  <TableRow>
-                    <TableCell>
-                      <IconButton
-                        size="small"
-                        aria-label={`${expanded ? "Cerrar" : "Abrir"} ${position.name}`}
-                        aria-expanded={expanded}
-                        onClick={() =>
-                          setOpen(expanded ? null : (position.id ?? null))
-                        }
-                      >
-                        {expanded ? (
-                          <KeyboardArrowUpIcon />
-                        ) : (
-                          <KeyboardArrowDownIcon />
-                        )}
-                      </IconButton>
-                    </TableCell>
-                    <TableCell>{position.name}</TableCell>
-                    <TableCell>
-                      {permissionsText(
-                        (position.effectivePermissions ?? []).length,
-                      )}
-                      <PermissionsInfo
-                        name={position.name ?? ""}
-                        permissions={position.effectivePermissions ?? []}
-                      />
-                    </TableCell>
-                    <TableCell align="right">
-                      {(position.holders ?? []).length}
-                    </TableCell>
-                    {canManage && (
-                      <TableCell align="right">
-                        <Box>
-                          <IconButton
-                            aria-label={`Renombrar ${position.name}`}
-                            onClick={() =>
-                              setDialog({ kind: "rename", position })
-                            }
-                          >
-                            <EditIcon />
-                          </IconButton>
-                          <IconButton
-                            aria-label={`Eliminar ${position.name}`}
-                            onClick={() => askDelete(position)}
-                          >
-                            <DeleteIcon />
-                          </IconButton>
-                        </Box>
-                      </TableCell>
-                    )}
-                  </TableRow>
-                  <TableRow>
-                    <TableCell
-                      colSpan={canManage ? 5 : 4}
-                      sx={{ py: 0, borderBottom: expanded ? undefined : 0 }}
+      {positions.length === 0 ? (
+        <EmptyState title="Aún no hay cargos." />
+      ) : (
+        <ListCard label="Cargos">
+          {positions.map((position) => {
+            const expanded = open === position.id;
+            const summaryId = `cargo-${position.id}`;
+            return (
+              <li key={position.id}>
+                <Box
+                  sx={{ display: "flex", alignItems: "center", pr: { sm: 1 } }}
+                >
+                  <ButtonBase
+                    aria-label={`${expanded ? "Cerrar" : "Abrir"} ${position.name}`}
+                    aria-describedby={summaryId}
+                    aria-expanded={expanded}
+                    onClick={() =>
+                      setOpen(expanded ? null : (position.id ?? null))
+                    }
+                    sx={{
+                      flex: 1,
+                      minWidth: 0,
+                      minHeight: 68,
+                      justifyContent: "flex-start",
+                      textAlign: "left",
+                      gap: 1.75,
+                      pl: { xs: 1.75, sm: 2.5 },
+                      pr: 1,
+                      py: 1.5,
+                      "&:hover": { bgcolor: "mist" },
+                      // Inside the clipped card an outer ring would be cut off.
+                      "&.Mui-focusVisible": {
+                        outlineOffset: -3,
+                        boxShadow: "none",
+                      },
+                    }}
+                  >
+                    <IconTile>
+                      <BadgeOutlinedIcon />
+                    </IconTile>
+                    <Box
+                      component="span"
+                      id={summaryId}
+                      sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        display: "flex",
+                        // A phone has no room for the count beside the name.
+                        flexDirection: { xs: "column", sm: "row" },
+                        alignItems: { xs: "flex-start", sm: "center" },
+                        columnGap: 1.5,
+                      }}
                     >
-                      <Collapse in={expanded} unmountOnExit>
-                        <PositionDetail
-                          // Remount when the saved permissions change.
-                          key={(position.permissions ?? []).join(",")}
-                          position={position}
-                          catalog={catalog}
-                          canManage={canManage}
-                          currentEmail={currentEmail}
-                          save={(permissions) =>
-                            savePermissions(position, permissions)
-                          }
-                        />
-                      </Collapse>
-                    </TableCell>
-                  </TableRow>
-                </React.Fragment>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      {positions.length === 0 && (
-        <Typography
-          sx={{
-            color: "text.secondary",
-          }}
-        >
-          Aún no hay cargos.
-        </Typography>
+                      <Box
+                        component="span"
+                        sx={{ flex: { sm: 1 }, minWidth: 0 }}
+                      >
+                        <Typography
+                          component="span"
+                          sx={{ display: "block", fontWeight: 600 }}
+                        >
+                          {position.name}
+                        </Typography>
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          sx={{ display: "block", color: "text.secondary" }}
+                        >
+                          {permissionsText(
+                            (position.effectivePermissions ?? []).length,
+                          )}
+                        </Typography>
+                      </Box>
+                      <Typography
+                        component="span"
+                        variant="body2"
+                        sx={{ color: "text.secondary", whiteSpace: "nowrap" }}
+                      >
+                        {pluralPeople((position.holders ?? []).length)}
+                      </Typography>
+                    </Box>
+                    {expanded ? (
+                      <KeyboardArrowUpIcon />
+                    ) : (
+                      <KeyboardArrowDownIcon />
+                    )}
+                  </ButtonBase>
+                  <PermissionsInfo
+                    name={position.name ?? ""}
+                    permissions={position.effectivePermissions ?? []}
+                  />
+                </Box>
+                <Collapse in={expanded} unmountOnExit>
+                  <PositionDetail
+                    // Remount when the saved permissions change.
+                    key={(position.permissions ?? []).join(",")}
+                    position={position}
+                    catalog={catalog}
+                    canManage={canManage}
+                    currentEmail={currentEmail}
+                    save={(permissions) =>
+                      savePermissions(position, permissions)
+                    }
+                    askRename={() => setDialog({ kind: "rename", position })}
+                    askDelete={() => askDelete(position)}
+                  />
+                </Collapse>
+              </li>
+            );
+          })}
+        </ListCard>
       )}
       {dialog.kind === "rename" && (
         <RenameDialog
@@ -366,12 +375,16 @@ const PositionDetail = ({
   canManage,
   currentEmail,
   save,
+  askRename,
+  askDelete,
 }: {
   position: PositionSummaryResponse;
   catalog: PermissionGroupResponse[];
   canManage: boolean;
   currentEmail?: string;
   save: (permissions: string[]) => Promise<void>;
+  askRename: () => void;
+  askDelete: () => void;
 }) => {
   const saved = position.permissions ?? [];
   const [draft, setDraft] = React.useState(saved);
@@ -384,7 +397,7 @@ const PositionDetail = ({
     draft.length !== saved.length || draft.some((p) => !saved.includes(p));
 
   return (
-    <Stack spacing={2} sx={{ py: 2 }}>
+    <Stack spacing={2} sx={{ px: { xs: 1.75, sm: 2.5 }, pt: 1, pb: 3 }}>
       <Typography
         variant="subtitle1"
         component="h2"
@@ -402,7 +415,7 @@ const PositionDetail = ({
         disabled={!canManage}
       />
       {canManage && (
-        <div>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
           <Button
             variant="contained"
             loading={saving}
@@ -418,7 +431,22 @@ const PositionDetail = ({
           >
             Guardar permisos
           </Button>
-        </div>
+          <Button
+            variant="outlined"
+            aria-label={`Renombrar ${position.name}`}
+            onClick={askRename}
+          >
+            Renombrar
+          </Button>
+          <Button
+            variant="outlined"
+            color="error"
+            aria-label={`Eliminar ${position.name}`}
+            onClick={askDelete}
+          >
+            Eliminar
+          </Button>
+        </Box>
       )}
       <Typography
         variant="subtitle1"
@@ -511,6 +539,7 @@ const RenameDialog = ({
       <DialogContent>
         <TextField
           label="Nombre"
+          required
           value={name}
           onChange={(event) => setName(event.target.value)}
           fullWidth

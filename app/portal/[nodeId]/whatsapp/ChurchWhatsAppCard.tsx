@@ -1,10 +1,11 @@
 "use client";
 
+import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import {
   Alert,
   AlertTitle,
+  Box,
   Button,
-  Chip,
   Link,
   Paper,
   Stack,
@@ -15,8 +16,9 @@ import type {
   ProvisionTemplatesResponse,
   WhatsAppConnectionResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { filledButtonSx } from "@/app/(components)/buttonStyles";
 import { DialogDeleteConfirmation } from "@/app/(components)/DialogDeleteConfirmation";
-import { SaveButton } from "@/app/(components)/SaveButton";
+import { StatusTag } from "@/app/(components)/StatusTag";
 import {
   connectionLabels,
   disconnectNotice,
@@ -35,6 +37,20 @@ type ChurchWhatsAppCardProps = Readonly<{
   // not be done: the screen has already said why.
   onSubmitTemplates: () => Promise<ProvisionTemplatesResponse | undefined>;
 }>;
+
+// A block of the card: what it is about at the left and its button at the
+// right, under it on a phone.
+const rowSx = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: 2,
+  p: { xs: 2, sm: 2.5 },
+  borderTop: 1,
+  borderColor: "divider",
+} as const;
+const rowTextSx = { flex: "1 1 320px", minWidth: 0 } as const;
+const noteSx = { color: "text.secondary", mt: 0.5, maxWidth: "60ch" } as const;
 
 // The WhatsApp of the church: whether it is connected, and the way to connect
 // or cut it. Whoever holds org.update on the church sees it; the API checks.
@@ -89,53 +105,89 @@ export const ChurchWhatsAppCard = ({
     }
   };
 
+  const ownNumber = connected && !connection.inherited;
+
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-          <Typography component="h2" variant="h6">
+    <Paper variant="outlined" sx={{ overflow: "hidden" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 2.25,
+          p: { xs: 2.25, sm: 3 },
+          bgcolor: "night.main",
+          color: "primary.contrastText",
+        }}
+      >
+        <Box
+          aria-hidden="true"
+          sx={{
+            width: 56,
+            height: 56,
+            flexShrink: 0,
+            borderRadius: "16px",
+            bgcolor: "night.raised",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <WhatsAppIcon fontSize="large" />
+        </Box>
+        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
+          <Typography component="h2" sx={{ color: "night.soft" }}>
             WhatsApp de la iglesia
           </Typography>
-          <Chip size="small" color={state.color} label={state.label} />
-          {paused && (
-            <Chip size="small" color="warning" label="Asistente en pausa" />
-          )}
-        </Stack>
-
-        {lostNotice && <Alert severity="warning">{lostNotice}</Alert>}
-
-        {status === "DISCONNECTED" &&
-          connection.disconnectReason === "PASTOR" && (
-            <Alert severity="info">
-              <AlertTitle>WhatsApp quedó desconectado de Sr. Tommy</AlertTitle>
-              El asistente ya no responde ni envía avisos. Para desconectarlo
-              por completo, hazlo también en el celular de la iglesia (Meta no
-              deja que Sr. Tommy lo quite por ti):
-              <ol>
-                {unlinkSteps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-              No es necesario para dejar de usar el asistente, pero sí si más
-              adelante quieres usar otro proveedor o falla al volver a conectar.{" "}
-              <Link href={unlinkGuideUrl} target="_blank" rel="noreferrer">
-                Guía de Kapso para desconectarlo
-              </Link>
-            </Alert>
-          )}
-
-        {connected ? (
-          <Typography>
-            Número conectado:{" "}
-            <strong>
+          {connected && (
+            <Typography sx={{ fontSize: 26, fontWeight: 600 }}>
               {connection.displayNumber ?? "(sin número visible)"}
-            </strong>
-            {connection.inherited
-              ? ". Es el de la iglesia: esta sede lo usa. Para desconectarlo o enviar las plantillas, entra a la iglesia."
-              : ""}
+            </Typography>
+          )}
+        </Box>
+        <StatusTag tone={state.tone}>{state.label}</StatusTag>
+        {paused && connection.inherited && (
+          <StatusTag tone="warning">Asistente en pausa</StatusTag>
+        )}
+      </Box>
+
+      {connected && connection.inherited && (
+        <Box sx={rowSx}>
+          <Typography>
+            Es el número de la iglesia: esta sede lo usa. Para desconectarlo o
+            enviar las plantillas, entra a la iglesia.
           </Typography>
-        ) : (
-          <Typography color="text.secondary">
+        </Box>
+      )}
+
+      {!connected && (
+        <Stack spacing={2} sx={{ p: { xs: 2, sm: 2.5 } }}>
+          {lostNotice && <Alert severity="warning">{lostNotice}</Alert>}
+
+          {status === "DISCONNECTED" &&
+            connection.disconnectReason === "PASTOR" && (
+              <Alert severity="info">
+                <AlertTitle>
+                  WhatsApp quedó desconectado de Sr. Tommy
+                </AlertTitle>
+                El asistente ya no responde ni envía avisos. Para desconectarlo
+                por completo, hazlo también en el celular de la iglesia (Meta no
+                deja que Sr. Tommy lo quite por ti):
+                <ol>
+                  {unlinkSteps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+                No es necesario para dejar de usar el asistente, pero sí si más
+                adelante quieres usar otro proveedor o falla al volver a
+                conectar.{" "}
+                <Link href={unlinkGuideUrl} target="_blank" rel="noreferrer">
+                  Guía de Kapso para desconectarlo
+                </Link>
+              </Alert>
+            )}
+
+          <Typography sx={{ color: "text.secondary" }}>
             Conecta el WhatsApp de la iglesia para que el asistente responda a
             los miembros y para enviarles avisos. El celular de la iglesia sigue
             funcionando con la app WhatsApp Business (no sirve el WhatsApp
@@ -143,90 +195,102 @@ export const ChurchWhatsAppCard = ({
             Meta muestra un código QR que se escanea desde la app. Toma unos
             cinco minutos.
           </Typography>
-        )}
 
-        {!connected && !connection.inherited && (
-          <>
-            <Alert severity="info">
-              Meta cobra los mensajes de WhatsApp directamente a la iglesia, con
-              su propia tarjeta y en la moneda de su cuenta. Los primeros 1.000
-              mensajes de respuesta de cada mes son gratis. Para los avisos con
-              plantilla (como el recordatorio de un evento), Meta pide tener un
-              método de pago en la cuenta de WhatsApp Business de la iglesia
-              (Meta Billing Hub).
-            </Alert>
-            <div>
-              <SaveButton
-                name="Conectar WhatsApp"
-                loading={connecting}
-                onClick={connect}
-              />
-            </div>
-          </>
-        )}
-
-        {connected && !connection.inherited && (
-          <Stack spacing={1}>
-            <Typography component="h3" variant="subtitle1">
-              Asistente
-            </Typography>
-            {paused ? (
-              <Alert severity="warning">
-                El asistente está en pausa: no responde a nadie. El número sigue
-                conectado, así que la iglesia puede contestar a mano desde la
-                app WhatsApp Business. Los recordatorios de eventos siguen
-                saliendo y quien escribe STOP sigue dejando de recibirlos.
+          {!connection.inherited && (
+            <>
+              <Alert severity="info">
+                Meta cobra los mensajes de WhatsApp directamente a la iglesia,
+                con su propia tarjeta y en la moneda de su cuenta. Los primeros
+                1.000 mensajes de respuesta de cada mes son gratis. Para los
+                avisos con plantilla (como el recordatorio de un evento), Meta
+                pide tener un método de pago en la cuenta de WhatsApp Business
+                de la iglesia (Meta Billing Hub).
               </Alert>
-            ) : (
-              <Typography variant="body2" color="text.secondary">
-                Si quieres contestar tú a los miembros por un tiempo, pausa el
-                asistente. El número sigue conectado y puedes reanudarlo cuando
-                quieras.
-              </Typography>
-            )}
-            <div>
-              <SaveButton
-                name={paused ? "Reanudar asistente" : "Pausar asistente"}
-                loading={changingPause}
-                onClick={() => setPaused(!paused)}
-              />
-            </div>
-          </Stack>
-        )}
+              <div>
+                <Button
+                  loading={connecting}
+                  onClick={connect}
+                  sx={filledButtonSx("primary")}
+                >
+                  Conectar WhatsApp
+                </Button>
+              </div>
+            </>
+          )}
+        </Stack>
+      )}
 
-        {connected && !connection.inherited && (
-          <Stack spacing={1}>
-            <Typography component="h3" variant="subtitle1">
-              Plantillas de mensajes
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              WhatsApp solo deja que la iglesia escriba primero con mensajes
-              aprobados por Meta, como el recordatorio de un evento. Envíalos
-              una vez para que los revise (suele tomar hasta un día). Repetirlo
-              no hace daño.
-            </Typography>
-            <div>
-              <SaveButton
-                name="Enviar plantillas a Meta"
-                loading={submittingTemplates}
-                onClick={submitTemplates}
-              />
-            </div>
+      {ownNumber && (
+        <>
+          <Box sx={rowSx}>
+            <Box sx={rowTextSx}>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 1,
+                }}
+              >
+                <Typography component="h3" sx={{ fontWeight: 600 }}>
+                  Asistente
+                </Typography>
+                <StatusTag tone={paused ? "warning" : "success"}>
+                  {paused ? "En pausa" : "Respondiendo"}
+                </StatusTag>
+              </Box>
+              <Typography variant="body2" sx={noteSx}>
+                {paused
+                  ? "El asistente está en pausa: no responde a nadie. El número sigue conectado, así que la iglesia puede contestar a mano desde la app WhatsApp Business. Los recordatorios de eventos siguen saliendo y quien escribe STOP sigue dejando de recibirlos."
+                  : "Si quieres contestar tú a los miembros por un tiempo, pausa el asistente. El número sigue conectado y puedes reanudarlo cuando quieras."}
+              </Typography>
+            </Box>
+            <Button
+              variant={paused ? "contained" : "outlined"}
+              loading={changingPause}
+              onClick={() => setPaused(!paused)}
+            >
+              {paused ? "Reanudar asistente" : "Pausar asistente"}
+            </Button>
+          </Box>
+
+          <Box sx={rowSx}>
+            <Box sx={rowTextSx}>
+              <Typography component="h3" sx={{ fontWeight: 600 }}>
+                Plantillas de mensajes
+              </Typography>
+              <Typography variant="body2" sx={noteSx}>
+                WhatsApp solo deja que la iglesia escriba primero con mensajes
+                aprobados por Meta, como el recordatorio de un evento. Envíalos
+                una vez para que los revise (suele tomar hasta un día).
+                Repetirlo no hace daño.
+              </Typography>
+            </Box>
+            <Button
+              variant="outlined"
+              loading={submittingTemplates}
+              onClick={submitTemplates}
+            >
+              Enviar plantillas a Meta
+            </Button>
             {templates?.templates?.map((template) => (
               <Alert
                 key={template.name}
                 severity={template.submitted ? "success" : "warning"}
+                sx={{ flexBasis: "100%" }}
               >
                 {template.submitted
                   ? `«${template.name}» enviada a Meta para su revisión.`
                   : `«${template.name}» no se envió: ${template.detail ?? "Meta la rechazó"}`}
               </Alert>
             ))}
-          </Stack>
-        )}
+          </Box>
 
-        {connected && !connection.inherited && (
-          <div>
+          <Box sx={rowSx}>
+            <Typography variant="body2" sx={{ ...rowTextSx, ...noteSx, mt: 0 }}>
+              Si desconectas el número, el asistente deja de responder y los
+              avisos pendientes no salen.
+            </Typography>
             <Button
               color="error"
               variant="outlined"
@@ -234,9 +298,9 @@ export const ChurchWhatsAppCard = ({
             >
               Desconectar
             </Button>
-          </div>
-        )}
-      </Stack>
+          </Box>
+        </>
+      )}
 
       <DialogDeleteConfirmation
         open={confirmingCut}

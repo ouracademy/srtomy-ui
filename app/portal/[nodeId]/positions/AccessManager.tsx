@@ -1,10 +1,9 @@
 "use client";
 
 import AddIcon from "@mui/icons-material/Add";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import {
-  Chip,
-  IconButton,
+  Avatar,
+  Box,
   Paper,
   Stack,
   Table,
@@ -20,6 +19,11 @@ import {
 import React from "react";
 import type { AccessEntryResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { DialogDeleteConfirmation } from "@/app/(components)/DialogDeleteConfirmation";
+import { EmptyState } from "@/app/(components)/EmptyState";
+import { initials } from "@/app/(components)/initials";
+import { ListCard, ListRow } from "@/app/(components)/ListCard";
+import { SearchField } from "@/app/(components)/SearchField";
+import { StatusTag } from "@/app/(components)/StatusTag";
 
 // Where an access comes from, in words: a position (here or inherited) or
 // being an Owner of the church.
@@ -98,84 +102,90 @@ export const AccessList = ({ entries, currentUserId }: AccessListProps) => {
         y para todo lo que cuelga de él. Para dar o quitar acceso, cambie los
         permisos del cargo o el cargo de la persona.
       </Typography>
-      <TextField
+      <SearchField
         label="Filtrar por correo, cargo o permisos"
-        size="small"
         value={filter}
-        onChange={(event) => setFilter(event.target.value)}
+        onChange={setFilter}
       />
-      <TableContainer component={Paper} variant="outlined">
-        <Table aria-label="Personas con acceso">
-          <TableHead>
-            <TableRow>
-              <TableCell>Correo</TableCell>
-              <TableCell>Acceso</TableCell>
-              <TableCell>Origen</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {shown.map((person) => (
-              <TableRow key={person.userId ?? person.email}>
-                <TableCell>
-                  {person.email}
-                  {currentUserId && person.userId === currentUserId && (
-                    <Chip size="small" sx={{ ml: 1 }} label="Tú" />
-                  )}
-                </TableCell>
-                <TableCell>
-                  <Stack spacing={0.5}>
-                    {person.entries.map((entry) => (
-                      <Typography key={entryKey(entry)} variant="body2">
-                        {accessLabel(entry)}
-                      </Typography>
-                    ))}
-                  </Stack>
-                </TableCell>
-                <TableCell>
-                  <Stack spacing={0.5}>
-                    {person.entries.map((entry) => (
-                      // A div, not the default <p>: the chip is a div and a div
-                      // inside a paragraph breaks hydration.
-                      <Typography
-                        key={entryKey(entry)}
-                        component="div"
-                        variant="body2"
-                      >
-                        {originLabel(entry)}
-                        {entry.inherited && entry.source === "DIRECT" && (
-                          <Chip
-                            size="small"
-                            sx={{ ml: 1 }}
-                            label={`Heredado de ${entry.organizationName}`}
-                          />
-                        )}
-                      </Typography>
-                    ))}
-                  </Stack>
-                </TableCell>
+      {shown.length === 0 ? (
+        <EmptyState
+          title={
+            entries.length === 0 ? "Aún no hay accesos." : "Sin resultados."
+          }
+        />
+      ) : (
+        <TableContainer component={Paper} variant="outlined" tabIndex={0}>
+          <Table aria-label="Personas con acceso" sx={{ minWidth: 620 }}>
+            <TableHead>
+              <TableRow>
+                <TableCell>Correo</TableCell>
+                <TableCell>Acceso</TableCell>
+                <TableCell>Origen</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      {shown.length === 0 && (
-        <Typography
-          sx={{
-            color: "text.secondary",
-          }}
-        >
-          {entries.length === 0 ? "Aún no hay accesos." : "Sin resultados."}
-        </Typography>
+            </TableHead>
+            <TableBody>
+              {shown.map((person) => (
+                <TableRow key={person.userId ?? person.email}>
+                  <TableCell>
+                    {person.email}
+                    {currentUserId && person.userId === currentUserId && (
+                      <Box component="span" sx={{ ml: 1 }}>
+                        <StatusTag>Tú</StatusTag>
+                      </Box>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Stack spacing={0.5}>
+                      {person.entries.map((entry) => (
+                        <Typography key={entryKey(entry)} variant="body2">
+                          {accessLabel(entry)}
+                        </Typography>
+                      ))}
+                    </Stack>
+                  </TableCell>
+                  <TableCell>
+                    <Stack spacing={0.5}>
+                      {person.entries.map((entry) => (
+                        // A div, not the default <p>: the tag is a div and a div
+                        // inside a paragraph breaks hydration.
+                        <Typography
+                          key={entryKey(entry)}
+                          component="div"
+                          variant="body2"
+                        >
+                          {originLabel(entry)}
+                          {entry.inherited && entry.source === "DIRECT" && (
+                            <Box component="span" sx={{ ml: 1 }}>
+                              <StatusTag>
+                                {`Heredado de ${entry.organizationName}`}
+                              </StatusTag>
+                            </Box>
+                          )}
+                        </Typography>
+                      ))}
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </Stack>
   );
 };
+
+// An Owner comes only with an email: its name part stands in for theirs.
+const emailName = (email = "") =>
+  (email.split("@")[0] ?? "").replaceAll(/[._-]+/g, " ");
 
 const entryKey = (entry: AccessEntryResponse) =>
   `${entry.roleId}-${entry.organizationId}-${entry.positionName ?? entry.source}`;
 
 type OwnersPanelProps = Readonly<{
   entries: AccessEntryResponse[];
+  // Marks the signed-in user's own row.
+  currentUserId?: string;
   canManage: boolean;
   onAddOwner: (email: string) => Promise<void>;
   onRemoveOwner: (bindingId: string) => Promise<void>;
@@ -185,6 +195,7 @@ type OwnersPanelProps = Readonly<{
 // the one access added and removed directly.
 export const OwnersPanel = ({
   entries,
+  currentUserId,
   canManage,
   onAddOwner,
   onRemoveOwner,
@@ -207,7 +218,7 @@ export const OwnersPanel = ({
   };
 
   return (
-    <Stack spacing={1}>
+    <Stack spacing={2}>
       <Typography
         sx={{
           color: "text.secondary",
@@ -216,39 +227,56 @@ export const OwnersPanel = ({
         Los Propietarios controlan toda la iglesia y no dependen de un cargo. La
         iglesia siempre conserva al menos uno.
       </Typography>
-      <Stack component="ul" sx={{ m: 0, pl: 0, listStyle: "none" }}>
-        {owners.map((owner) => (
-          <Stack
-            component="li"
-            key={owner.bindingId}
-            direction="row"
-            sx={{
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <Typography>{owner.email}</Typography>
-            {canManage && (
-              <IconButton
-                aria-label={`Quitar Propietario ${owner.email}`}
-                onClick={() => setRemoving(owner)}
-              >
-                <DeleteOutlineIcon />
-              </IconButton>
-            )}
-          </Stack>
-        ))}
-      </Stack>
+      {owners.length > 0 && (
+        <ListCard label="Propietarios">
+          {owners.map((owner) => (
+            <ListRow
+              key={owner.bindingId}
+              leading={
+                <Avatar aria-hidden="true" sx={{ bgcolor: "primary.main" }}>
+                  {initials(emailName(owner.email))}
+                </Avatar>
+              }
+              primary={
+                <Box component="span" sx={{ overflowWrap: "anywhere" }}>
+                  {owner.email}
+                </Box>
+              }
+              secondary={
+                currentUserId && owner.userId === currentUserId ? "Tú" : null
+              }
+              trailing={
+                canManage && (
+                  <Button
+                    variant="outlined"
+                    aria-label={`Quitar Propietario ${owner.email}`}
+                    onClick={() => setRemoving(owner)}
+                  >
+                    Quitar
+                  </Button>
+                )
+              }
+            />
+          ))}
+        </ListCard>
+      )}
       {canManage && (
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-start",
+            gap: 1,
+          }}
+        >
           <TextField
             label="Correo del nuevo Propietario"
             type="email"
-            size="small"
+            required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             helperText="La persona debe haber iniciado sesión antes. Solo un Propietario puede agregar Propietarios."
-            sx={{ flex: 1 }}
+            sx={{ flex: "1 1 240px" }}
           />
           <Button
             variant="contained"
@@ -256,10 +284,11 @@ export const OwnersPanel = ({
             loading={adding}
             disabled={!email.trim()}
             onClick={addOwner}
+            sx={{ minHeight: 56 }}
           >
             Agregar Propietario
           </Button>
-        </Stack>
+        </Box>
       )}
       <DialogDeleteConfirmation
         open={removing !== null}

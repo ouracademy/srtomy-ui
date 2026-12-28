@@ -23,7 +23,7 @@ export const PermissionsInfo = ({
   return (
     <>
       <IconButton
-        size="small"
+        sx={{ width: 44, height: 44, flexShrink: 0 }}
         aria-label={`Ver permisos de ${label}`}
         onClick={(event) => setAnchor(event.currentTarget)}
       >

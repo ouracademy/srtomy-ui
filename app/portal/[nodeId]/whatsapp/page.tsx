@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Stack, Typography } from "@mui/material";
+import { Alert, Stack } from "@mui/material";
 import { useSearchParams } from "next/navigation";
 import React from "react";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/app/(api)/generated";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import Loading from "@/app/(components)/Loading";
+import { PageHeader } from "@/app/(components)/PageHeader";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
@@ -73,10 +74,15 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
     return <ResourceError error={connectionError} />;
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 720 }}>
-      <Typography component="h1" variant="h5">
-        WhatsApp
-      </Typography>
+    <Stack spacing={3} sx={{ "& > header": { mb: 0.5 } }}>
+      <PageHeader
+        title="WhatsApp"
+        subtitle={
+          canConnect
+            ? "El número de la iglesia, el asistente que responde y tu propio número."
+            : "Tu propio número, vinculado a tu cuenta."
+        }
+      />
 
       {canConnect && returned === "fallida" && (
         <Alert severity="error">

@@ -2,23 +2,15 @@
 
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import {
-  Alert,
-  Button,
-  Chip,
-  IconButton,
-  Paper,
-  Stack,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import React from "react";
 import type {
   LinkCodeResponse,
   WhatsAppLinkResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { filledButtonSx } from "@/app/(components)/buttonStyles";
 import { DialogDeleteConfirmation } from "@/app/(components)/DialogDeleteConfirmation";
-import { SaveButton } from "@/app/(components)/SaveButton";
+import { StatusTag } from "@/app/(components)/StatusTag";
 import { linkMessage, minutesLeft, waMeUrl } from "./whatsappLink";
 
 type MyWhatsAppCardProps = Readonly<{
@@ -68,27 +60,25 @@ export const MyWhatsAppCard = ({
   const open = code?.code ? waMeUrl(code.displayNumber, code.code) : undefined;
 
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
+    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
       <Stack spacing={2}>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Typography component="h2" variant="h6">
             Mi WhatsApp
           </Typography>
-          <Chip
-            size="small"
-            color={link.linked ? "success" : "default"}
-            label={link.linked ? "Vinculado" : "Sin vincular"}
-          />
+          <StatusTag tone={link.linked ? "success" : "neutral"}>
+            {link.linked ? "Vinculado" : "Sin vincular"}
+          </StatusTag>
         </Stack>
 
         {link.linked ? (
-          <Typography>
+          <Typography sx={{ maxWidth: "66ch" }}>
             Tu número <strong>{link.maskedPhone}</strong> está vinculado a tu
             cuenta. El asistente puede ayudarte con lo que tu cuenta permite y
             te pedirá confirmar antes de cambiar algo.
           </Typography>
         ) : (
-          <Typography color="text.secondary">
+          <Typography sx={{ color: "text.secondary", maxWidth: "66ch" }}>
             Sin vincular, el asistente te atiende como a cualquier miembro. Si
             vinculas tu WhatsApp podrá ayudarte con todo lo que tu cuenta
             permite. Se hace una sola vez.
@@ -96,52 +86,66 @@ export const MyWhatsAppCard = ({
         )}
 
         {code?.code && (
-          <Alert severity="info" icon={<WhatsAppIcon />}>
-            <Stack spacing={1}>
-              <Typography>
+          <Box
+            role="alert"
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 2,
+              p: 2,
+              borderRadius: "14px",
+              bgcolor: "mist",
+            }}
+          >
+            <Box sx={{ flex: "1 1 240px", minWidth: 0 }}>
+              <Typography variant="body2">
                 Envía este mensaje desde tu WhatsApp
                 {code.displayNumber ? ` al ${code.displayNumber}` : ""}:
               </Typography>
-              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                <Typography
-                  component="code"
-                  sx={{ fontSize: "1.25rem", fontWeight: 700 }}
-                >
-                  {linkMessage(code.code)}
-                </Typography>
-                <Tooltip title={copied ? "Copiado" : "Copiar mensaje"}>
-                  <IconButton aria-label="Copiar mensaje" onClick={copy}>
-                    <ContentCopyOutlinedIcon fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              </Stack>
-              <Typography variant="caption">
+              <Typography
+                component="code"
+                sx={{
+                  display: "block",
+                  fontSize: 24,
+                  fontWeight: 700,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {linkMessage(code.code)}
+              </Typography>
+              <Typography variant="body2" sx={{ color: "text.secondary" }}>
                 Vale {minutesLeft(code.expiresAt, now())} minutos y solo se usa
                 una vez.
               </Typography>
+            </Box>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+              <Button
+                variant="outlined"
+                startIcon={<ContentCopyOutlinedIcon />}
+                onClick={copy}
+              >
+                {copied ? "Copiado" : "Copiar mensaje"}
+              </Button>
               {open && (
-                <div>
-                  <Button
-                    component="a"
-                    href={open}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    startIcon={<WhatsAppIcon />}
-                  >
-                    Abrir WhatsApp
-                  </Button>
-                </div>
+                <Button
+                  component="a"
+                  href={open}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  startIcon={<WhatsAppIcon />}
+                >
+                  Abrir WhatsApp
+                </Button>
               )}
-            </Stack>
-          </Alert>
+            </Box>
+          </Box>
         )}
 
-        <Stack direction="row" spacing={1}>
-          <SaveButton
-            name={link.linked ? "Vincular otro número" : "Obtener código"}
-            loading={asking}
-            onClick={ask}
-          />
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+          <Button loading={asking} onClick={ask} sx={filledButtonSx("primary")}>
+            {link.linked ? "Vincular otro número" : "Obtener código"}
+          </Button>
           {link.linked && (
             <Button
               color="error"
@@ -151,7 +155,7 @@ export const MyWhatsAppCard = ({
               Desvincular
             </Button>
           )}
-        </Stack>
+        </Box>
       </Stack>
 
       <DialogDeleteConfirmation
