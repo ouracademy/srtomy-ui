@@ -7,79 +7,52 @@ import {
   Button,
   CircularProgress,
   IconButton,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
   Popover,
   Typography,
 } from "@mui/material";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
-import NextLink from "next/link";
 import * as React from "react";
+import useSWRInfinite from "swr/infinite";
 import {
+  getGetMeNotificationsKey,
+  getMeNotifications,
   postMeNotificationsByIdRead,
-  useGetMeNotifications,
   useGetMeNotificationsUnreadCount,
   usePostMeNotificationsReadAll,
 } from "@/app/(api)/generated";
 import type {
+  GetMeNotificationsParams,
   NotificationResponse,
-  Target,
+  PageNotificationResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
-import { StatusTag } from "@/app/(components)/StatusTag";
+import { NoticeList } from "./NoticeList";
 
 const REFRESH_MS = 60_000;
+const PAGE_SIZE = 20;
 
 // The bell says its own errors (and the count fails in silence), so the
 // portal's message for a failed read does not show every minute.
 const quiet = () => {};
 
-// The screen a notice is about. None when the node was deleted or when the API
-// names a screen this version does not know.
-const targetPath = (target?: Target | null) => {
-  if (!target?.organizationId) return undefined;
-  const node = `/portal/${target.organizationId}`;
-  if (target.screen === "ORGANIZATION") return node;
-  if (target.screen === "PERSON" && target.personId) {
-    return `${node}/person/${target.personId}`;
-  }
-  return undefined;
-};
+// The key of each page of the list; none while the panel has not been opened,
+// nor past the last page.
+const pageKey =
+  (opened: boolean) =>
+  (page: number, previous: PageNotificationResponse | null) =>
+    opened && !previous?.last
+      ? getGetMeNotificationsKey({ page, size: PAGE_SIZE })
+      : null;
 
-type NoticeItemProps = Readonly<{
-  notice: NotificationResponse;
-  onOpen: () => void;
-}>;
-
-const NoticeItem = ({ notice, onOpen }: NoticeItemProps) => {
-  const href = targetPath(notice.target);
-  return (
-    <ListItem disablePadding>
-      <ListItemButton
-        {...(href ? { component: NextLink, href } : {})}
-        onClick={onOpen}
-        sx={{ alignItems: "flex-start", gap: 2, borderRadius: "8px" }}
-      >
-        <ListItemText
-          primary={notice.title}
-          slotProps={{ secondary: { component: "div" } }}
-          secondary={
-            <>
-              <Box sx={{ color: "text.primary" }}>{notice.text}</Box>
-              {notice.createdAt &&
-                format(notice.createdAt, "d 'de' MMMM yyyy", { locale: es })}
-            </>
-          }
-        />
-        {!notice.read && <StatusTag tone="brand">Nuevo</StatusTag>}
-      </ListItemButton>
-    </ListItem>
-  );
-};
+// A notice that arrives between two pages pushes the others down, so one can
+// come in both: it is shown once.
+const uniqueNotices = (pages: PageNotificationResponse[]) => [
+  ...new Map(
+    pages
+      .flatMap((page) => page.content ?? [])
+      .map((notice) => [notice.id, notice]),
+  ).values(),
+];
 
 // Bell of the top bar with the notices the API keeps for the user (flag
 // release_notifications; off, the bell is EventsBell). The count is asked every
@@ -97,14 +70,22 @@ export const NotificationsBell = () => {
       onError: quiet,
     },
   });
-  const list = useGetMeNotifications(undefined, {
-    swr: { enabled: opened, onError: quiet },
-  });
+  // Every page is asked again together: keeping an old one would skip the
+  // notices pushed down to it, or leave it as unread.
+  const list = useSWRInfinite(
+    pageKey(opened),
+    ([, params]: readonly [string, GetMeNotificationsParams?]) =>
+      getMeNotifications(params),
+    { revalidateAll: true, onError: quiet },
+  );
   const readAll = usePostMeNotificationsReadAll();
 
   const count = unread.data?.count ?? 0;
-  const notices = list.data?.content;
+  const pages = list.data;
+  const notices = pages && uniqueNotices(pages);
   const failed = !notices && Boolean(list.error);
+  // «Ver más» was pressed and its page is not here yet.
+  const missing = Boolean(pages && pages.length < list.size);
 
   const open = (button: HTMLElement) => {
     setAnchorEl(button);
@@ -185,7 +166,14 @@ export const NotificationsBell = () => {
             id: "notifications-bell-panel",
             role: "dialog",
             "aria-labelledby": "notifications-bell-title",
-            sx: { width: 360, p: 1 },
+            sx: {
+              width: 360,
+              p: 1,
+              // Its place is set when it opens, still short: leave room under
+              // the top bar for when the list arrives.
+              maxHeight: "calc(100% - 76px)",
+              overscrollBehavior: "contain",
+            },
           },
         }}
       >
@@ -238,15 +226,14 @@ export const NotificationsBell = () => {
           </Typography>
         )}
         {notices && notices.length > 0 && (
-          <List disablePadding aria-labelledby="notifications-bell-title">
-            {notices.map((notice) => (
-              <NoticeItem
-                key={notice.id}
-                notice={notice}
-                onOpen={() => openNotice(notice)}
-              />
-            ))}
-          </List>
+          <NoticeList
+            notices={notices}
+            onOpen={openNotice}
+            hasMore={pages?.at(-1)?.last === false}
+            loadingMore={missing && list.isValidating}
+            failedMore={missing && Boolean(list.error)}
+            onMore={() => void list.setSize((pages?.length ?? 0) + 1)}
+          />
         )}
       </Popover>
     </>
