@@ -135,7 +135,9 @@ const OrgChart = ({
           {node.name}
         </Link>
       ) : (
-        <strong>{node.name}</strong>
+        <Typography component="strong" sx={{ fontWeight: 600 }}>
+          {node.name}
+        </Typography>
       )}
       {(node.team ?? []).length > 0 && (
         <Typography

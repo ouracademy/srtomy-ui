@@ -24,10 +24,8 @@ describe("formatUsage", () => {
   it("counts against the maximum, or says there is none", () => {
     expect(formatUsage(1, 1, "sedes")).toBe("1 de 1 sede");
     expect(formatUsage(0, 2, "sedes")).toBe("0 de 2 sedes");
-    expect(formatUsage(1, undefined, "personas")).toBe("1 persona, sin límite");
-    expect(formatUsage(0, undefined, "personas")).toBe(
-      "0 personas, sin límite",
-    );
+    expect(formatUsage(1, undefined, "personas")).toBe("Sin límite");
+    expect(formatUsage(0, undefined, "personas")).toBe("Sin límite");
   });
 });
 

@@ -36,12 +36,12 @@ describe("LandingFooter", () => {
     ).toHaveAttribute("href", "/complaints-book");
   });
 
-  it("has a black background and renders without the landing theme around it", () => {
+  it("has the night background and renders without the landing theme around it", () => {
     // next/font defines this variable on <html> in production; jsdom resolves var() now.
     document.documentElement.style.setProperty("--font-sans", "SansStub");
     render(<LandingFooter />);
     const footer = screen.getByRole("contentinfo");
-    expect(getComputedStyle(footer).backgroundColor).toBe("rgb(0, 0, 0)");
+    expect(getComputedStyle(footer).backgroundColor).toBe("rgb(10, 10, 10)");
     expect(getComputedStyle(footer).fontFamily).toContain("SansStub");
   });
 

@@ -1,75 +1,36 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { palette } from "@/app/src/palette";
+import { Band, gutter } from "./Band";
 import { LinkButton } from "./LinkButton";
 import { ProductPreview } from "./ProductPreview";
-import { Wrap } from "@/app/(components)/Section";
 
 export function Hero() {
   return (
-    <Box
-      component="section"
-      sx={{
-        pt: "clamp(40px,7vw,96px)",
-        pb: "clamp(32px,5vw,64px)",
-        backgroundColor: "#F0EEE6",
-      }}
-    >
-      <Wrap>
-        <Box
-          sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 1.25,
-            px: 1.75,
-            py: 0.75,
-            border: "1px solid",
-            borderColor: "primary.main",
-            borderRadius: 999,
-            fontSize: 14,
-            fontWeight: 500,
-          }}
-        >
-          <Box
-            component="span"
-            aria-hidden="true"
-            sx={{
-              width: 10,
-              height: 10,
-              borderRadius: "50%",
-              bgcolor: "secondary.main",
-              border: "1px solid",
-              borderColor: "primary.main",
-            }}
-          />
+    <>
+      <Band sx={{ pt: { xs: 4, md: 9 }, pb: { xs: 6, md: 8 } }}>
+        <Typography sx={{ mb: 2, fontWeight: 600, color: palette.inkSoft }}>
           Software para iglesias
-        </Box>
+        </Typography>
         <Typography
-          variant="h1"
+          component="h1"
           sx={{
-            mt: 3,
-            maxWidth: 1040,
-            fontSize: "clamp(40px,7.4vw,96px)",
-            fontWeight: 900,
-            lineHeight: 1,
-            letterSpacing: "-0.04em",
+            maxWidth: "13ch",
+            fontSize: { xs: 52, md: 88 },
+            fontWeight: 600,
+            lineHeight: 0.98,
+            letterSpacing: "-0.05em",
           }}
         >
-          Administra tu iglesia en{" "}
-          <Box
-            component="span"
-            sx={(theme) => ({
-              boxShadow: `inset 0 -0.2em 0 ${theme.palette.secondary.main}`,
-            })}
-          >
-            un solo lugar
-          </Box>
+          Administra tu iglesia en un solo lugar
         </Typography>
         <Typography
           sx={{
             mt: 3.5,
-            maxWidth: 640,
-            fontSize: "clamp(18px,2vw,22px)",
-            color: "text.secondary",
+            maxWidth: "36em",
+            fontSize: { xs: 18, md: 21 },
+            lineHeight: 1.45,
+            color: palette.inkSoft,
           }}
         >
           Registro de personas, sedes, grupos y ministerios, y eventos y cursos
@@ -81,7 +42,6 @@ export function Hero() {
             size="large"
             variant="contained"
             color="secondary"
-            sx={{ border: "1px solid", borderColor: "primary.main" }}
           >
             Empezar gratis
           </LinkButton>
@@ -89,18 +49,25 @@ export function Hero() {
             href="#precios"
             size="large"
             variant="outlined"
-            color="primary"
-            sx={{ fontWeight: 500 }}
+            color="inherit"
           >
             Ver precios
           </LinkButton>
         </Box>
-        <Typography sx={{ mt: 2, fontSize: 14, color: "text.secondary" }}>
+        <Typography sx={{ mt: 2, fontSize: 14, color: palette.inkSoft }}>
           Funciona en el navegador de tu celular o tu computadora. No instalas
           nada.
         </Typography>
+      </Band>
+      {/* The picture starts on white and ends on the dark band below it. */}
+      <Box
+        sx={{
+          px: gutter,
+          background: `linear-gradient(${palette.paper} 0 34%, ${palette.night} 34%)`,
+        }}
+      >
         <ProductPreview />
-      </Wrap>
-    </Box>
+      </Box>
+    </>
   );
 }

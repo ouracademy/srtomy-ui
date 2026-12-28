@@ -123,6 +123,16 @@ describe("InvitationAccept", () => {
   describe("when the invitation has no name", () => {
     const needsName = { ...invitation, needsName: true };
 
+    it("marks both names as required and says what the mark means", () => {
+      setup({ invitation: needsName, signedIn: true, ready: true });
+
+      expect(
+        screen.getByText("Los campos con * son obligatorios."),
+      ).toBeTruthy();
+      expect(screen.getByLabelText(/Nombre/)).toBeRequired();
+      expect(screen.getByLabelText(/Apellido/)).toBeRequired();
+    });
+
     it("asks for the name and sends it when accepting", async () => {
       const { accept, user } = setup({
         invitation: needsName,
@@ -181,5 +191,6 @@ describe("InvitationAccept", () => {
     setup({ signedIn: true, ready: true });
 
     expect(screen.queryByLabelText(/Apellido/)).toBeNull();
+    expect(screen.queryByText(/son obligatorios/)).toBeNull();
   });
 });

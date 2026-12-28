@@ -56,7 +56,9 @@ describe("BillingView", () => {
     expect(
       screen.getByRole("heading", { name: "Plan y pagos" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Tu plan actual: Gratis")).toBeInTheDocument();
+    expect(screen.getByLabelText("Tu plan actual")).toHaveTextContent(
+      "Tu planGratis",
+    );
     expect(
       screen.getByRole("progressbar", { name: "Personas" }),
     ).toHaveAttribute("aria-valuenow", "100");
@@ -69,10 +71,14 @@ describe("BillingView", () => {
 
     expect(screen.getAllByRole("article")).toHaveLength(3);
     expect(card("Gratis").getByText("Tu plan")).toBeInTheDocument();
-    expect(card("Básico").getByText("S/ 45 al mes")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Básico" }).closest("article"),
+    ).toHaveTextContent("S/ 45 al mes");
     expect(card("Básico").getByText("S/ 450 al año")).toBeInTheDocument();
     expect(card("Básico").getByText("Hasta 150 personas")).toBeInTheDocument();
-    expect(card("Completo").getByText("S/ 99 al mes")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Completo" }).closest("article"),
+    ).toHaveTextContent("S/ 99 al mes");
     expect(card("Completo").getByText("S/ 990 al año")).toBeInTheDocument();
     expect(
       card("Completo").getByText("Personas sin límite"),
@@ -94,8 +100,9 @@ describe("BillingView", () => {
       />,
     );
 
-    expect(screen.getByText("400 personas, sin límite")).toBeInTheDocument();
-    expect(screen.getByText("3 sedes, sin límite")).toBeInTheDocument();
+    const usage = screen.getByLabelText("Tu plan actual");
+    expect(usage).toHaveTextContent("Personas400Sin límite");
+    expect(usage).toHaveTextContent("Sedes3Sin límite");
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
@@ -124,7 +131,9 @@ describe("BillingView", () => {
     (yearlyPrice) => {
       only({ plan: "BASIC", name: "Básico", monthlyPrice: 45, yearlyPrice });
 
-      expect(card("Básico").getByText("S/ 45 al mes")).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: "Básico" }).closest("article"),
+      ).toHaveTextContent("S/ 45 al mes");
       expect(card("Básico").queryByText(/al año/)).not.toBeInTheDocument();
     },
   );

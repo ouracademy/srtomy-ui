@@ -20,6 +20,7 @@ describe("LandingPage", () => {
   it("presents each section under its own heading", () => {
     render(<LandingPage />);
     for (const name of [
+      "Asistencia en minutos, desde el celular",
       "Todo lo que tu iglesia necesita, conectado",
       "Empieza en cuatro pasos",
       "Cada persona ve lo que le corresponde",
@@ -95,8 +96,11 @@ describe("LandingPage", () => {
 
   it("hides the product illustration from assistive technology", () => {
     render(<LandingPage />);
-    expect(
-      screen.getByText("Ana Rojas").closest('[aria-hidden="true"]'),
-    ).not.toBeNull();
+    // Drawn twice: on the desktop picture and on the phone one.
+    const drawn = screen.getAllByText("Servicio dominical");
+    expect(drawn).toHaveLength(2);
+    for (const text of drawn) {
+      expect(text.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
   });
 });

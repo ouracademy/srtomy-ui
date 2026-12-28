@@ -32,7 +32,7 @@ app/
                                SearchField, StatusTag, EmptyState
     organizationTree.ts        The user's tree of nodes (GET /me/organizations): path, church, first node
   (hooks)/                     Shared UI hooks: useDebounce, usePagination, ...
-  landing/                     Public landing (/): sections, content (`content.ts`), the plans read from srtomy-api by the server page (`planCatalog.ts`, `app/(api)/publicPlans.ts`) and its own theme (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
+  landing/                     Public landing (/): sections, content (`content.ts`), the plans read from srtomy-api by the server page (`planCatalog.ts`, `app/(api)/publicPlans.ts`) and the portal theme with bigger buttons (`theme.ts`); `LandingPage` is its client boundary; `LegalLayout` and `LandingFooter` also frame the terms, the privacy policy and the complaints book (whose text lives in each page's `content.ts`)
   e/[slug]/                    The page of an event's or course's link (see it and sign up)
   g/[slug]/                    The public page of a node (church, location, group or ministry)
   invitacion/[token]/          The public page of an invitation (accept it); returnTo.ts decides where to go back after login
@@ -163,7 +163,7 @@ Access works like GCP's IAM, but **comes from positions**: each position of the 
 
 One screen, **Cargos y accesos** (`positions/`), with tabs:
 
-- **Cargos**: the table of positions, with how many permissions each grants and how many people hold it. Each row opens to its permissions by module (`PermissionPicker`, in `app/(components)/`, the same one as when creating a church) and the people who hold it, with their email or «sin cuenta». It warns before changing the permissions of, or deleting, a position that gives access to people with an account. A new position can start from a suggested name (it brings its usual permissions, as a copy) or copy the permissions of another.
+- **Cargos**: the list of positions, with how many permissions each grants and how many people hold it. Each row opens to rename or delete it, to its permissions by module (`PermissionPicker`, in `app/(components)/`, the same one as when creating a church) and the people who hold it, with their email or «sin cuenta». It warns before changing the permissions of, or deleting, a position that gives access to people with an account. A new position can start from a suggested name (it brings its usual permissions, as a copy) or copy the permissions of another.
 - **Personas con acceso** (`AccessManager.tsx`, `AccessList`): read-only, with a filter, and the origin of each access (position and node, group leadership or Owner). It needs `iam.read`.
 - **Propietarios** (`OwnersPanel`): only in the church; added and removed by email.
 
@@ -173,7 +173,7 @@ The person form shows, when a position is chosen, how many permissions it grants
 
 **Queued emails.** The API does not send the email inside the request: it queues it (outbox) with the invitation or the share, and a Cloud Tasks task sends it a few seconds later, retrying if the provider fails. So the normal answer carries `emailStatus: PENDING` («En cola»), not an error; only `FAILED` is a problem («No salió»). The invitations table shows their status (Enviado, En cola, No salió), refreshes itself while one is queued, and offers «Reenviar», which invites the same email again.
 
-**Visibility.** Each node decides who sees its list of people (`memberVisibility`: anyone with the link, the whole church, only members, only leaders) and has a schedule; its basic information and its leaders are always in the church's **Directorio**. The forms edit it with `VisibilityFields` (section «Horario y visibilidad»). The UI does not work out who sees what: the API already sends the empty list and `membersVisible=false` when it applies. `/g/{slug}` is the public page (no session); the API only names known adults and never gives age, phone or email.
+**Visibility.** Each node decides who sees its list of people (`memberVisibility`: anyone with the link, the whole church, only members, only leaders) and has a schedule; its basic information and its leaders are always in the church's **Directorio**. The forms edit it with `VisibilitySection` (section «Visibilidad»); a church or location also gets «Horario» from `VisibilityFields`. The UI does not work out who sees what: the API already sends the empty list and `membersVisible=false` when it applies. `/g/{slug}` is the public page (no session); the API only names known adults and never gives age, phone or email.
 
 **Mi espacio.** `/portal/me` is open to anyone signed in and shows only their own: `GET /me/events` (where they signed up or attended), `GET /me/nodes` (where their linked person is a member or leader), `GET /me/shared-events` and `GET /me/invitations`. Everyone lands there from `/portal` after signing in and opens their node from there; a member's menu (only `org.read` and `events.read`) has no «Cargos y accesos», «Personas» or «Inicio». Each section loads and fails on its own.
 
@@ -201,7 +201,7 @@ There is only one person per church; what changes is where they are and how they
 - **Leading is a position**: there is no leader flag and no `LEADER`. When a church is created, a single position is suggested, «Líder de grupo o ministerio», and a group can have as many as it wants (treasurer, etc.). The directory and the public page show the «Equipo» (whoever holds a position in the node), and «Mis grupos» lists where the person is registered or holds a position.
 - **The node's menu** (`[nodeId]/layout.tsx`): «Inicio», «Personas», «Sedes» or «Grupos», «Eventos y cursos» and «Directorio», and under «Administrar» the node's data, «Cargos y accesos» and «WhatsApp».
 - **Exportar a Excel** (ouracademy/srtomy-ui#244): `PeopleExportButton` reads every page of the list with the filters on screen and downloads `personas-<nodo>-<fecha>.xlsx`, with the same columns the list shows. `AttendanceExportButton`, in the list of the attendance tab, does the same for the event or session on screen: every page of the list with its search, how and when each person came in, and the totals of `AttendanceTotal`, in `asistencia-<evento>-<fecha>.xlsx`. The file is built in the browser (`ExcelExportButton`, `xlsx.ts`, [ADR 0003](adr/0003-xlsx-con-write-excel-file.md)); nothing goes to a URL or a log.
-- **Inicio** (`dashboard/`): cards per status and month-by-month growth from `GET /organizations/{id}/growth`. Those with `members.read` on the node see it.
+- **Inicio** (`dashboard/`): today's events with their attendance (`events.read`), the invitations that failed or expired (`invitations.send`), and figures per status and month-by-month growth from `GET /organizations/{id}/growth`. Those with `members.read` on the node see it.
 
 ## Import rules
 
