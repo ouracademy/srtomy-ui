@@ -44,6 +44,10 @@ const mockTrialChurch = async ({ page }: { page: Page }) => {
   );
 };
 
+// Not the role alone: the «Compiling...» badge of the dev server is a status too.
+const trialNotice = (page: Page) =>
+  page.getByRole("status").filter({ hasText: "Estás probando" });
+
 test.describe(
   "Iglesia › Plan y pagos",
   { tag: "@story", annotation: { type: "issue", description: "#336" } },
@@ -67,7 +71,7 @@ test.describe(
       });
       await item.click();
 
-      await expect(page.getByRole("status")).toHaveText(notice);
+      await expect(trialNotice(page)).toHaveText(notice);
       await expect(page.getByLabel("Tu plan actual")).toContainText("Completo");
 
       const { violations } = await new AxeBuilder({ page })
@@ -83,7 +87,7 @@ test.describe(
       await page.setViewportSize({ width: 360, height: 740 });
       await page.goto(`/portal/${CHURCH_ID}/billing`);
 
-      const status = page.getByRole("status");
+      const status = trialNotice(page);
       await expect(status).toHaveText(notice);
       await expect(status).toBeInViewport({ ratio: 1 });
       // Nothing cut off inside the notice either.
