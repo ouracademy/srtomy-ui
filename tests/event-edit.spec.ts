@@ -87,7 +87,9 @@ test.describe("Eventos › Edición", story, () => {
       page.getByRole("heading", { name: "Servicio Dominical" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Editar", exact: true }).click();
-    await page.getByPlaceholder("Agregar título").fill("Culto de oración");
+    await page
+      .getByRole("textbox", { name: "Nombre" })
+      .fill("Culto de oración");
     await page.getByRole("button", { name: "Guardar", exact: true }).click();
 
     await expect(
@@ -100,9 +102,39 @@ test.describe("Eventos › Edición", story, () => {
       option: "THIS_EVENT",
     });
     expect(putBody?.recurrence).toBeUndefined();
+    await expect(page.getByRole("note")).toBeHidden();
     await expect(
-      page.getByRole("dialog", { name: "Editar el evento" }),
-    ).toBeHidden();
+      page.getByRole("heading", { name: "Servicio Dominical" }),
+    ).toBeVisible();
+  });
+
+  test("guarda todo lo que se cambió en una sola petición", async ({
+    page,
+  }) => {
+    await page.route(`**/organizations/${nodeId}`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ id: nodeId }),
+      }),
+    );
+    await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
+    await page.getByRole("button", { name: "Editar", exact: true }).click();
+    await page
+      .getByRole("textbox", { name: "Nombre" })
+      .fill("Culto de oración");
+    await page.getByRole("combobox", { name: "Lugar" }).fill("Sede central");
+    await page.getByRole("textbox", { name: "Descripción" }).fill("Para todos");
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: /Evento actualizado/ }),
+    ).toBeVisible();
+    expect(putBody).toMatchObject({
+      name: "Culto de oración",
+      address: "Sede central",
+      description: "Para todos",
+    });
   });
 
   test("en una serie pregunta a qué eventos aplicar el cambio", async ({
@@ -111,7 +143,7 @@ test.describe("Eventos › Edición", story, () => {
     repeats = true;
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
     await page.getByRole("button", { name: "Editar", exact: true }).click();
-    await page.getByPlaceholder("Agregar título").fill("Servicio");
+    await page.getByRole("textbox", { name: "Nombre" }).fill("Servicio");
     await page.getByRole("button", { name: "Guardar", exact: true }).click();
 
     const dialog = page.getByRole("dialog", {
@@ -136,48 +168,41 @@ test.describe("Eventos › Edición", story, () => {
     putStatus = 400;
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
     await page.getByRole("button", { name: "Editar", exact: true }).click();
-    await page.getByPlaceholder("Agregar título").fill("Otro nombre");
+    await page.getByRole("textbox", { name: "Nombre" }).fill("Otro nombre");
     await page.getByRole("button", { name: "Guardar", exact: true }).click();
 
     await expect(
       page.getByText("La hora de fin no puede ser anterior a la de inicio"),
     ).toBeVisible();
-    await expect(page.getByPlaceholder("Agregar título")).toBeEnabled();
+    await expect(page.getByRole("textbox", { name: "Nombre" })).toBeEnabled();
   });
 
-  test("el aviso de los correos se ve al empezar a editar", async ({
+  test("el aviso de los correos solo se ve mientras se edita", async ({
     page,
   }) => {
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
+    await expect(page.getByRole("note")).toBeHidden();
+
     await page.getByRole("button", { name: "Editar", exact: true }).click();
-
-    await expect(
-      page
-        .getByRole("dialog", { name: "Editar el evento" })
-        .getByText(/recibirán un correo/),
-    ).toBeVisible();
-  });
-
-  test("quien edita ve el aviso de los correos arriba del evento, sin abrir nada", async ({
-    page,
-  }) => {
-    await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
 
     await expect(page.getByRole("note")).toContainText(/recibirán un correo/);
   });
 
-  test("la X cierra el diálogo y descarta los cambios", async ({ page }) => {
+  test("Cancelar pregunta antes de descartar los cambios", async ({ page }) => {
     await page.goto(`/portal/${nodeId}/event/${eventId}/attendance`);
     await page.getByRole("button", { name: "Editar", exact: true }).click();
-    await page.getByPlaceholder("Agregar título").fill("Descartado");
-    await page.getByRole("button", { name: "Cerrar" }).click();
+    await page.getByRole("textbox", { name: "Nombre" }).fill("Descartado");
+    await page.getByRole("button", { name: "Cancelar" }).click();
 
-    await expect(
-      page.getByRole("dialog", { name: "Editar el evento" }),
-    ).toBeHidden();
+    await page
+      .getByRole("dialog", { name: "¿Descartar los cambios?" })
+      .getByRole("button", { name: "Descartar" })
+      .click();
+
     await expect(
       page.getByRole("heading", { name: "Servicio Dominical" }),
     ).toBeVisible();
+    await expect(page.getByRole("note")).toBeHidden();
     expect(putBody).toBeUndefined();
   });
 });
