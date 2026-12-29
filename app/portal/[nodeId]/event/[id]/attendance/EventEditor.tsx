@@ -12,6 +12,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { FormProvider } from "react-hook-form-mui";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
@@ -35,8 +36,9 @@ type EventEditorProps = Readonly<{
   nodeId: string;
   eventId: string;
   event: EventResponse;
-  // The event was saved: read it again.
-  onSaved: () => void;
+  // The event was saved: read it again. The edit mode stays until it is done,
+  // so the old values do not show again for a moment.
+  onSaved: () => void | Promise<void>;
   children: (editor: EventEditorState) => ReactNode;
 }>;
 
@@ -55,32 +57,81 @@ export const EventEditor = ({
   const [editing, setEditing] = useState(false);
   // Where the focus goes when the fields appear.
   const [focus, setFocus] = useState<EditorField>("name");
+  // Cancelling asks before discarding; so does following a link of the app.
   const [asking, setAsking] = useState(false);
+  const [leavingTo, setLeavingTo] = useState<string | null>(null);
+  const router = useRouter();
 
-  const { form, initial, dirty, submitting, submit, confirmation } =
+  const { form, initial, hasUnsavedChanges, submitting, submit, confirmation } =
     useEventEditor({
       nodeId,
       eventId,
       event,
       close: () => setEditing(false),
-      saved: () => {
+      saved: async () => {
+        try {
+          await onSaved();
+        } catch {
+          // The event is saved; the screen shows it when it is read again.
+        }
         setEditing(false);
-        onSaved();
       },
     });
 
   // The focus goes where the person asked, once the fields are on the screen.
+  // The place and the speakers are lists whose input may not take it from the
+  // form, so it is also given by id.
   useEffect(() => {
-    if (editing) form.setFocus(focus);
+    if (!editing) return;
+    form.setFocus(focus);
+    if (focus === "address" || focus === "speakers") {
+      document.getElementById(`event-${focus}`)?.focus();
+    }
   }, [editing, focus, form]);
 
-  // Closing the tab or reloading would lose the changes.
+  // Closing the tab or reloading would lose the changes, and so would following
+  // a link of the app (the browser does not warn about those). The back button
+  // of the browser is not covered.
   useEffect(() => {
-    if (!editing || !dirty) return;
-    const warn = (leaving: BeforeUnloadEvent) => leaving.preventDefault();
+    if (!editing) return;
+    const warn = (leaving: BeforeUnloadEvent) => {
+      if (hasUnsavedChanges()) leaving.preventDefault();
+    };
+    const intercept = (click: MouseEvent) => {
+      const link =
+        click.target instanceof Element
+          ? click.target.closest("a[href]")
+          : null;
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        click.defaultPrevented ||
+        click.button !== 0 ||
+        click.metaKey ||
+        click.ctrlKey ||
+        click.shiftKey ||
+        click.altKey ||
+        link.target === "_blank" ||
+        link.hasAttribute("download")
+      ) {
+        return;
+      }
+      const to = new URL(link.href, window.location.href);
+      const sameScreen =
+        to.pathname === window.location.pathname &&
+        to.search === window.location.search;
+      if (to.origin !== window.location.origin || sameScreen) return;
+      if (!hasUnsavedChanges()) return;
+      click.preventDefault();
+      click.stopPropagation();
+      setLeavingTo(to.pathname + to.search + to.hash);
+    };
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [editing, dirty]);
+    document.addEventListener("click", intercept, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", intercept, true);
+    };
+  }, [editing, hasUnsavedChanges]);
 
   const start = (field: EditorField = "name") => {
     form.reset(initial);
@@ -94,7 +145,18 @@ export const EventEditor = ({
     setEditing(false);
   };
 
-  const cancel = () => (dirty ? setAsking(true) : discard());
+  const keepEditing = () => {
+    setAsking(false);
+    setLeavingTo(null);
+  };
+
+  const leave = () => {
+    discard();
+    if (leavingTo) router.push(leavingTo);
+    setLeavingTo(null);
+  };
+
+  const cancel = () => (hasUnsavedChanges() ? setAsking(true) : discard());
 
   const buttons = (
     <>
@@ -148,7 +210,7 @@ export const EventEditor = ({
           )}
         </Box>
       )}
-      <Dialog open={asking} onClose={() => setAsking(false)}>
+      <Dialog open={asking || leavingTo !== null} onClose={keepEditing}>
         <DialogTitle>¿Descartar los cambios?</DialogTitle>
         <DialogContent>
           <DialogContentText>
@@ -156,8 +218,8 @@ export const EventEditor = ({
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setAsking(false)}>Seguir editando</Button>
-          <Button color="error" onClick={discard}>
+          <Button onClick={keepEditing}>Seguir editando</Button>
+          <Button color="error" onClick={leave}>
             Descartar
           </Button>
         </DialogActions>

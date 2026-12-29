@@ -24,7 +24,7 @@ type EventEditorOptions = Readonly<{
   // Nothing needed saving: the screen can leave the edit mode.
   close: () => void;
   // The event was saved: read it again and leave the edit mode.
-  saved: () => void;
+  saved: () => void | Promise<void>;
 }>;
 
 // The first message of the form, for the snackbar when it cannot be saved.
@@ -54,8 +54,9 @@ export const useEventEditor = ({
   });
   const repeats = Boolean(event.recurrence);
   const [pending, setPending] = useState<EventDetailFormData | null>(null);
-  // Anything that would be lost by leaving.
-  const dirty = hasChanges(initial, form.watch());
+  // Anything that would be lost by leaving. Asked when leaving, not watched, so
+  // typing does not render the whole screen again.
+  const hasUnsavedChanges = () => hasChanges(initial, form.getValues());
 
   const saveEvent = useSaveEvent({ nodeId, eventId, initial, repeats, saved });
   const save = async (values: EventDetailFormData, option: EditOption) => {
@@ -104,7 +105,7 @@ export const useEventEditor = ({
   return {
     form,
     initial,
-    dirty,
+    hasUnsavedChanges,
     submitting: form.formState.isSubmitting,
     submit: () => void submitForm(),
     confirmation,

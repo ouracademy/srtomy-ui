@@ -88,19 +88,18 @@ export const DetailTab = ({
           {editing && event.parentEventId && (
             <EventEntryCard parentTitle={event.parentTitle} />
           )}
-          {event.parentEventId ? (
-            <ContainerNotice nodeId={nodeId} event={event} />
-          ) : (
-            !isRecurrent && (
-              <ProgramSection
-                nodeId={nodeId}
-                event={event}
-                canAdd={can("events.write")}
-                canConfigureRegistration={can("registrations.configure")}
-                onChanged={onChanged}
-              />
-            )
-          )}
+          {event.parentEventId
+            ? // While editing, the entry card says how the sub-event is entered.
+              !editing && <ContainerNotice nodeId={nodeId} event={event} />
+            : !isRecurrent && (
+                <ProgramSection
+                  nodeId={nodeId}
+                  event={event}
+                  canAdd={can("events.write")}
+                  canConfigureRegistration={can("registrations.configure")}
+                  onChanged={onChanged}
+                />
+              )}
           {can("registrations.read") && hasOwnRegistration && (
             <RegistrationList
               eventId={eventId}

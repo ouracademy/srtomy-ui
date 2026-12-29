@@ -155,6 +155,7 @@ describe("DetailTab", () => {
   it("asks how a sub-event is entered only while editing it", () => {
     setup({ ...base, parentEventId: "mega", parentTitle: "Congreso" });
     expect(screen.queryByTestId("entry")).toBeNull();
+    expect(screen.getByTestId("container")).toBeInTheDocument();
     cleanup();
 
     setup(
@@ -163,6 +164,8 @@ describe("DetailTab", () => {
       true,
     );
     expect(screen.getByTestId("entry")).toHaveTextContent("Congreso");
+    // The notice would contradict the entry mode that is being chosen.
+    expect(screen.queryByTestId("container")).toBeNull();
     cleanup();
 
     setup(base, ["events.write"], true);
