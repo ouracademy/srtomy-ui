@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { FormContainer } from "react-hook-form-mui";
 import { afterEach, describe, expect, it } from "vitest";
 import { emptySocialLinks } from "@/app/(components)/SocialLinks";
@@ -46,6 +46,22 @@ describe("SocialLinksSection", () => {
       (screen.getByRole("textbox", { name: "Instagram" }) as HTMLInputElement)
         .value,
     ).toBe("https://instagram.com/jovenes");
+  });
+
+  it("marks each field with the icon of its network, without changing its name", () => {
+    setup();
+
+    for (const [name, icon] of [
+      ["Sitio web", "LanguageIcon"],
+      ["Facebook", "FacebookIcon"],
+      ["Instagram", "InstagramIcon"],
+      ["YouTube", "YouTubeIcon"],
+      ["TikTok", "MusicNoteIcon"],
+    ] as const) {
+      const field = screen.getByRole("textbox", { name }).parentElement;
+      expect(field).not.toBeNull();
+      expect(within(field as HTMLElement).getByTestId(icon)).toBeTruthy();
+    }
   });
 
   it("cannot be edited when disabled", () => {
