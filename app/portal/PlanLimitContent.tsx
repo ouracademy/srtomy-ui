@@ -11,8 +11,8 @@ import { planThatSolves } from "./planThatSolves";
 
 type PlanLimitContentProps = Readonly<{
   limit: PlanLimit;
-  // The node the person is on; without it there is no plan to show or to manage.
-  nodeId: string | undefined;
+  // The church that has the plan; without it there is no plan to show or manage.
+  churchId: string | undefined;
   reasonId?: string;
   // Called when the person goes to «Plan y pagos».
   onSeePlans?: () => void;
@@ -24,19 +24,19 @@ type PlanLimitContentProps = Readonly<{
 // do about it. Apart from the dialog so that other places can show the same.
 export const PlanLimitContent = ({
   limit,
-  nodeId,
+  churchId,
   reasonId,
   onSeePlans,
   dismiss,
 }: PlanLimitContentProps) => {
-  const { can, isKnown } = usePermissions(nodeId);
+  const { can, isKnown } = usePermissions(churchId);
   // The reason is enough if this read fails: no toast of the portal on top.
-  const { data: billing } = useGetOrganizationsByIdBilling(nodeId ?? "", {
-    swr: { enabled: Boolean(nodeId), onError: () => undefined },
+  const { data: billing } = useGetOrganizationsByIdBilling(churchId ?? "", {
+    swr: { enabled: Boolean(churchId), onError: () => undefined },
   });
   const plan = billing && planThatSolves(billing, limit.code);
   const currency = billing?.currency ?? "PEN";
-  const known = Boolean(nodeId) && isKnown;
+  const known = Boolean(churchId) && isKnown;
   const canPay = known && can("billing.manage");
 
   return (
@@ -65,7 +65,7 @@ export const PlanLimitContent = ({
           <Button
             variant="contained"
             component={NextLink}
-            href={`/portal/${nodeId}/billing`}
+            href={`/portal/${churchId}/billing`}
             onClick={onSeePlans}
           >
             Ver planes

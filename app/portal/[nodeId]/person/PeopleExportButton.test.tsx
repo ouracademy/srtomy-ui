@@ -5,6 +5,9 @@ import {
   itHidesTheExportWithoutPermission,
   trackDownloads,
 } from "@/app/(components)/trackDownloads.test-utils";
+import { SnackbarContext } from "@/app/(components)/SnackbarContext";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
+import { planError } from "@/app/portal/planError.test-utils";
 import { PeopleExportButton } from "./PeopleExportButton";
 
 const api = vi.hoisted(() => ({
@@ -72,5 +75,31 @@ describe("PeopleExportButton", () => {
       },
     ]);
     vi.useRealTimers();
+  });
+
+  it.each([
+    ["leaves a limit of the plan to its dialog", true, 0],
+    ["says it could not export with the flag of plans off", false, 1],
+  ])("%s", async (_, plansOn, messages) => {
+    const showMessage = vi.fn();
+    api.getPeople.mockRejectedValue(planError("Sin cupo"));
+    render(
+      <FlagsProvider values={{ release_plans_and_payments: plansOn }}>
+        <SnackbarContext.Provider value={{ message: "", showMessage }}>
+          <PeopleExportButton
+            nodeId="n1"
+            searchText=""
+            memberState={undefined}
+          />
+        </SnackbarContext.Provider>
+      </FlagsProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Exportar a Excel" });
+
+    await userEvent.click(button);
+
+    await waitFor(() => expect(api.getPeople).toHaveBeenCalled());
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(showMessage).toHaveBeenCalledTimes(messages);
   });
 });

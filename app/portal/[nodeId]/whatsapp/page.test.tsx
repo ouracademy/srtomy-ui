@@ -1,6 +1,10 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SnackbarContext } from "@/app/(components)/SnackbarContext";
+import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
+import { planError } from "@/app/portal/planError.test-utils";
 import WhatsAppPage from "./page";
 
 const hooks = vi.hoisted(() => ({
@@ -19,7 +23,10 @@ const hooks = vi.hoisted(() => ({
   refreshInterval: undefined as
     ((latest?: { status?: string }) => number) | undefined,
   search: "",
+  setupLink: vi.fn(),
+  linkCode: vi.fn(),
 }));
+const showMessage = vi.fn();
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(hooks.search),
@@ -47,10 +54,10 @@ vi.mock("@/app/(api)/generated", () => ({
     ...hooks.link,
     mutate: vi.fn(),
   }),
-  postOrganizationsByIdWhatsappSetupLink: vi.fn(),
+  postOrganizationsByIdWhatsappSetupLink: hooks.setupLink,
   postOrganizationsByIdWhatsappTemplates: vi.fn(),
   putOrganizationsByIdWhatsappAgent: vi.fn(),
-  postOrganizationsByIdWhatsappLinkCode: vi.fn(),
+  postOrganizationsByIdWhatsappLinkCode: hooks.linkCode,
   deleteOrganizationsByIdWhatsapp: vi.fn(),
   deleteOrganizationsByIdWhatsappLink: vi.fn(),
 }));
@@ -59,13 +66,17 @@ vi.mock("@/app/(components)/ResourceError", () => ({
   ResourceError: () => <p>Error al cargar</p>,
 }));
 
-const renderPage = async () => {
+const renderPage = async (plansOn = false) => {
   const params = Promise.resolve({ nodeId: "n1" });
   await act(async () => {
     render(
-      <Suspense fallback={null}>
-        <WhatsAppPage params={params} />
-      </Suspense>,
+      <FlagsProvider values={{ release_plans_and_payments: plansOn }}>
+        <SnackbarContext.Provider value={{ message: "", showMessage }}>
+          <Suspense fallback={null}>
+            <WhatsAppPage params={params} />
+          </Suspense>
+        </SnackbarContext.Provider>
+      </FlagsProvider>,
     );
     await params;
   });
@@ -82,6 +93,9 @@ beforeEach(() => {
   hooks.connectionEnabled = [];
   hooks.refreshInterval = undefined;
   hooks.search = "";
+  hooks.setupLink.mockReset();
+  hooks.linkCode.mockReset();
+  showMessage.mockReset();
 });
 afterEach(() => {
   cleanup();
@@ -143,6 +157,32 @@ describe("WhatsAppPage", () => {
     await renderPage();
 
     expect(await screen.findByText("Error al cargar")).toBeTruthy();
+  });
+
+  describe("when the plan does not allow it", () => {
+    const press = async (name: string, plansOn: boolean) => {
+      hooks.permissions = new Set(["org.update"]);
+      hooks.setupLink.mockRejectedValue(planError("Sin cupo"));
+      hooks.linkCode.mockRejectedValue(planError("Sin cupo"));
+      await renderPage(plansOn);
+      await userEvent.click(await screen.findByRole("button", { name }));
+    };
+
+    it.each([
+      ["connecting", "Conectar WhatsApp", hooks.setupLink],
+      ["asking for a code", "Obtener código", hooks.linkCode],
+    ])("leaves the reason to the dialog when %s", async (_, name, request) => {
+      await press(name, true);
+
+      await waitFor(() => expect(request).toHaveBeenCalledOnce());
+      expect(showMessage).not.toHaveBeenCalled();
+    });
+
+    it("says the reason itself with the flag of plans off", async () => {
+      await press("Conectar WhatsApp", false);
+
+      await waitFor(() => expect(showMessage).toHaveBeenCalledWith("Sin cupo"));
+    });
   });
 
   describe("coming back from the registration", () => {
