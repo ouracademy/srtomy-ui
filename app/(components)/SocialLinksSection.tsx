@@ -1,8 +1,8 @@
 "use client";
 
 import { Box } from "@mui/material";
-import { TextFieldElement } from "react-hook-form-mui";
 import { FormSection } from "./FormSection";
+import { SocialLinkField } from "./SocialLinkField";
 import { socialLinkFields } from "./SocialLinks";
 
 type SocialLinksSectionProps = Readonly<{
@@ -31,12 +31,12 @@ export const SocialLinksSection = ({
       }}
     >
       {socialLinkFields.map(({ name, label, placeholder }) => (
-        <TextFieldElement
+        <SocialLinkField
           key={name}
-          name={`${prefix}.${name}`}
+          path={`${prefix}.${name}`}
+          name={name}
           label={label}
           placeholder={placeholder}
-          fullWidth
           disabled={disabled}
         />
       ))}
