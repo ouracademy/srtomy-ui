@@ -10,7 +10,6 @@ import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import {
   Box,
   Button,
-  ButtonBase,
   Chip,
   IconButton,
   Menu,
@@ -19,22 +18,28 @@ import {
   Typography,
 } from "@mui/material";
 import { useState, type ReactNode } from "react";
-import { EditableLabel } from "./EditableLabel";
+import { TextFieldElement, useFormContext } from "react-hook-form-mui";
+import { EventPlaceField } from "@/app/(components)/EventPlaceAndSpeakers";
+import { eventRange } from "@/app/(components)/eventRange";
+import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
+import { EventDatePopover } from "./EventDatePopover";
+import { EventHoursPopover } from "./EventHoursPopover";
 import { accessLabel, dateRangeLabel, hoursLabel } from "./eventSummary";
 
 type EventHeroProps = Readonly<{
+  nodeId: string;
   event: EventResponse;
   // Who can open it through its link; unknown to who cannot manage the event.
   generalAccess?: string;
   canEdit: boolean;
   canDelete: boolean;
+  // The screen is being edited: the name, the date, the hours and the place are
+  // fields of its form (the header must be inside it).
+  editing: boolean;
   onEdit: () => void;
-  // The date and the hours open a small card hanging from them, to change them.
-  onEditDate: (chip: HTMLElement) => void;
-  onEditHours: (chip: HTMLElement) => void;
-  onEditPlace: (chip: HTMLElement) => void;
-  // The name opens a small card too.
-  onEditTitle: (title: HTMLElement) => void;
+  // Cancel and save, in place of the usual buttons while editing. On a narrow
+  // screen they are at the bottom, so there is nothing here.
+  editActions?: ReactNode;
   onDelete: () => void;
   // The "Compartir" button, which brings its own dialog.
   share?: ReactNode;
@@ -54,41 +59,97 @@ const courseColor = "#4338CA";
 const eventColor = "#0F766E";
 const dotSx = { width: 8, height: 8, borderRadius: "50%" } as const;
 
+// The name, the date, the hours and the place of the event as fields of the
+// form of the screen. The date and the hours open a small card, which only
+// changes the form; they show what the form says, not what was saved.
+const HeroFields = ({
+  nodeId,
+  event,
+}: Readonly<{ nodeId: string; event: EventResponse }>) => {
+  const { watch } = useFormContext<EventDetailFormData>();
+  const [card, setCard] = useState<{
+    field: "date" | "hours";
+    anchor: HTMLElement;
+  } | null>(null);
+  const { start, end } = eventRange(watch());
+  const open =
+    (field: "date" | "hours") => (click: React.MouseEvent<HTMLElement>) =>
+      setCard({ field, anchor: click.currentTarget });
+
+  return (
+    <Stack spacing={2}>
+      <TextFieldElement
+        name="name"
+        fullWidth
+        placeholder="Nombre del evento"
+        slotProps={{ htmlInput: { "aria-label": "Nombre" } }}
+        sx={{
+          "& .MuiInputBase-root": {
+            bgcolor: "background.paper",
+            borderRadius: 3,
+            fontWeight: 700,
+            fontSize: { xs: "1.5rem", md: "2.25rem" },
+          },
+        }}
+      />
+      <Stack
+        direction="row"
+        spacing={1.25}
+        useFlexGap
+        sx={{ flexWrap: "wrap" }}
+      >
+        <Chip
+          icon={<CalendarMonthIcon />}
+          label={dateRangeLabel(start, end)}
+          onClick={open("date")}
+          sx={pillSx}
+        />
+        <Chip
+          icon={<AccessTimeIcon />}
+          label={hoursLabel(start, end) || "Sin hora"}
+          onClick={open("hours")}
+          sx={pillSx}
+        />
+      </Stack>
+      <Box sx={{ maxWidth: 480 }}>
+        <Stack spacing={0.5}>
+          <EventPlaceField nodeId={nodeId} />
+        </Stack>
+      </Box>
+      {card?.field === "date" && (
+        <EventDatePopover
+          event={event}
+          anchor={card.anchor}
+          close={() => setCard(null)}
+        />
+      )}
+      {card?.field === "hours" && (
+        <EventHoursPopover anchor={card.anchor} close={() => setCard(null)} />
+      )}
+    </Stack>
+  );
+};
+
 // The top of the event: a colored band with its name, when and where it is,
-// and what can be done with it. The date, the hours and the place open a small
-// card to change them.
+// and what can be done with it. When the screen is edited, the name, the date,
+// the hours and the place become fields.
 export const EventHero = ({
+  nodeId,
   event,
   generalAccess,
   canEdit,
   canDelete,
+  editing,
   onEdit,
-  onEditDate,
-  onEditHours,
-  onEditPlace,
-  onEditTitle,
+  editActions,
   onDelete,
   share,
 }: EventHeroProps) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const access = accessLabel(generalAccess);
   const kindColor = event.isACourse ? courseColor : eventColor;
-  const pill = (
-    icon: ReactNode,
-    label: string,
-    open: (chip: HTMLElement) => void = onEdit,
-  ) => (
-    <Chip
-      icon={icon as React.ReactElement}
-      label={canEdit ? <EditableLabel>{label}</EditableLabel> : label}
-      sx={pillSx}
-      {...(canEdit
-        ? {
-            onClick: (click: React.MouseEvent<HTMLElement>) =>
-              open(click.currentTarget),
-          }
-        : {})}
-    />
+  const pill = (icon: ReactNode, label: string) => (
+    <Chip icon={icon as React.ReactElement} label={label} sx={pillSx} />
   );
 
   return (
@@ -146,102 +207,89 @@ export const EventHero = ({
             flexWrap: "wrap",
           }}
         >
-          {share}
-          {canEdit && (
-            <Button
-              variant="contained"
-              startIcon={<EditIcon />}
-              onClick={onEdit}
-              sx={{ height: 44, borderRadius: 3 }}
-            >
-              Editar
-            </Button>
-          )}
-          {canDelete && (
+          {editing ? (
+            editActions
+          ) : (
             <>
-              <IconButton
-                aria-label="Más acciones"
-                aria-haspopup="menu"
-                onClick={(click) => setAnchor(click.currentTarget)}
-                sx={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 3,
-                  border: 1,
-                  borderColor: "divider",
-                  bgcolor: "background.paper",
-                }}
-              >
-                <MoreHorizIcon />
-              </IconButton>
-              <Menu
-                anchorEl={anchor}
-                open={Boolean(anchor)}
-                onClose={() => setAnchor(null)}
-              >
-                <MenuItem
-                  onClick={() => {
-                    setAnchor(null);
-                    onDelete();
-                  }}
-                  sx={{ color: "error.main" }}
+              {share}
+              {canEdit && (
+                <Button
+                  variant="contained"
+                  startIcon={<EditIcon />}
+                  onClick={onEdit}
+                  sx={{ height: 44, borderRadius: 3 }}
                 >
-                  Eliminar
-                </MenuItem>
-              </Menu>
+                  Editar
+                </Button>
+              )}
+              {canDelete && (
+                <>
+                  <IconButton
+                    aria-label="Más acciones"
+                    aria-haspopup="menu"
+                    onClick={(click) => setAnchor(click.currentTarget)}
+                    sx={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 3,
+                      border: 1,
+                      borderColor: "divider",
+                      bgcolor: "background.paper",
+                    }}
+                  >
+                    <MoreHorizIcon />
+                  </IconButton>
+                  <Menu
+                    anchorEl={anchor}
+                    open={Boolean(anchor)}
+                    onClose={() => setAnchor(null)}
+                  >
+                    <MenuItem
+                      onClick={() => {
+                        setAnchor(null);
+                        onDelete();
+                      }}
+                      sx={{ color: "error.main" }}
+                    >
+                      Eliminar
+                    </MenuItem>
+                  </Menu>
+                </>
+              )}
             </>
           )}
         </Stack>
       </Stack>
-      <Stack spacing={2}>
-        <Typography
-          variant="h3"
-          component="h1"
-          sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}
-        >
-          {canEdit ? (
-            <ButtonBase
-              onClick={(click) => onEditTitle(click.currentTarget)}
-              sx={{
-                font: "inherit",
-                letterSpacing: "inherit",
-                textAlign: "left",
-                textDecoration: "underline dashed",
-                textDecorationColor: "rgba(0, 0, 0, 0.35)",
-                textUnderlineOffset: "0.15em",
-                borderRadius: 1,
-              }}
-            >
-              {event.title}
-            </ButtonBase>
-          ) : (
-            event.title
-          )}
-        </Typography>
-        <Stack
-          direction="row"
-          spacing={1.25}
-          useFlexGap
-          sx={{
-            flexWrap: "wrap",
-          }}
-        >
-          {pill(
-            <CalendarMonthIcon />,
-            dateRangeLabel(event.start, event.end),
-            onEditDate,
-          )}
-          {event.start &&
-            event.end &&
-            pill(
-              <AccessTimeIcon />,
-              hoursLabel(event.start, event.end),
-              onEditHours,
+      {editing ? (
+        <HeroFields nodeId={nodeId} event={event} />
+      ) : (
+        <Stack spacing={2}>
+          <Typography
+            variant="h3"
+            component="h1"
+            sx={{ fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}
+          >
+            {event.title}
+          </Typography>
+          <Stack
+            direction="row"
+            spacing={1.25}
+            useFlexGap
+            sx={{
+              flexWrap: "wrap",
+            }}
+          >
+            {pill(
+              <CalendarMonthIcon />,
+              dateRangeLabel(event.start, event.end),
             )}
-          {event.address &&
-            pill(<PlaceOutlinedIcon />, event.address, onEditPlace)}
+            {event.start &&
+              event.end &&
+              pill(<AccessTimeIcon />, hoursLabel(event.start, event.end))}
+            {event.address && pill(<PlaceOutlinedIcon />, event.address)}
+          </Stack>
         </Stack>
-      </Stack>
+      )}
     </Box>
   );
 };

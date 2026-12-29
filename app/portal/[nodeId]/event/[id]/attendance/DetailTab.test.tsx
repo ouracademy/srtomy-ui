@@ -1,6 +1,5 @@
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DetailTab } from "./DetailTab";
 
@@ -10,19 +9,39 @@ vi.mock("./CompleteEventCard", () => ({
 vi.mock("./EventDescriptionCard", () => ({
   EventDescriptionCard: ({
     canEdit,
+    editing,
     event,
   }: {
     canEdit: boolean;
+    editing: boolean;
     event: EventResponse;
   }) => (
-    <div data-testid="description" data-can-edit={String(canEdit)}>
+    <div
+      data-testid="description"
+      data-can-edit={String(canEdit)}
+      data-editing={String(editing)}
+    >
       {event.description}
     </div>
   ),
 }));
-vi.mock("./EventSpeakersPopover", () => ({
-  EventSpeakersPopover: () => (
-    <div role="dialog" aria-label="Cambiar los ponentes" />
+vi.mock("./SpeakersCard", () => ({
+  SpeakersCard: ({
+    speakers,
+    editing,
+  }: {
+    speakers: { fullName?: string }[];
+    editing?: boolean;
+  }) =>
+    speakers.length > 0 || editing ? (
+      <section aria-label="Ponentes" data-editing={String(Boolean(editing))}>
+        {speakers.map((speaker) => speaker.fullName).join(", ")}
+      </section>
+    ) : null,
+}));
+vi.mock("./EventEntryCard", () => ({
+  EventEntryCard: ({ parentTitle }: { parentTitle?: string }) => (
+    <div data-testid="entry">{parentTitle}</div>
   ),
 }));
 vi.mock("./ProgramSection", () => ({
@@ -56,6 +75,7 @@ const base: EventResponse = {
 const setup = (
   event: EventResponse,
   allowed: string[] = ["events.write", "registrations.read"],
+  editing = false,
 ) =>
   render(
     <DetailTab
@@ -64,6 +84,8 @@ const setup = (
       event={event}
       can={((permission: string) => allowed.includes(permission)) as never}
       onChanged={vi.fn()}
+      editing={editing}
+      onEdit={vi.fn()}
     />,
   );
 
@@ -105,28 +127,49 @@ describe("DetailTab", () => {
     );
   });
 
-  it("opens the card to change the speakers from their chips, for whoever can change the event", async () => {
-    const event = {
-      ...base,
-      speakers: [{ id: "s1", fullName: "Sarah Mitchell" }],
-    };
-    setup(event, ["events.write"]);
-
-    await userEvent.click(
-      screen.getByRole("button", { name: /Sarah Mitchell/ }),
+  it("hands the edit mode to the description and to the speakers", () => {
+    setup(
+      { ...base, speakers: [{ id: "s1", fullName: "Sarah Mitchell" }] },
+      ["events.write"],
+      true,
     );
 
+    expect(screen.getByTestId("description")).toHaveAttribute(
+      "data-editing",
+      "true",
+    );
+    expect(screen.getByRole("region", { name: "Ponentes" })).toHaveAttribute(
+      "data-editing",
+      "true",
+    );
+  });
+
+  it("shows the speakers card while editing, even without speakers", () => {
+    setup(base, ["events.write"], true);
+
     expect(
-      screen.getByRole("dialog", { name: "Cambiar los ponentes" }),
+      screen.getByRole("region", { name: "Ponentes" }),
     ).toBeInTheDocument();
   });
 
-  it("does not open it for whoever cannot change the event", () => {
-    setup({ ...base, speakers: [{ id: "s1", fullName: "Sarah Mitchell" }] }, [
-      "registrations.read",
-    ]);
+  it("asks how a sub-event is entered only while editing it", () => {
+    setup({ ...base, parentEventId: "mega", parentTitle: "Congreso" });
+    expect(screen.queryByTestId("entry")).toBeNull();
+    expect(screen.getByTestId("container")).toBeInTheDocument();
+    cleanup();
 
-    expect(screen.queryByRole("button", { name: /Sarah Mitchell/ })).toBeNull();
+    setup(
+      { ...base, parentEventId: "mega", parentTitle: "Congreso" },
+      ["events.write"],
+      true,
+    );
+    expect(screen.getByTestId("entry")).toHaveTextContent("Congreso");
+    // The notice would contradict the entry mode that is being chosen.
+    expect(screen.queryByTestId("container")).toBeNull();
+    cleanup();
+
+    setup(base, ["events.write"], true);
+    expect(screen.queryByTestId("entry")).toBeNull();
   });
 
   it("puts the speakers above the notices", () => {

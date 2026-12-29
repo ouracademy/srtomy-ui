@@ -1,23 +1,33 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { eventRange } from "@/app/(components)/eventRange";
 import { EventDatePopover } from "./EventDatePopover";
 import {
-  itBehavesLikeAnEventCard,
+  chip,
   oneOff,
-  openCard,
   putEventsById,
-  resetCardTests,
-  saveForAllEvents,
+  renderInForm,
+  resetEditorTests,
   series,
   type Person,
-} from "./eventCard.test-utils";
+} from "./eventEditor.test-utils";
+import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 
 vi.mock("@/app/(api)/generated", () => ({
   putEventsById: (...args: unknown[]) => putEventsById(...args),
   useGetEventsById: () => ({ data: undefined }),
 }));
 
-resetCardTests();
+resetEditorTests();
+
+const open = (event: EventResponse) => {
+  const close = vi.fn();
+  const form = renderInForm(
+    <EventDatePopover event={event} anchor={chip()} close={close} />,
+    event,
+  );
+  return { ...form, close };
+};
 
 // What a person does to move the start to another day of the month.
 const typeStartDay = async (user: Person, day: string) => {
@@ -26,18 +36,13 @@ const typeStartDay = async (user: Person, day: string) => {
   await user.keyboard(day);
 };
 
-const moveDay = (user: Person) => typeStartDay(user, "10");
-
 describe("EventDatePopover", () => {
-  itBehavesLikeAnEventCard({
-    Card: EventDatePopover,
-    name: "Cambiar la fecha",
-    change: moveDay,
-  });
-
   it("asks for the day the event starts, the day it ends and how it repeats", () => {
-    openCard(EventDatePopover, oneOff);
+    open(oneOff);
 
+    expect(
+      screen.getByRole("dialog", { name: "Cambiar la fecha" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Fecha" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Hasta" })).toBeInTheDocument();
     expect(
@@ -46,20 +51,29 @@ describe("EventDatePopover", () => {
     expect(screen.queryByLabelText("Hora de inicio")).toBeNull();
   });
 
-  it("moves the day of the event and keeps its hours", async () => {
-    const { user, saved } = openCard(EventDatePopover, oneOff);
+  it("moves the day in the form and keeps its hours, without saving", async () => {
+    const { user, values } = open(oneOff);
 
-    await moveDay(user);
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await typeStartDay(user, "10");
 
-    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
-    const body = putEventsById.mock.calls[0]?.[1];
-    expect(body.startTime).toMatch(/^2026-02-10T15:00:00/);
-    expect(body.endTime).toMatch(/^2026-02-10T17:00:00/);
+    const { start, end } = eventRange(values());
+    expect(start).toEqual(new Date(2026, 1, 10, 15, 0));
+    expect(end).toEqual(new Date(2026, 1, 10, 17, 0));
+    expect(putEventsById).not.toHaveBeenCalled();
   });
 
-  it("shows the end of an event that repeats but does not let it change", async () => {
-    const { user, saved } = openCard(EventDatePopover, series);
+  it("closes with «Aceptar», which keeps what was changed", async () => {
+    const { user, values, close } = open(oneOff);
+
+    await typeStartDay(user, "10");
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(values().date).toEqual(new Date(2026, 1, 10, 15, 0));
+  });
+
+  it("shows the end of an event that repeats but does not let it change", () => {
+    open(series);
 
     const end = screen.getByRole("group", { name: "Hasta" });
     for (const part of within(end).getAllByRole("spinbutton")) {
@@ -70,71 +84,28 @@ describe("EventDatePopover", () => {
         "Una serie dura un día. Al guardar eliges a cuáles eventos aplica.",
       ),
     ).toBeInTheDocument();
-
-    await moveDay(user);
-    await saveForAllEvents(user);
-
-    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
-    const body = putEventsById.mock.calls[0]?.[1];
-    expect(body.startTime).toMatch(/^2026-02-10T15:00:00/);
-    expect(body.endTime).toMatch(/^2026-02-10T17:00:00/);
   });
 
   it("makes an event repeat from here", async () => {
-    const { user, saved } = openCard(EventDatePopover, oneOff);
+    const { user, values } = open(oneOff);
 
     await user.click(screen.getByRole("combobox", { name: "Se repite" }));
     await user.click(screen.getByRole("option", { name: "Todos los días" }));
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
-    expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
-      option: "THIS_EVENT",
-      recurrence: { frequency: "DAILY" },
-    });
-  });
-
-  it("changes how a series repeats and asks which events it reaches", async () => {
-    const { user, saved } = openCard(EventDatePopover, series);
-
-    await user.click(screen.getByRole("combobox", { name: "Se repite" }));
-    await user.click(screen.getByRole("option", { name: "Todos los días" }));
-    await saveForAllEvents(user);
-
-    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
-    expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
-      option: "ALL_EVENTS",
-      recurrence: { frequency: "DAILY" },
-    });
-  });
-
-  it("explains how to stop a series instead of saving no repetition", async () => {
-    const { user, showMessage } = openCard(EventDatePopover, series);
-
-    await user.click(screen.getByRole("combobox", { name: "Se repite" }));
-    await user.click(screen.getByRole("option", { name: "No se repite" }));
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    expect(showMessage).toHaveBeenCalledWith(
-      expect.stringContaining("elimina"),
-    );
-    expect(putEventsById).not.toHaveBeenCalled();
-    expect(screen.queryByRole("radio")).toBeNull();
+    expect(values().recurrence.frequency).toBe("DAILY");
   });
 
   it("does not offer to repeat a sub-event", () => {
-    openCard(EventDatePopover, {
+    open({
       ...oneOff,
       parentEventId: "55555555-5555-5555-5555-555555555555",
     });
 
     expect(screen.queryByRole("combobox", { name: "Se repite" })).toBeNull();
   });
-});
 
-describe("EventDatePopover required fields", () => {
   it("marks both days, not how it repeats, and says what the asterisk means", () => {
-    openCard(EventDatePopover, oneOff);
+    open(oneOff);
 
     for (const name of ["Fecha", "Hasta"]) {
       expect(

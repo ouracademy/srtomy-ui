@@ -2,22 +2,23 @@
 
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlined";
 import { Box, Button, Paper, Stack, Typography } from "@mui/material";
-import { useState } from "react";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { QuickEventDialog } from "./QuickEventDialog";
+import type { EditorField } from "./EventEditor";
 
 type CompleteEventCardProps = Readonly<{
-  nodeId: string;
-  eventId: string;
   event: EventResponse;
   // Whoever may change the event may add its place and its speakers.
   canEdit: boolean;
-  // The event changed: read it again.
-  onChanged: () => void;
+  // The screen is already being edited, so there is nothing to offer.
+  editing: boolean;
+  // Asks the screen to start editing with the focus on that field.
+  onEdit: (field: EditorField) => void;
 }>;
 
 type Task = Readonly<{
   key: "place" | "speakers";
+  // The field of the form that the task is about.
+  field: EditorField;
   label: string;
   // What it is now: the value once done, what is missing before.
   status: string;
@@ -34,6 +35,7 @@ const tasksOf = (event: EventResponse, canEdit: boolean): Task[] => {
   return [
     {
       key: "place",
+      field: "address",
       label: "Lugar",
       status: address || "Sin lugar",
       done: Boolean(address),
@@ -41,6 +43,7 @@ const tasksOf = (event: EventResponse, canEdit: boolean): Task[] => {
     },
     {
       key: "speakers",
+      field: "speakers",
       label: "Ponentes",
       status: speakers.length > 0 ? `${speakers.length}` : "Ninguno",
       done: speakers.length > 0,
@@ -50,20 +53,19 @@ const tasksOf = (event: EventResponse, canEdit: boolean): Task[] => {
 };
 
 // What is left to complete in an event that was created with only its basics:
-// the place and the speakers. Each one opens its own small box. The card stays
-// when everything is done, showing it, and cannot be closed.
+// the place and the speakers. Each one starts editing the screen with the focus
+// on that field, so the same «Guardar» saves it. The card goes away once
+// everything is done, and while the screen is edited.
 export const CompleteEventCard = ({
-  nodeId,
-  eventId,
   event,
   canEdit,
-  onChanged,
+  editing,
+  onEdit,
 }: CompleteEventCardProps) => {
-  const [open, setOpen] = useState<Task["key"] | null>(null);
   const tasks = tasksOf(event, canEdit);
   const done = tasks.filter((task) => task.done).length;
 
-  if (tasks.length === 0) return null;
+  if (editing || done === tasks.length) return null;
 
   return (
     <Paper
@@ -114,7 +116,7 @@ export const CompleteEventCard = ({
                 size="small"
                 variant="contained"
                 aria-label={`${task.action} ${task.label.toLowerCase()}`}
-                onClick={() => setOpen(task.key)}
+                onClick={() => onEdit(task.field)}
               >
                 {task.action}
               </Button>
@@ -122,19 +124,6 @@ export const CompleteEventCard = ({
           </Box>
         ))}
       </Stack>
-      {open && (
-        <QuickEventDialog
-          nodeId={nodeId}
-          eventId={eventId}
-          event={event}
-          field={open}
-          close={() => setOpen(null)}
-          saved={() => {
-            setOpen(null);
-            onChanged();
-          }}
-        />
-      )}
     </Paper>
   );
 };

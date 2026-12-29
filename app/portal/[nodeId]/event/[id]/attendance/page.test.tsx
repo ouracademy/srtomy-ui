@@ -14,6 +14,8 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/app/(api)/generated", () => ({
   deleteEventsById: (...args: unknown[]) => api.deleteEventsById(...args),
+  putEventsById: vi.fn(),
+  useGetOrganizationsById: () => ({ data: undefined }),
   useGetEventsById: () => ({
     data: api.event,
     isLoading: false,
@@ -30,16 +32,25 @@ vi.mock("@/app/(hooks)/usePermissions", () => ({
   }),
 }));
 vi.mock("./DetailTab", () => ({
-  DetailTab: () => <div data-testid="detail" />,
+  DetailTab: ({
+    editing,
+    onEdit,
+  }: {
+    editing: boolean;
+    onEdit: (field: string) => void;
+  }) => (
+    <div data-testid="detail" data-editing={String(editing)}>
+      <button type="button" onClick={() => onEdit("address")}>
+        Agregar lugar
+      </button>
+    </div>
+  ),
 }));
 vi.mock("./AttendanceTab", () => ({
   AttendanceTab: () => <div data-testid="attendance" />,
 }));
 vi.mock("./ShareEventButton", () => ({
   ShareEventButton: () => <button type="button">Compartir</button>,
-}));
-vi.mock("./EditableEventForm", () => ({
-  EditableEventForm: () => <div data-testid="form">Formulario</div>,
 }));
 
 beforeEach(() => {
@@ -95,24 +106,58 @@ describe("AttendanceEvent", () => {
     expect(screen.getByTestId("detail")).toBeInTheDocument();
   });
 
-  it("edits the event in a dialog", async () => {
+  it("edits the event in the screen itself, without a dialog", async () => {
     const user = await renderPage();
 
     await user.click(screen.getByRole("button", { name: "Editar" }));
 
-    expect(screen.getByRole("dialog")).toContainElement(
-      screen.getByTestId("form"),
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByTestId("detail")).toHaveAttribute(
+      "data-editing",
+      "true",
     );
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toHaveValue(
+      "Congreso Avivamiento 2026",
+    );
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Cancelar" }),
+    ).toBeInTheDocument();
   });
 
-  it("closes the editor with the X, not with a Cancelar at the bottom", async () => {
+  it("goes back to the detail when editing starts from the attendance", async () => {
+    const user = await renderPage();
+    await user.click(screen.getByRole("tab", { name: /Asistencia/ }));
+    expect(screen.queryByTestId("detail")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Editar" }));
+
+    expect(screen.getByTestId("detail")).toHaveAttribute(
+      "data-editing",
+      "true",
+    );
+    expect(screen.queryByTestId("attendance")).toBeNull();
+  });
+
+  it("starts editing with the focus on the field that a part of the detail asks for", async () => {
+    const user = await renderPage();
+
+    await user.click(screen.getByRole("button", { name: "Agregar lugar" }));
+
+    expect(screen.getByRole("combobox", { name: "Lugar" })).toHaveFocus();
+  });
+
+  it("leaves the edit mode with «Cancelar» when nothing changed", async () => {
     const user = await renderPage();
 
     await user.click(screen.getByRole("button", { name: "Editar" }));
-    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
-    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByTestId("detail")).toHaveAttribute(
+      "data-editing",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument();
   });
 
   it("deletes the event after asking, warning about its sub-events", async () => {
@@ -134,19 +179,15 @@ describe("AttendanceEvent", () => {
     );
   });
 
-  it("tells who edits that the people signed up get an email when it changes, above the header", async () => {
-    await renderPage();
+  it("tells who is editing, and only then, that the people signed up get an email when it changes", async () => {
+    const user = await renderPage();
+    expect(screen.queryByRole("note")).toBeNull();
 
-    const note = screen.getByRole("note");
-    expect(note).toHaveTextContent(
-      "Las personas inscritas recibirán un correo si cambia la fecha, la hora, el nombre, el lugar o los ponentes.",
+    await user.click(screen.getByRole("button", { name: "Editar" }));
+
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Estás editando. Las personas inscritas recibirán un correo si cambia la fecha, la hora, el nombre, el lugar o los ponentes.",
     );
-    expect(screen.queryByRole("button", { name: "Cerrar" })).toBeNull();
-    expect(
-      note.compareDocumentPosition(
-        screen.getByText("Público: cualquiera con el enlace"),
-      ) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
   });
 
   it("offers no edit, share or delete to someone who cannot write", async () => {

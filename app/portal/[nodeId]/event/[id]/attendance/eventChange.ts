@@ -75,6 +75,27 @@ export const describeChange = (
     values.registrationMode !== "OWN",
 });
 
+const sameText = (a?: string, b?: string) =>
+  (a ?? "").trim() === (b ?? "").trim();
+
+// Whether the form differs from what the event had, in anything that is sent:
+// there is nothing to save, nor to lose, when it does not.
+export const hasChanges = (
+  initial: EventDetailFormData,
+  values: EventDetailFormData,
+): boolean => {
+  const change = describeChange(initial, values);
+  return (
+    change.scheduleMoved ||
+    change.detailsChanged ||
+    change.ruleChanged ||
+    !sameText(initial.description, values.description) ||
+    initial.registrationMode !== values.registrationMode ||
+    Boolean(initial.requiresContainerRegistration) !==
+      Boolean(values.requiresContainerRegistration)
+  );
+};
+
 // The option the question of a series starts on. Editing only «this event»
 // takes it out of the series, so it is not the start unless the change is to
 // move that one day; anything else (the hours, the name, the place, how it
@@ -84,7 +105,8 @@ export const defaultEditOption = (change: EventChange): EditOption =>
     ? "THIS_EVENT"
     : "THIS_AND_THE_FOLLOWING_EVENTS";
 
-// Said before saving, and always at the top of the event for who edits it.
+// Said while editing, before saving: it is the note at the bottom of the screen,
+// and one of the lines of the question of the series.
 export const EMAIL_NOTICE =
   "Las personas inscritas recibirán un correo si cambia la fecha, la hora, el nombre, el lugar o los ponentes.";
 
