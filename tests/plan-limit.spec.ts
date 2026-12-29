@@ -58,6 +58,16 @@ test.describe(
   { tag: "@story", annotation: { type: "issue", description: "#334" } },
   () => {
     test.beforeEach(async ({ page }) => {
+      await page.route(`**/v1/organizations/${NODE_ID}`, (route) =>
+        route.fulfill(
+          json({ id: NODE_ID, name: "Sede Central", type: "LOCATION" }),
+        ),
+      );
+      await page.route(`**/v1/organizations/${CHURCH_ID}`, (route) =>
+        route.fulfill(
+          json({ id: CHURCH_ID, name: "Iglesia E2E", type: "CHURCH" }),
+        ),
+      );
       await page.route(`**/v1/organizations/${CHURCH_ID}/billing`, (route) =>
         route.fulfill(json(freeChurch)),
       );
@@ -114,6 +124,9 @@ test.describe(
       await dialog.getByRole("link", { name: "Ver planes" }).click();
       await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
       await expect(page.getByLabel("Tu plan actual")).toContainText("Gratis");
+      await expect(
+        page.getByText("No se pudo cargar la información"),
+      ).toHaveCount(0);
     });
   },
 );
