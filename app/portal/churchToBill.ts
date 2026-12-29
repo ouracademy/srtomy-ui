@@ -17,3 +17,13 @@ export const churchToBill = (
     ? church.id
     : undefined;
 };
+
+// Whether the person is on a node of a church they cannot see, because they only
+// have access to a part of it: someone else manages its plan.
+export const isChurchOutOfReach = (
+  nodes: OrganizationNode[],
+  nodeId: string | undefined,
+): boolean => {
+  const root = nodeId ? churchOf(nodes, nodeId) : undefined;
+  return root !== undefined && root.type !== "CHURCH";
+};

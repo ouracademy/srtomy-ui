@@ -68,15 +68,14 @@ describe("registering a person", () => {
   });
 
   it.each([
-    ["reuses the position it created", true, 1],
-    ["behaves as before with the flag of plans off", false, 2],
+    ["a 402", planError("Sin cupo"), true],
+    ["a 402 with the flag of plans off", planError("Sin cupo"), false],
+    ["any other failure", new Error("boom"), true],
   ])(
-    "%s when saving again after a 402",
-    async (_, plansOn, positionsCreated) => {
+    "reuses the position it created when saving again after %s",
+    async (_, failure, plansOn) => {
       api.postPosition.mockResolvedValue({ id: "pos-1", name: "Ujier" });
-      api.postPeople
-        .mockRejectedValueOnce(planError("Sin cupo"))
-        .mockResolvedValueOnce("p1");
+      api.postPeople.mockRejectedValueOnce(failure).mockResolvedValueOnce("p1");
       await renderPage(plansOn);
       const user = userEvent.setup();
       await user.type(await screen.findByLabelText(/^Nombre/), "Rosa");
@@ -96,7 +95,7 @@ describe("registering a person", () => {
       await user.click(save);
 
       await waitFor(() => expect(api.postPeople).toHaveBeenCalledTimes(2));
-      expect(api.postPosition).toHaveBeenCalledTimes(positionsCreated);
+      expect(api.postPosition).toHaveBeenCalledOnce();
       expect(api.postPeople.mock.calls[1]?.[0]).toMatchObject({
         positionIds: ["pos-1"],
       });

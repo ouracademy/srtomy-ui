@@ -8,7 +8,14 @@ import { isApiError } from "./errors";
 // screen handling it by itself.
 const EVENT = "srtomy:plan-limit";
 
-export type PlanLimit = Readonly<{ detail: string; code?: string }>;
+export type PlanLimit = Readonly<{
+  detail: string;
+  code?: string;
+  // The limit is of a church that invited the person, not of one they are in.
+  fromInvitation?: true;
+}>;
+
+const ACCEPT_INVITATION = /\/invitations\/[^/]+\/accept$/;
 
 const fallback = "Tu plan no permite esto. Revisa Plan y pagos.";
 
@@ -22,6 +29,9 @@ export const planLimitOf = (error: unknown): PlanLimit | undefined => {
   return {
     detail: typeof detail === "string" && detail.trim() ? detail : fallback,
     ...(typeof code === "string" && { code }),
+    ...(ACCEPT_INVITATION.test(error.config?.url ?? "") && {
+      fromInvitation: true,
+    }),
   };
 };
 

@@ -13,6 +13,8 @@ type PlanLimitContentProps = Readonly<{
   limit: PlanLimit;
   // The church that has the plan; without it there is no plan to show or manage.
   churchId: string | undefined;
+  // There is a church, but the person cannot see it, let alone manage its plan.
+  churchOutOfReach?: boolean;
   reasonId?: string;
   // Called when the person goes to «Plan y pagos».
   onSeePlans?: () => void;
@@ -25,6 +27,7 @@ type PlanLimitContentProps = Readonly<{
 export const PlanLimitContent = ({
   limit,
   churchId,
+  churchOutOfReach,
   reasonId,
   onSeePlans,
   dismiss,
@@ -53,7 +56,7 @@ export const PlanLimitContent = ({
             </Typography>
           </Box>
         )}
-        {known && !canPay && (
+        {(churchOutOfReach || (known && !canPay)) && (
           <Typography sx={{ mt: 2 }} color="text.secondary">
             Pide a un administrador de tu iglesia que cambie de plan
           </Typography>

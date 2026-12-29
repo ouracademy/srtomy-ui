@@ -6,7 +6,7 @@ import React from "react";
 import { useGetMeOrganizations } from "@/app/(api)/generated";
 import { onPlanLimit, type PlanLimit } from "@/app/(api)/planLimit";
 import { withIds } from "@/app/(components)/organizationTree";
-import { churchToBill } from "./churchToBill";
+import { churchToBill, isChurchOutOfReach } from "./churchToBill";
 import { useFlag } from "./flags/FlagsProvider";
 import { PlanLimitContent } from "./PlanLimitContent";
 import { planLimitTitle } from "./planLimitTitle";
@@ -47,6 +47,7 @@ export const PlanLimitDialog = () => {
   );
 
   if (!on || !limit) return null;
+  const nodes = withIds(organizations);
   const close = () => setState({ limit, open: false });
 
   return (
@@ -64,7 +65,10 @@ export const PlanLimitDialog = () => {
       <DialogTitle id={titleId}>{planLimitTitle(limit.code)}</DialogTitle>
       <PlanLimitContent
         limit={limit}
-        churchId={churchToBill(withIds(organizations), nodeId)}
+        churchId={
+          limit.fromInvitation ? undefined : churchToBill(nodes, nodeId)
+        }
+        churchOutOfReach={isChurchOutOfReach(nodes, nodeId)}
         reasonId={reasonId}
         onSeePlans={close}
         dismiss={<Button onClick={close}>Ahora no</Button>}

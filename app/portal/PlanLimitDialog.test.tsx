@@ -29,7 +29,8 @@ vi.mock("@/app/(api)/generated", () => ({
   useGetMeOrganizations: () => ({ data: api.organizations }),
   useGetOrganizationsByIdBilling: (id: string) => {
     api.billingOf = id;
-    return { data: api.billing };
+    // Without a church there is nothing to read.
+    return { data: id ? api.billing : undefined };
   },
   useGetMePermissions: (params: { organizationId: string }) => {
     api.permissionsOf = params.organizationId;
@@ -117,18 +118,13 @@ describe("PlanLimitDialog", () => {
     expect(dialog()).not.toHaveTextContent("al mes");
   });
 
-  it.each([
-    ["limit.people", "Llegaste al tope de tu plan"],
-    ["limit.locations", "Llegaste al tope de tu plan"],
-    ["feature.excel_export", "Tu plan no incluye esta función"],
-    ["other.thing", "Tu plan no permite esto"],
-    [undefined, "Tu plan no permite esto"],
-  ])("titles the code %s as «%s»", (code, title) => {
+  // Each title is in planLimitTitle.test.ts.
+  it("takes its title from what stopped the person", () => {
     renderDialog();
 
-    reach({ detail: "El motivo de la API.", code });
+    reach({ detail: "El motivo de la API.", code: "feature.excel_export" });
 
-    expect(dialog()).toHaveAccessibleName(title);
+    expect(dialog()).toHaveAccessibleName("Tu plan no incluye esta función");
   });
 
   it.each([
@@ -162,13 +158,7 @@ describe("PlanLimitDialog", () => {
 
   it.each([
     ["has several churches", {}, [church("c1"), church("c2")]],
-    ["has no church", {}, []],
     ["has not loaded the churches yet", { nodeId: "l1" }, undefined],
-    [
-      "cannot see the church of the node",
-      { nodeId: "l1" },
-      [{ id: "l1", type: "LOCATION", parentId: "c1" }],
-    ],
   ])(
     "shows the reason with no link when the person %s",
     (_, params, organizations) => {
@@ -183,6 +173,28 @@ describe("PlanLimitDialog", () => {
       expect(screen.queryByRole("link")).not.toBeInTheDocument();
     },
   );
+
+  it("tells who only has access to a part of the church to ask", () => {
+    route.params = { nodeId: "l1" };
+    api.organizations = [{ id: "l1", type: "LOCATION", parentId: "c1" }];
+    renderDialog();
+
+    reach();
+
+    expect(dialog()).toHaveTextContent(ASK);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("does not show the plan of their church to who is joining another one", () => {
+    route.params = {};
+    renderDialog();
+
+    reach({ ...PEOPLE, fromInvitation: true });
+
+    expect(dialog()).toHaveTextContent(PEOPLE.detail);
+    expect(dialog()).not.toHaveTextContent("al mes");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
 
   it("hears a limit announced right after it mounts", () => {
     renderDialog();
