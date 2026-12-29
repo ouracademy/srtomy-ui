@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   formatLimit,
   formatUsage,
   pluralize,
+  trialText,
   usagePercent,
 } from "./billingFormat";
 
@@ -56,5 +57,66 @@ describe("usagePercent", () => {
   it("is empty or full when the maximum is 0", () => {
     expect(usagePercent(0, 0)).toBe(0);
     expect(usagePercent(30, 0)).toBe(100);
+  });
+});
+
+describe("trialText", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    [
+      15,
+      "Estás probando el plan Completo: te quedan 15 días. Termina el 5 de enero.",
+    ],
+    [
+      2,
+      "Estás probando el plan Completo: te quedan 2 días. Termina el 5 de enero.",
+    ],
+    [1, "Hoy es el último día de tu prueba del plan Completo."],
+    [0, "Tu prueba terminó."],
+  ])("with %s days left says it", (daysLeft, text) => {
+    expect(trialText("Completo", daysLeft, "2027-01-05")).toBe(text);
+  });
+
+  // West and east of Lima: the day is the one the API sent.
+  it.each(["Pacific/Honolulu", "America/Los_Angeles", "Asia/Tokyo"])(
+    "keeps the last day in the time zone %s",
+    (zone) => {
+      vi.stubEnv("TZ", zone);
+
+      expect(trialText("Completo", 12, "2027-01-01")).toContain(
+        "Termina el 1 de enero.",
+      );
+    },
+  );
+
+  // What the API leaves out arrives as null, whatever the generated type says.
+  const missing = null as unknown as undefined;
+
+  it.each([
+    [12, missing, "Estás probando el plan Completo: te quedan 12 días."],
+    [
+      missing,
+      "2027-01-05",
+      "Estás probando el plan Completo. Termina el 5 de enero.",
+    ],
+    [missing, missing, "Estás probando el plan Completo."],
+  ])(
+    "says only what it knows with %s days and end %s",
+    (daysLeft, endsOn, text) => {
+      expect(trialText("Completo", daysLeft, endsOn)).toBe(text);
+    },
+  );
+
+  it.each([
+    [
+      12,
+      "Estás en tu periodo de prueba: te quedan 12 días. Termina el 5 de enero.",
+    ],
+    [1, "Hoy es el último día de tu prueba."],
+  ])("names no plan when there is no name, with %s days", (daysLeft, text) => {
+    expect(trialText(undefined, daysLeft, "2027-01-05")).toBe(text);
   });
 });

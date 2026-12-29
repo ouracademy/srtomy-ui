@@ -156,3 +156,48 @@ describe("BillingView", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
+
+describe("BillingView during the trial", () => {
+  const trial: BillingResponse = {
+    ...free,
+    plan: "COMPLETE",
+    status: "TRIAL",
+    endsOn: "2027-01-05",
+    daysLeft: 12,
+  };
+
+  it("puts the notice above the current plan", () => {
+    render(<BillingView billing={trial} />);
+
+    expect(
+      screen
+        .getByRole("status")
+        .compareDocumentPosition(screen.getByLabelText("Tu plan actual")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("takes the name of the plan from what the API sends", () => {
+    render(
+      <BillingView
+        billing={{ ...trial, plans: [{ plan: "COMPLETE", name: "Total" }] }}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Estás probando el plan Total:",
+    );
+  });
+
+  it("never shows the code of a plan the API sends no name for", () => {
+    render(<BillingView billing={{ ...trial, plans: [] }} />);
+
+    expect(screen.getByRole("status")).not.toHaveTextContent("COMPLETE");
+  });
+
+  it.each(["FREE", "ACTIVE"] as const)("says nothing in %s", (status) => {
+    render(<BillingView billing={{ ...trial, status }} />);
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+});
