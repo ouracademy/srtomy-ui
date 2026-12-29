@@ -11,8 +11,7 @@ import Loading from "@/app/(components)/Loading";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
-import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
-import { Alert, Box, Chip, Dialog, Stack, Tab, Tabs } from "@mui/material";
+import { Box, Chip, Stack, Tab, Tabs } from "@mui/material";
 import { useRouter } from "next/navigation";
 import React, { useContext } from "react";
 import { AttendanceTab } from "./AttendanceTab";
@@ -21,13 +20,8 @@ import {
   type DeleteEventRecurrentForm,
 } from "./DeleteRecurrentEventDialog";
 import { DetailTab } from "./DetailTab";
-import { EditableEventForm } from "./EditableEventForm";
-import { EMAIL_NOTICE } from "./eventChange";
-import { EventDatePopover } from "./EventDatePopover";
+import { EventEditor, type EditorField } from "./EventEditor";
 import { EventHero } from "./EventHero";
-import { EventHoursPopover } from "./EventHoursPopover";
-import { EventPlacePopover } from "./EventPlacePopover";
-import { EventTitlePopover } from "./EventTitlePopover";
 import { ShareEventButton } from "./ShareEventButton";
 import { deleteMessage } from "./program";
 import type { RouteProps } from "@/app/(components)/routeParams";
@@ -55,13 +49,6 @@ export default function AttendanceEvent(
   const { data: summary } = useGetEventsByIdAttendanceSummary(id);
 
   const [tab, setTab] = React.useState<"detail" | "attendance">("detail");
-  const [editing, setEditing] = React.useState(false);
-  // The name, the date, the hours or the place of the header, while the card to change them hangs
-  // from their chip.
-  const [chipCard, setChipCard] = React.useState<{
-    field: "title" | "date" | "hours" | "place";
-    chip: HTMLElement;
-  } | null>(null);
   const [openDeleteDialog, setOpenDeleteDialog] = React.useState(false);
   const [openConfirmDeleteDialog, setOpenConfirmDeleteDialog] =
     React.useState(false);
@@ -101,119 +88,91 @@ export default function AttendanceEvent(
     router.push(`/portal/${nodeId}/event`);
   };
 
-  const ChipCard = {
-    title: EventTitlePopover,
-    date: EventDatePopover,
-    hours: EventHoursPopover,
-    place: EventPlacePopover,
-  }[chipCard?.field ?? "date"];
-
   return (
-    <Stack spacing={3} sx={{ maxWidth: 1320 }}>
-      {/* A note that stays: it is for who edits, and a screen reader need not interrupt for it. */}
-      {can("events.write") && (
-        <Alert severity="info" role="note" sx={{ borderRadius: 3 }}>
-          {EMAIL_NOTICE}
-        </Alert>
-      )}
-      <EventHero
+    <>
+      <EventEditor
+        nodeId={nodeId}
+        eventId={id}
         event={event}
-        generalAccess={sharing?.generalAccess}
-        canEdit={can("events.write")}
-        canDelete={can("events.write")}
-        onEdit={() => setEditing(true)}
-        onEditTitle={(title) => setChipCard({ field: "title", chip: title })}
-        onEditDate={(chip) => setChipCard({ field: "date", chip })}
-        onEditHours={(chip) => setChipCard({ field: "hours", chip })}
-        onEditPlace={(chip) => setChipCard({ field: "place", chip })}
-        onDelete={startDelete}
-        share={
-          can("events.write") ? (
-            <ShareEventButton
-              asButton
-              eventId={id}
-              title={event.title ?? ""}
-              subEvents={event.children?.length ?? 0}
-            />
-          ) : undefined
-        }
-      />
-      <Tabs
-        value={tab}
-        onChange={(_, next) => setTab(next)}
-        aria-label="Secciones del evento"
+        onSaved={() => void mutateEvent()}
       >
-        <Tab value="detail" label="Detalle" />
-        <Tab
-          value="attendance"
-          label={
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{
-                alignItems: "center",
-              }}
-            >
-              <span>Asistencia</span>
-              {summary?.total ? (
-                <Chip size="small" label={summary.total} />
-              ) : null}
+        {(editor) => {
+          // Editing always starts on the Detalle tab, where the fields are.
+          const startEditing = (field?: EditorField) => {
+            setTab("detail");
+            editor.start(field);
+          };
+          return (
+            <Stack spacing={3} sx={{ maxWidth: 1320 }}>
+              <EventHero
+                nodeId={nodeId}
+                event={event}
+                generalAccess={sharing?.generalAccess}
+                canEdit={can("events.write")}
+                canDelete={can("events.write")}
+                editing={editor.editing}
+                onEdit={() => startEditing()}
+                editActions={editor.actions}
+                onDelete={startDelete}
+                share={
+                  can("events.write") ? (
+                    <ShareEventButton
+                      asButton
+                      eventId={id}
+                      title={event.title ?? ""}
+                      subEvents={event.children?.length ?? 0}
+                    />
+                  ) : undefined
+                }
+              />
+              <Tabs
+                value={tab}
+                onChange={(_, next) => setTab(next)}
+                aria-label="Secciones del evento"
+              >
+                <Tab value="detail" label="Detalle" />
+                <Tab
+                  value="attendance"
+                  label={
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{
+                        alignItems: "center",
+                      }}
+                    >
+                      <span>Asistencia</span>
+                      {summary?.total ? (
+                        <Chip size="small" label={summary.total} />
+                      ) : null}
+                    </Stack>
+                  }
+                />
+              </Tabs>
+              <Box role="tabpanel">
+                {tab === "detail" ? (
+                  <DetailTab
+                    nodeId={nodeId}
+                    eventId={id}
+                    event={event}
+                    can={can}
+                    onChanged={() => void mutateEvent()}
+                    editing={editor.editing}
+                    onEdit={startEditing}
+                  />
+                ) : (
+                  <AttendanceTab
+                    nodeId={nodeId}
+                    eventId={id}
+                    event={event}
+                    canTake={can("attendance.write")}
+                  />
+                )}
+              </Box>
             </Stack>
-          }
-        />
-      </Tabs>
-      <Box role="tabpanel">
-        {tab === "detail" ? (
-          <DetailTab
-            nodeId={nodeId}
-            eventId={id}
-            event={event}
-            can={can}
-            onChanged={() => void mutateEvent()}
-          />
-        ) : (
-          <AttendanceTab
-            nodeId={nodeId}
-            eventId={id}
-            event={event}
-            canTake={can("attendance.write")}
-          />
-        )}
-      </Box>
-      {chipCard && (
-        <ChipCard
-          nodeId={nodeId}
-          eventId={id}
-          event={event}
-          anchor={chipCard.chip}
-          close={() => setChipCard(null)}
-          saved={() => {
-            setChipCard(null);
-            void mutateEvent();
-          }}
-        />
-      )}
-      {editing && (
-        <Dialog
-          open
-          fullWidth
-          maxWidth="md"
-          onClose={() => setEditing(false)}
-          slotProps={{ paper: { "aria-label": "Editar el evento" } }}
-        >
-          <DialogCloseButton onClick={() => setEditing(false)} />
-          <EditableEventForm
-            nodeId={nodeId}
-            eventId={id}
-            event={event}
-            editing
-            saved={() => {
-              setEditing(false);
-              void mutateEvent();
-            }}
-          />
-        </Dialog>
-      )}
+          );
+        }}
+      </EventEditor>
       {isRecurrent && (
         <DeleteRecurrentEventDialog
           open={openDeleteDialog}
@@ -228,6 +187,6 @@ export default function AttendanceEvent(
         onDelete={deleteEvent}
         message={deleteMessage(event.children?.length ?? 0)}
       />
-    </Stack>
+    </>
   );
 }

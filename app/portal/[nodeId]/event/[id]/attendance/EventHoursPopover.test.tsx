@@ -1,22 +1,31 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { eventRange } from "@/app/(components)/eventRange";
+import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { EventHoursPopover } from "./EventHoursPopover";
 import {
-  itBehavesLikeAnEventCard,
+  chip,
   oneOff,
-  openCard,
   putEventsById,
-  resetCardTests,
-  saveForAllEvents,
-  series,
+  renderInForm,
+  resetEditorTests,
   type Person,
-} from "./eventCard.test-utils";
+} from "./eventEditor.test-utils";
 
 vi.mock("@/app/(api)/generated", () => ({
   putEventsById: (...args: unknown[]) => putEventsById(...args),
 }));
 
-resetCardTests();
+resetEditorTests();
+
+const open = (event: EventResponse) => {
+  const close = vi.fn();
+  const form = renderInForm(
+    <EventHoursPopover anchor={chip()} close={close} />,
+    event,
+  );
+  return { ...form, close };
+};
 
 // The hours of the two pickers: [0] is the start and [1] the end.
 const press = async (user: Person, picker: 0 | 1, key: string, times = 1) => {
@@ -26,18 +35,13 @@ const press = async (user: Person, picker: 0 | 1, key: string, times = 1) => {
   await user.keyboard(key.repeat(times));
 };
 
-const moveEnd = (user: Person) => press(user, 1, "{ArrowUp}");
-
 describe("EventHoursPopover", () => {
-  itBehavesLikeAnEventCard({
-    Card: EventHoursPopover,
-    name: "Cambiar la hora",
-    change: moveEnd,
-  });
-
   it("asks only for the hour the event starts and the hour it ends", () => {
-    openCard(EventHoursPopover, oneOff);
+    open(oneOff);
 
+    expect(
+      screen.getByRole("dialog", { name: "Cambiar la hora" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("group", { name: "Hora de inicio" }),
     ).toBeInTheDocument();
@@ -48,58 +52,54 @@ describe("EventHoursPopover", () => {
     expect(screen.queryByRole("combobox", { name: "Se repite" })).toBeNull();
   });
 
-  it("moves the end hour and keeps the day, and the hours of the series it reaches", async () => {
-    const { user, saved } = openCard(EventHoursPopover, series);
+  it("moves the end hour in the form, keeps the day and does not save", async () => {
+    const { user, values } = open(oneOff);
 
-    await moveEnd(user);
-    await saveForAllEvents(user);
+    await press(user, 1, "{ArrowUp}");
 
-    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
-    const body = putEventsById.mock.calls[0]?.[1];
-    expect(body.startTime).toMatch(/^2026-02-02T15:00:00/);
-    expect(body.endTime).toMatch(/^2026-02-02T18:00:00/);
+    const { start, end } = eventRange(values());
+    expect(start).toEqual(new Date(2026, 1, 2, 15, 0));
+    expect(end).toEqual(new Date(2026, 1, 2, 18, 0));
+    expect(putEventsById).not.toHaveBeenCalled();
   });
 
   it("changes the hours of an event of several days without touching its days", async () => {
-    const { user, saved } = openCard(EventHoursPopover, {
+    const { user, values } = open({
       ...oneOff,
       end: new Date(2026, 1, 4, 17, 0),
     });
 
     await press(user, 0, "{ArrowDown}");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
-    const body = putEventsById.mock.calls[0]?.[1];
-    expect(body.startTime).toMatch(/^2026-02-02T14:00:00/);
-    expect(body.endTime).toMatch(/^2026-02-04T17:00:00/);
+    const { start, end } = eventRange(values());
+    expect(start).toEqual(new Date(2026, 1, 2, 14, 0));
+    expect(end).toEqual(new Date(2026, 1, 4, 17, 0));
   });
 
-  it("does not save an end before the start, and says so", async () => {
-    const { user, saved } = openCard(EventHoursPopover, oneOff);
+  it("closes with «Aceptar», which keeps what was changed", async () => {
+    const { user, values, close } = open(oneOff);
+
+    await press(user, 1, "{ArrowUp}");
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
+
+    await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+    expect(eventRange(values()).end).toEqual(new Date(2026, 1, 2, 18, 0));
+  });
+
+  it("does not close with an end before the start, and says so", async () => {
+    const { user, close } = open(oneOff);
 
     await press(user, 1, "{ArrowDown}", 3);
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
 
     expect(
       await screen.findByText("El evento debe terminar después de empezar"),
     ).toBeInTheDocument();
-    expect(putEventsById).not.toHaveBeenCalled();
-    expect(saved).not.toHaveBeenCalled();
+    expect(close).not.toHaveBeenCalled();
   });
 
-  it("tells a series that the hours reach its other events", () => {
-    openCard(EventHoursPopover, series);
-
-    expect(
-      screen.getByText("Se repite: al guardar eliges a cuáles eventos aplica."),
-    ).toBeInTheDocument();
-  });
-});
-
-describe("EventHoursPopover required fields", () => {
   it("marks both hours and says what the asterisk means", () => {
-    openCard(EventHoursPopover, oneOff);
+    open(oneOff);
 
     for (const name of ["Hora de inicio", "Hora de fin"]) {
       expect(
