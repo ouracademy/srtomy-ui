@@ -1,11 +1,11 @@
-import { CHURCH_ID, USER_NAME } from "./e2e-env";
+import { mockChurchBilling, plans } from "./billing.test-utils";
+import { CHURCH_ID } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 // The flag release_plans_and_payments is on in the e2e server
 // (playwright.config.ts).
-const church = { id: CHURCH_ID, name: "Iglesia E2E", type: "CHURCH" };
 
 // A church on its fourth day of the trial.
 const billing = {
@@ -17,32 +17,14 @@ const billing = {
   people: 34,
   locations: 1,
   currency: "PEN",
-  plans: (
-    [
-      ["FREE", "Gratis", 0, 50, 1],
-      ["BASIC", "Básico", 45, 150, 1],
-      ["COMPLETE", "Completo", 99, undefined, undefined],
-    ] as const
-  ).map(([plan, name, monthlyPrice, maxPeople, maxLocations]) => ({
-    plan,
-    name,
-    monthlyPrice,
-    maxPeople,
-    maxLocations,
-  })),
+  plans,
 };
 
 const notice =
   "Estás probando el plan Completo: te quedan 12 días. Termina el 10 de enero.";
 
-const mockTrialChurch = async ({ page }: { page: Page }) => {
-  await page.route(`**/v1/organizations/${CHURCH_ID}`, (route) =>
-    route.fulfill({ json: church }),
-  );
-  await page.route(`**/v1/organizations/${CHURCH_ID}/billing`, (route) =>
-    route.fulfill({ json: billing }),
-  );
-};
+const mockTrialChurch = async ({ page }: { page: Page }) =>
+  mockChurchBilling(page, billing);
 
 // Not the role alone: the «Compiling...» badge of the dev server is a status too.
 const trialNotice = (page: Page) =>
@@ -57,23 +39,7 @@ test.describe(
     test("la iglesia en prueba ve arriba de su plan cuántos días le quedan y el último día @captura", async ({
       page,
     }) => {
-      // Starts on a screen the fixtures give data to, so the picture is not of an error.
-      await page.goto(`/portal/${CHURCH_ID}/positions`);
-      await expect(
-        page.getByRole("heading", { name: /Cargos/ }).first(),
-      ).toBeVisible();
-      await page.getByRole("button", { name: USER_NAME }).click();
-      const item = page.getByRole("menuitem", { name: "Plan y pagos" });
-      // Wait for the fade-in of the menu so the picture shows it whole.
-      await expect(page.getByRole("menu").locator("xpath=..")).toHaveCSS(
-        "opacity",
-        "1",
-      );
-      await test.info().attach("captura: el menú que lleva a Plan y pagos", {
-        body: await page.screenshot(),
-        contentType: "image/png",
-      });
-      await item.click();
+      await page.goto(`/portal/${CHURCH_ID}/billing`);
 
       await expect(trialNotice(page)).toHaveText(notice);
       await expect(page.getByLabel("Tu plan actual")).toContainText("Completo");
