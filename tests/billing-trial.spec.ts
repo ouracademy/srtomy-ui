@@ -57,7 +57,11 @@ test.describe(
     test("la iglesia en prueba ve arriba de su plan cuántos días le quedan y el último día @captura", async ({
       page,
     }) => {
-      await page.goto(`/portal/${CHURCH_ID}`);
+      // Starts on a screen the fixtures give data to, so the picture is not of an error.
+      await page.goto(`/portal/${CHURCH_ID}/positions`);
+      await expect(
+        page.getByRole("heading", { name: /Cargos/ }).first(),
+      ).toBeVisible();
       await page.getByRole("button", { name: USER_NAME }).click();
       const item = page.getByRole("menuitem", { name: "Plan y pagos" });
       // Wait for the fade-in of the menu so the picture shows it whole.
