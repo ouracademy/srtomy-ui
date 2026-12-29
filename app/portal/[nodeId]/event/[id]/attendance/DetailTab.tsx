@@ -3,11 +3,11 @@
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { Grid, Stack } from "@mui/material";
-import { useState } from "react";
 import { CompleteEventCard } from "./CompleteEventCard";
 import { ContainerNotice } from "./ContainerNotice";
 import { EventDescriptionCard } from "./EventDescriptionCard";
-import { EventSpeakersPopover } from "./EventSpeakersPopover";
+import { EventEntryCard } from "./EventEntryCard";
+import type { EditorField } from "./EventEditor";
 import { InheritedRegistrationsPanel } from "./InheritedRegistrationsPanel";
 import { NoticesPanel } from "./NoticesPanel";
 import { ProgramSection } from "./ProgramSection";
@@ -24,6 +24,10 @@ type DetailTabProps = Readonly<{
   can: Can;
   // The event changed (a session was added or moved): read it again.
   onChanged: () => void;
+  // The screen is being edited: its parts are fields of one form.
+  editing: boolean;
+  // Asks the screen to start editing with the focus on a field.
+  onEdit: (field: EditorField) => void;
 }>;
 
 // What the event is: its program, how people sign up for it and what is said
@@ -34,9 +38,9 @@ export const DetailTab = ({
   event,
   can,
   onChanged,
+  editing,
+  onEdit,
 }: DetailTabProps) => {
-  // The chip of the speakers that the card to change them hangs from.
-  const [speakersChip, setSpeakersChip] = useState<HTMLElement | null>(null);
   const isRecurrent = Boolean(event.recurrence);
   // A sub-event that inherits its registration or has none does not set one up.
   const hasOwnRegistration =
@@ -69,20 +73,21 @@ export const DetailTab = ({
         <Stack spacing={3}>
           {can("events.write") && (
             <CompleteEventCard
-              nodeId={nodeId}
-              eventId={eventId}
               event={event}
               canEdit
-              onChanged={onChanged}
+              editing={editing}
+              onEdit={onEdit}
             />
           )}
           <EventDescriptionCard
-            nodeId={nodeId}
-            eventId={eventId}
             event={event}
             canEdit={can("events.write")}
-            onChanged={onChanged}
+            editing={editing}
+            onEdit={onEdit}
           />
+          {editing && event.parentEventId && (
+            <EventEntryCard parentTitle={event.parentTitle} />
+          )}
           {event.parentEventId ? (
             <ContainerNotice nodeId={nodeId} event={event} />
           ) : (
@@ -113,10 +118,7 @@ export const DetailTab = ({
       </Grid>
       <Grid size={{ xs: 12, md: 4 }}>
         <Stack spacing={3}>
-          <SpeakersCard
-            speakers={speakers}
-            onEdit={can("events.write") ? setSpeakersChip : undefined}
-          />
+          <SpeakersCard nodeId={nodeId} speakers={speakers} editing={editing} />
           <NoticesPanel eventId={eventId} canPost={can("events.write")} />
           {can("registrations.read") && hasOwnRegistration && (
             <RegistrationSummary
@@ -128,19 +130,6 @@ export const DetailTab = ({
           )}
         </Stack>
       </Grid>
-      {speakersChip && (
-        <EventSpeakersPopover
-          nodeId={nodeId}
-          eventId={eventId}
-          event={event}
-          anchor={speakersChip}
-          close={() => setSpeakersChip(null)}
-          saved={() => {
-            setSpeakersChip(null);
-            onChanged();
-          }}
-        />
-      )}
     </Grid>
   );
 };

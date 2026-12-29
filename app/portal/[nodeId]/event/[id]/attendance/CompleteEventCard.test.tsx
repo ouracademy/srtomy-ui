@@ -4,20 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { CompleteEventCard } from "./CompleteEventCard";
 
-vi.mock("./QuickEventDialog", () => ({
-  QuickEventDialog: ({
-    field,
-    saved,
-  }: {
-    field: string;
-    saved: () => void;
-  }) => (
-    <div role="dialog" aria-label={`Agregar ${field}`}>
-      <button onClick={saved}>Guardar</button>
-    </div>
-  ),
-}));
-
 afterEach(cleanup);
 
 const bare: EventResponse = {
@@ -30,21 +16,22 @@ const bare: EventResponse = {
 const show = ({
   event = bare,
   canEdit = true,
+  editing = false,
 }: {
   event?: EventResponse;
   canEdit?: boolean;
+  editing?: boolean;
 } = {}) => {
-  const onChanged = vi.fn();
+  const onEdit = vi.fn();
   const view = render(
     <CompleteEventCard
-      nodeId="n1"
-      eventId="e1"
       event={event}
       canEdit={canEdit}
-      onChanged={onChanged}
+      editing={editing}
+      onEdit={onEdit}
     />,
   );
-  return { onChanged, view, user: userEvent.setup() };
+  return { onEdit, view, user: userEvent.setup() };
 };
 
 const card = () => screen.getByRole("region", { name: "Completa tu evento" });
@@ -87,7 +74,7 @@ describe("CompleteEventCard", () => {
     expect(card()).toHaveTextContent("Lugar · Sin lugar");
   });
 
-  it("stays when nothing is left, showing both as done", () => {
+  it("goes away when nothing is left", () => {
     show({
       event: {
         ...bare,
@@ -96,9 +83,17 @@ describe("CompleteEventCard", () => {
       },
     });
 
-    expect(card()).toHaveTextContent("2 de 2");
-    expect(within(card()).getAllByTitle("Listo")).toHaveLength(2);
-    expect(screen.queryByRole("button", { name: "Agregar lugar" })).toBeNull();
+    expect(
+      screen.queryByRole("region", { name: "Completa tu evento" }),
+    ).toBeNull();
+  });
+
+  it("is not shown while the screen is already edited", () => {
+    show({ editing: true });
+
+    expect(
+      screen.queryByRole("region", { name: "Completa tu evento" }),
+    ).toBeNull();
   });
 
   it("cannot be closed", () => {
@@ -117,21 +112,13 @@ describe("CompleteEventCard", () => {
     ).toBeNull();
   });
 
-  it("opens the small box of the place or of the speakers, and reads the event again once saved", async () => {
-    const { user, onChanged } = show();
+  it("starts editing with the focus on the place or on the speakers", async () => {
+    const { user, onEdit } = show();
 
     await user.click(screen.getByRole("button", { name: "Agregar lugar" }));
-    expect(
-      screen.getByRole("dialog", { name: "Agregar place" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    expect(onChanged).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onEdit).toHaveBeenLastCalledWith("address");
 
     await user.click(screen.getByRole("button", { name: "Agregar ponentes" }));
-    expect(
-      screen.getByRole("dialog", { name: "Agregar speakers" }),
-    ).toBeInTheDocument();
+    expect(onEdit).toHaveBeenLastCalledWith("speakers");
   });
 });

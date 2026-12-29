@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
-import { describeChange, impactMessages, toEditRequest } from "./eventChange";
+import {
+  describeChange,
+  hasChanges,
+  impactMessages,
+  toEditRequest,
+} from "./eventChange";
 import { noRecurrence } from "@/app/(components)/recurrence";
 import { noRegistration } from "@/app/(components)/registration";
 
@@ -105,6 +110,41 @@ describe("describeChange", () => {
         recurrence: { ...weekly, daysOfWeek: [1, 3], interval: 2 },
       }).ruleChanged,
     ).toBe(true);
+  });
+});
+
+describe("hasChanges", () => {
+  it("sees nothing in a form that is as the event was", () => {
+    expect(hasChanges(initial, { ...initial })).toBe(false);
+  });
+
+  it.each([
+    ["the name", { name: "Otro" }],
+    ["the place", { address: "Av. Lima 2" }],
+    ["the speakers", { speakers: [] }],
+    ["the day", { date: new Date(2026, 0, 13, 10, 0) }],
+    ["the end hour", { endTime: new Date(2026, 0, 12, 13, 0) }],
+    ["how it repeats", { recurrence: weekly }],
+    ["the description", { description: "Otro culto" }],
+    ["how a sub-event is entered", { registrationMode: "OWN" as const }],
+    [
+      "who may enter a sub-event with its own sign-up",
+      { requiresContainerRegistration: true },
+    ],
+  ])("sees a change in %s", (_name, change) => {
+    expect(hasChanges(initial, { ...initial, ...change })).toBe(true);
+  });
+
+  it("does not count spaces around the description, nor an empty one for a missing one", () => {
+    expect(hasChanges(initial, { ...initial, description: " Culto " })).toBe(
+      false,
+    );
+    expect(
+      hasChanges(
+        { ...initial, description: undefined },
+        { ...initial, description: "" },
+      ),
+    ).toBe(false);
   });
 });
 
