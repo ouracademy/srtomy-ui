@@ -118,10 +118,10 @@ if (!data) return <ResourceError error={error} />;
 ```
 
 - `ResourceError` shows «No encontrado» if the API answered 404 and, for any other failure, a message with a **Reintentar** button (it revalidates every SWR key).
-- `PortalProviders` also sets a global `onError`: every failed request shows «No se pudo cargar la información».
+- `PortalProviders` also sets a global `onError`: a failed read shows «No se pudo cargar la información», except a 402 that the dialog of a limit of the plan explains (below).
 - Render errors are caught by `app/error.tsx`, `app/portal/error.tsx` and `app/global-error.tsx`; routes that do not exist, by `app/not-found.tsx`.
 
-**A limit of the plan.** Any 402 of the API opens `PlanLimitDialog` (mounted in `PortalProviders`, behind the flag of plans and payments): the API's `detail`, the plan that solves its `code` (`planThatSolves`) with the price from `GET /billing`, and «Ver planes» for whoever has `billing.manage`. A screen that shows its own error message stays quiet for what the dialog shows (`useIsShownByPlanDialog`).
+**A limit of the plan.** Any 402 of the API opens `PlanLimitDialog` (mounted in `PortalProviders`, behind the flag of plans and payments): the API's `detail`, the plan that solves its `code` (`planThatSolves`) with the price from `GET /billing`, and «Ver planes» for whoever has `billing.manage`. Plan, permission and link are those of the church, also from a location or a group (`churchToBill`); outside a node, those of the person's only church, and with several there is no link. A screen that shows its own error message stays quiet for what the dialog shows (`useIsShownByPlanDialog`; a component of `app/(components)/` takes it as a prop). Whoever makes the API answer 402 on another endpoint quiets that screen's message in the same ticket.
 
 ## Feature flags
 

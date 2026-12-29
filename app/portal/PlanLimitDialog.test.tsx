@@ -21,14 +21,31 @@ const api = vi.hoisted(() => ({
   billing: undefined as unknown,
   permissions: undefined as string[] | undefined,
   permissionsFailed: false,
+  organizations: undefined as unknown,
+  billingOf: "" as string,
+  permissionsOf: "" as string,
 }));
 vi.mock("@/app/(api)/generated", () => ({
-  useGetOrganizationsByIdBilling: () => ({ data: api.billing }),
-  useGetMePermissions: () => ({
-    data: api.permissions,
-    isLoading: api.permissions === undefined && !api.permissionsFailed,
-  }),
+  useGetMeOrganizations: () => ({ data: api.organizations }),
+  useGetOrganizationsByIdBilling: (id: string) => {
+    api.billingOf = id;
+    return { data: api.billing };
+  },
+  useGetMePermissions: (params: { organizationId: string }) => {
+    api.permissionsOf = params.organizationId;
+    return {
+      data: api.permissions,
+      isLoading: api.permissions === undefined && !api.permissionsFailed,
+    };
+  },
 }));
+
+const church = (id: string) => ({ id, type: "CHURCH" });
+const NODES = [
+  church("c1"),
+  { id: "l1", type: "LOCATION", parentId: "c1" },
+  { id: "g1", type: "GROUP", parentId: "l1" },
+];
 
 const ASK = "Pide a un administrador de tu iglesia que cambie de plan";
 const PEOPLE: PlanLimit = {
@@ -41,6 +58,9 @@ beforeEach(() => {
   api.billing = billingOf();
   api.permissions = ["billing.manage"];
   api.permissionsFailed = false;
+  api.organizations = NODES;
+  api.billingOf = "";
+  api.permissionsOf = "";
 });
 afterEach(cleanup);
 
@@ -55,8 +75,7 @@ const renderDialog = (on = true) =>
 
 const reach = (limit: PlanLimit = PEOPLE) => act(() => notifyPlanLimit(limit));
 
-const dialog = () =>
-  screen.getByRole("dialog", { name: "Llegaste al tope de tu plan" });
+const dialog = () => screen.getByRole("dialog");
 
 describe("PlanLimitDialog", () => {
   it.each([
@@ -98,6 +117,81 @@ describe("PlanLimitDialog", () => {
     expect(dialog()).not.toHaveTextContent("al mes");
   });
 
+  it.each([
+    ["limit.people", "Llegaste al tope de tu plan"],
+    ["limit.locations", "Llegaste al tope de tu plan"],
+    ["feature.excel_export", "Tu plan no incluye esta función"],
+    ["other.thing", "Tu plan no permite esto"],
+    [undefined, "Tu plan no permite esto"],
+  ])("titles the code %s as «%s»", (code, title) => {
+    renderDialog();
+
+    reach({ detail: "El motivo de la API.", code });
+
+    expect(dialog()).toHaveAccessibleName(title);
+  });
+
+  it.each([
+    ["a location", "l1"],
+    ["a group", "g1"],
+  ])("on %s asks about the plan of its church and leads there", (_, nodeId) => {
+    route.params = { nodeId };
+    renderDialog();
+
+    reach();
+
+    expect(screen.getByRole("link", { name: "Ver planes" })).toHaveAttribute(
+      "href",
+      "/portal/c1/billing",
+    );
+    expect(api.billingOf).toBe("c1");
+    expect(api.permissionsOf).toBe("c1");
+  });
+
+  it("outside a node uses the only church of the person", () => {
+    route.params = {};
+    renderDialog();
+
+    reach();
+
+    expect(screen.getByRole("link", { name: "Ver planes" })).toHaveAttribute(
+      "href",
+      "/portal/c1/billing",
+    );
+  });
+
+  it.each([
+    ["has several churches", {}, [church("c1"), church("c2")]],
+    ["has no church", {}, []],
+    ["has not loaded the churches yet", { nodeId: "l1" }, undefined],
+    [
+      "cannot see the church of the node",
+      { nodeId: "l1" },
+      [{ id: "l1", type: "LOCATION", parentId: "c1" }],
+    ],
+  ])(
+    "shows the reason with no link when the person %s",
+    (_, params, organizations) => {
+      route.params = params as Record<string, string>;
+      api.organizations = organizations;
+      renderDialog();
+
+      reach();
+
+      expect(dialog()).toHaveTextContent(PEOPLE.detail);
+      expect(dialog()).not.toHaveTextContent(ASK);
+      expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    },
+  );
+
+  it("hears a limit announced right after it mounts", () => {
+    renderDialog();
+
+    reach();
+
+    expect(dialog()).toHaveTextContent(PEOPLE.detail);
+  });
+
   it("leads who manages the billing to Plan y pagos, closing itself", async () => {
     renderDialog();
     reach();
@@ -124,11 +218,7 @@ describe("PlanLimitDialog", () => {
     ).not.toBeInTheDocument();
   });
 
-  it.each([
-    ["while the permissions load", { nodeId: "c1" }],
-    ["on a screen that is not of a node", {}],
-  ])("shows neither the button nor the advice %s", (_, params) => {
-    route.params = params as Record<string, string>;
+  it("shows neither the button nor the advice while the permissions load", () => {
     api.permissions = undefined;
     renderDialog();
 
