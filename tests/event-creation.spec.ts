@@ -106,7 +106,7 @@ test.describe("Eventos › Creación", story, () => {
     });
   }
 
-  test("el evento recién creado ofrece lo que le falta y deja agregar el lugar", async ({
+  test("el evento recién creado ofrece lo que le falta y deja agregar el lugar editando", async ({
     page,
   }) => {
     let evento: Record<string, unknown> = {
@@ -161,10 +161,12 @@ test.describe("Eventos › Creación", story, () => {
 
     const lista = page.getByRole("region", { name: "Completa tu evento" });
     await expect(lista).toContainText("0 de 2");
+    // Agregar el lugar entra al modo edición con el foco en ese campo.
     await lista.getByRole("button", { name: "Agregar lugar" }).click();
-    const dialog = page.getByRole("dialog", { name: "Agregar lugar" });
-    await dialog.getByPlaceholder(/Agregar lugar/i).fill("Sede central");
-    await dialog.getByRole("button", { name: "Guardar" }).click();
+    const lugar = page.getByRole("combobox", { name: "Lugar" });
+    await expect(lugar).toBeFocused();
+    await lugar.fill("Sede central");
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
 
     await expect(lista).toContainText("1 de 2");
     await expect(lista).toContainText("Lugar · Sede central");
