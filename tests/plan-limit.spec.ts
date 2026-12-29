@@ -1,16 +1,20 @@
 import { CHURCH_ID, NODE_ID } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
-import {
-  capture,
-  json,
-  mockFreeChurch,
-  paymentRequired,
-} from "./billing-mocks";
+import { billingOf } from "../app/portal/billing.test-utils";
 
 // The dialog of a limit of the plan from anywhere in the portal
 // (ouracademy/srtomy-ui#334). The flag release_plans_and_payments is on in the
 // e2e server (playwright.config.ts).
+const json = (body: unknown, status = 200) => ({
+  status,
+  contentType: "application/json",
+  body: JSON.stringify(body),
+});
+
+const paymentRequired = (detail: string, code: string) =>
+  json({ status: 402, title: "Payment Required", detail, code }, 402);
+
 const limitDialog = async (page: Page, what: string) => {
   const dialog = page.getByRole("dialog", {
     name: "Llegaste al tope de tu plan",
@@ -21,12 +25,34 @@ const limitDialog = async (page: Page, what: string) => {
   return dialog;
 };
 
+const capture = async (page: Page, what: string) =>
+  test.info().attach(`captura: ${what}`, {
+    body: await page.screenshot(),
+    contentType: "image/png",
+  });
+
 test.describe(
   "Iglesia › Plan y pagos",
   { tag: "@story", annotation: { type: "issue", description: "#334" } },
   () => {
-    test.beforeEach(mockFreeChurch);
     test.beforeEach(async ({ page }) => {
+      await page.route(`**/v1/organizations/${CHURCH_ID}`, (route) =>
+        route.fulfill(
+          json({ id: CHURCH_ID, name: "Iglesia E2E", type: "CHURCH" }),
+        ),
+      );
+      await page.route(`**/v1/organizations/${CHURCH_ID}/billing`, (route) =>
+        route.fulfill(
+          json(
+            billingOf({
+              churchId: CHURCH_ID,
+              status: "FREE",
+              people: 50,
+              locations: 1,
+            }),
+          ),
+        ),
+      );
       await page.route(`**/v1/organizations/${NODE_ID}`, (route) =>
         route.fulfill(
           json({ id: NODE_ID, name: "Sede Central", type: "LOCATION" }),
