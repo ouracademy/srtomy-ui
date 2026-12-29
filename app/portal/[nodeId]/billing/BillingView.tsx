@@ -21,6 +21,7 @@ import {
   usagePercent,
   type Unit,
 } from "./billingFormat";
+import { TrialNotice } from "./TrialNotice";
 
 // What the church uses of one thing its plan counts, with a bar when there is a
 // maximum.
@@ -153,8 +154,8 @@ const PlanCard = ({
   );
 };
 
-// «Plan y pagos» of a church, read only: the plan it is on, what it uses
-// against the limits of that plan, and the three plans to compare. Every number
+// «Plan y pagos» of a church, read only: the plan it is on (and, during the
+// trial, how long it has left), what it uses against the limits of that plan, and the three plans to compare. Every number
 // and price is what srtomy-api answered.
 export const BillingView = ({
   billing,
@@ -172,6 +173,13 @@ export const BillingView = ({
         subtitle="El plan es de toda la iglesia."
       />
       <Stack spacing={3}>
+        {billing.status === "TRIAL" && (
+          <TrialNotice
+            planName={current?.name ?? billing.plan ?? ""}
+            daysLeft={billing.daysLeft}
+            endsOn={billing.endsOn}
+          />
+        )}
         <Box component="section" aria-labelledby="current-plan">
           <Box component="h2" id="current-plan" sx={visuallyHidden}>
             Tu plan actual

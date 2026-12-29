@@ -55,6 +55,18 @@ describe("Plan y pagos page", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([true, false])(
+    "tells about the trial only with the flag on (%s)",
+    async (on) => {
+      read.state = {
+        data: { plan: "COMPLETE", status: "TRIAL", daysLeft: 12, plans: [] },
+      };
+      await renderPage(on);
+
+      expect(screen.queryAllByRole("status")).toHaveLength(on ? 1 : 0);
+    },
+  );
+
   it("shows a loading state", async () => {
     read.state = { isLoading: true };
     await renderPage(true);
