@@ -13,6 +13,16 @@ vi.mock("@/app/(api)/generated", () => ({
 
 afterEach(cleanup);
 
+const trial = {
+  data: {
+    plan: "COMPLETE",
+    status: "TRIAL",
+    daysLeft: 12,
+    plans: [{ plan: "COMPLETE", name: "Completo" }],
+  },
+};
+const notice = "Estás probando el plan Completo: te quedan 12 días.";
+
 const renderPage = async (on: boolean) => {
   const params = Promise.resolve({ nodeId: "c1" });
   await act(async () => {
@@ -45,27 +55,23 @@ describe("Plan y pagos page", () => {
     ).toBeInTheDocument();
   });
 
-  it("is not found while the flag is off", async () => {
-    read.state = { data: { plan: "FREE", plans: [] } };
+  it("tells about the trial with the flag on", async () => {
+    read.state = trial;
+    await renderPage(true);
+
+    expect(screen.getByText(notice)).toBeInTheDocument();
+  });
+
+  it("is not found while the flag is off, trial or not", async () => {
+    read.state = trial;
     await renderPage(false);
 
     expect(screen.getByText("Página no encontrada")).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Plan y pagos" }),
     ).not.toBeInTheDocument();
+    expect(screen.queryByText(notice)).not.toBeInTheDocument();
   });
-
-  it.each([true, false])(
-    "tells about the trial only with the flag on (%s)",
-    async (on) => {
-      read.state = {
-        data: { plan: "COMPLETE", status: "TRIAL", daysLeft: 12, plans: [] },
-      };
-      await renderPage(on);
-
-      expect(screen.queryAllByRole("status")).toHaveLength(on ? 1 : 0);
-    },
-  );
 
   it("shows a loading state", async () => {
     read.state = { isLoading: true };

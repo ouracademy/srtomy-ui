@@ -155,8 +155,9 @@ const PlanCard = ({
 };
 
 // «Plan y pagos» of a church, read only: the plan it is on (and, during the
-// trial, how long it has left), what it uses against the limits of that plan, and the three plans to compare. Every number
-// and price is what srtomy-api answered.
+// trial, how long it has left), what it uses against the limits of that plan,
+// and the three plans to compare. Every number and price is what srtomy-api
+// answered.
 export const BillingView = ({
   billing,
 }: Readonly<{ billing: BillingResponse }>) => {
@@ -175,7 +176,7 @@ export const BillingView = ({
       <Stack spacing={3}>
         {billing.status === "TRIAL" && (
           <TrialNotice
-            planName={current?.name ?? billing.plan ?? ""}
+            planName={current?.name}
             daysLeft={billing.daysLeft}
             endsOn={billing.endsOn}
           />
