@@ -1,3 +1,6 @@
+import { format, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
+
 // What a plan counts, by its plural, with the word for one of them.
 const SINGULAR = { personas: "persona", sedes: "sede" } as const;
 
@@ -33,4 +36,31 @@ export const formatUsage = (
 export const usagePercent = (used: number, max: number): number => {
   if (max === 0) return used > 0 ? 100 : 0;
   return Math.max(0, Math.min(100, Math.round((used / max) * 100)));
+};
+
+// A date without time is read as local midnight, so it is the same day in any
+// time zone; `new Date` would read it as UTC and could show the day before.
+const lastDay = (endsOn: string) =>
+  format(parseISO(endsOn), "d 'de' MMMM", { locale: es });
+
+// The days and the last day come counted by the API (with the calendar of
+// Lima): the portal does no date arithmetic. What it does not send is not said,
+// and a plan without a name is never called by its code.
+export const trialText = (
+  planName: string | undefined,
+  daysLeft?: number,
+  endsOn?: string,
+): string => {
+  const ofPlan = planName ? ` del plan ${planName}` : "";
+  if (daysLeft === 1) return `Hoy es el último día de tu prueba${ofPlan}.`;
+  if (daysLeft === 0) return "Tu prueba terminó.";
+  const trying = planName
+    ? `Estás probando el plan ${planName}`
+    : "Estás en tu periodo de prueba";
+  const left =
+    daysLeft == null
+      ? ""
+      : `: te ${pluralize(daysLeft, "queda", "quedan")} ${daysLeft} ${pluralize(daysLeft, "día", "días")}`;
+  const ends = endsOn ? ` Termina el ${lastDay(endsOn)}.` : "";
+  return `${trying}${left}.${ends}`;
 };
