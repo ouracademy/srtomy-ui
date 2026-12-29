@@ -188,6 +188,13 @@ describe("EventHero while it is edited", () => {
     ).toBeInTheDocument();
   });
 
+  it("does not break while the form holds a date or a time it could not read", () => {
+    edited({ event: { ...event, start: new Date(Number.NaN) } });
+
+    expect(screen.getByRole("button", { name: "Sin fecha" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Sin hora" })).toBeVisible();
+  });
+
   it("gives the header to the buttons it is given, in place of share, edit and delete", () => {
     edited();
 

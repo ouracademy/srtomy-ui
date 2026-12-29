@@ -94,7 +94,9 @@ export default function AttendanceEvent(
         nodeId={nodeId}
         eventId={id}
         event={event}
-        onSaved={() => void mutateEvent()}
+        onSaved={async () => {
+          await mutateEvent();
+        }}
       >
         {(editor) => {
           // Editing always starts on the Detalle tab, where the fields are.

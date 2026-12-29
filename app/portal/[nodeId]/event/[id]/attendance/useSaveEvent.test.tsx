@@ -5,7 +5,7 @@ import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm"
 import { noRecurrence } from "@/app/(components)/recurrence";
 import { noRegistration } from "@/app/(components)/registration";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
-import { useSaveEvent } from "./useSaveEvent";
+import { savedMessage, useSaveEvent } from "./useSaveEvent";
 
 const api = vi.hoisted(() => ({ putEventsById: vi.fn() }));
 
@@ -87,5 +87,57 @@ describe("useSaveEvent", () => {
       "No se pudo guardar el evento. Intenta de nuevo.",
     );
     expect(saved).not.toHaveBeenCalled();
+  });
+
+  it("does not call it a save error when reading the event again fails", async () => {
+    const showMessage = vi.fn();
+    const wrapper = ({ children }: Readonly<{ children: ReactNode }>) => (
+      <SnackbarContext.Provider value={{ message: "", showMessage }}>
+        {children}
+      </SnackbarContext.Provider>
+    );
+    const { result } = renderHook(
+      () =>
+        useSaveEvent({
+          nodeId: NODE,
+          eventId: EVENT,
+          initial: values,
+          repeats: false,
+          saved: () => Promise.reject(new Error("offline")),
+        }),
+      { wrapper },
+    );
+
+    await expect(result.current(values, "THIS_EVENT")).rejects.toThrow(
+      "offline",
+    );
+    expect(showMessage).toHaveBeenCalledOnce();
+    expect(showMessage).not.toHaveBeenCalledWith(
+      "No se pudo guardar el evento. Intenta de nuevo.",
+    );
+  });
+});
+
+describe("savedMessage", () => {
+  it("only says it was updated when nobody was told and nothing was kept", () => {
+    expect(savedMessage({ id: EVENT })).toBe("Evento actualizado.");
+  });
+
+  it("says to how many people the API sent an email", () => {
+    expect(savedMessage({ id: EVENT, notifiedPeople: 1 })).toBe(
+      "Evento actualizado. Se avisó por correo a 1 persona.",
+    );
+    expect(savedMessage({ id: EVENT, notifiedPeople: 3 })).toBe(
+      "Evento actualizado. Se avisó por correo a 3 personas.",
+    );
+  });
+
+  it("says how many events of a series did not change", () => {
+    expect(savedMessage({ id: EVENT, keptEvents: 1 })).toBe(
+      "Evento actualizado. 1 evento con inscritos, asistencia o ya pasados no cambiaron.",
+    );
+    expect(savedMessage({ id: EVENT, keptEvents: 2, notifiedPeople: 2 })).toBe(
+      "Evento actualizado. Se avisó por correo a 2 personas. 2 eventos con inscritos, asistencia o ya pasados no cambiaron.",
+    );
   });
 });

@@ -17,6 +17,15 @@ describe("dateRangeLabel", () => {
   it("says there is no date when there is none", () => {
     expect(dateRangeLabel(undefined, undefined)).toBe("Sin fecha");
   });
+
+  it("does not break with a date the form could not read", () => {
+    expect(dateRangeLabel(new Date(Number.NaN), new Date(2026, 10, 13))).toBe(
+      "Sin fecha",
+    );
+    expect(dateRangeLabel(new Date(2026, 10, 13), new Date(Number.NaN))).toBe(
+      "vie 13 nov",
+    );
+  });
 });
 
 describe("hoursLabel", () => {
@@ -25,6 +34,7 @@ describe("hoursLabel", () => {
       hoursLabel(new Date(2026, 10, 13, 9), new Date(2026, 10, 13, 20)),
     ).toBe("09:00 a 20:00");
     expect(hoursLabel(undefined, undefined)).toBe("");
+    expect(hoursLabel(new Date(Number.NaN), new Date(2026, 10, 13))).toBe("");
   });
 });
 

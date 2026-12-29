@@ -106,7 +106,7 @@ const HeroFields = ({
         />
         <Chip
           icon={<AccessTimeIcon />}
-          label={hoursLabel(start, end)}
+          label={hoursLabel(start, end) || "Sin hora"}
           onClick={open("hours")}
           sx={pillSx}
         />

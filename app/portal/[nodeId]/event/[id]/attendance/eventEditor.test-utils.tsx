@@ -58,9 +58,10 @@ export type Person = ReturnType<typeof userEvent.setup>;
 export const renderEditor = (
   event: EventResponse,
   screenOf: (editor: EventEditorState) => ReactNode,
+  // What the screen does once the event was saved (it reads it again).
+  onSaved: () => void | Promise<void> = vi.fn(),
 ) => {
   const showMessage = vi.fn();
-  const onSaved = vi.fn();
   render(
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <SnackbarContext.Provider value={{ message: "", showMessage }}>

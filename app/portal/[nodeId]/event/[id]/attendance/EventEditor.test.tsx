@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { TextFieldElement, useFormContext } from "react-hook-form-mui";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   oneOff,
   putEventsById,
@@ -15,7 +15,11 @@ vi.mock("@/app/(api)/generated", () => ({
   putEventsById: (...args: unknown[]) => putEventsById(...args),
 }));
 
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 resetEditorTests();
+beforeEach(() => router.push.mockReset());
 
 // Sets the event to stop repeating, the way the card of the date does.
 const StopRepeating = () => {
@@ -30,6 +34,19 @@ const StopRepeating = () => {
   );
 };
 
+// Another screen of the app, as the full address of a link.
+const OTHER_SCREEN = `${window.location.origin}/portal/otra-pantalla`;
+
+// Sets how a sub-event is entered, the way its card does.
+const SetMode = ({ mode }: { mode: "INHERIT" | "OWN" | "OPEN" }) => {
+  const { setValue } = useFormContext();
+  return (
+    <button type="button" onClick={() => setValue("registrationMode", mode)}>
+      {`Entrada ${mode}`}
+    </button>
+  );
+};
+
 const screenOf = (editor: EventEditorState) => (
   <>
     <button type="button" onClick={() => editor.start()}>
@@ -38,12 +55,22 @@ const screenOf = (editor: EventEditorState) => (
     <button type="button" onClick={() => editor.start("address")}>
       Agregar lugar
     </button>
+    <button type="button" onClick={() => editor.start("speakers")}>
+      Agregar ponentes
+    </button>
+    <a href={OTHER_SCREEN}>Otra pantalla</a>
+    <a href={OTHER_SCREEN} target="_blank">
+      Otra pantalla en otra pestaña
+    </a>
     {editor.actions}
     {editor.editing && (
       <>
         <TextFieldElement name="name" label="Nombre" />
         <TextFieldElement name="address" label="Lugar" />
+        <input id="event-speakers" aria-label="Ponentes" />
         <StopRepeating />
+        <SetMode mode="INHERIT" />
+        <SetMode mode="OWN" />
       </>
     )}
   </>
@@ -248,6 +275,150 @@ describe("EventEditor, leaving with changes", () => {
 
     await rename(user, "Otro nombre");
     expect(leave()).toBe(true);
+  });
+});
+
+describe("EventEditor, a sub-event", () => {
+  const subEvent = {
+    ...oneOff,
+    parentEventId: "55555555-5555-5555-5555-555555555555",
+  };
+
+  it("asks before ending its own sign-ups, and saves that it takes its event's", async () => {
+    const { user, onSaved } = renderEditor(
+      { ...subEvent, registrationMode: "OWN" },
+      screenOf,
+    );
+
+    await edit(user);
+    await user.click(screen.getByRole("button", { name: "Entrada INHERIT" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(
+      await screen.findByText(/Se cancelarán las inscripciones propias/),
+    ).toBeInTheDocument();
+    expect(putEventsById).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(putEventsById.mock.calls[0]?.[1].registrationMode).toBe("INHERIT");
+  });
+
+  it("saves its own sign-up, open to whoever is not in its event", async () => {
+    const { user, onSaved } = renderEditor(subEvent, screenOf);
+
+    await edit(user);
+    await user.click(screen.getByRole("button", { name: "Entrada OWN" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
+      registrationMode: "OWN",
+      requiresContainerRegistration: false,
+    });
+  });
+
+  it("sends no entry mode for an event that is not a sub-event", async () => {
+    const { user, onSaved } = renderEditor(oneOff, screenOf);
+
+    await edit(user);
+    await rename(user, "Otro nombre");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+    expect(putEventsById.mock.calls[0]?.[1].registrationMode).toBeUndefined();
+  });
+});
+
+describe("EventEditor, reading the event again after saving", () => {
+  it("stays in the edit mode until the event was read again", async () => {
+    let read!: () => void;
+    const reading = new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    const { user } = renderEditor(oneOff, screenOf, () => reading);
+
+    await edit(user);
+    await rename(user, "Otro nombre");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(putEventsById).toHaveBeenCalledOnce());
+    expect(screen.getByRole("note")).toBeInTheDocument();
+
+    await act(async () => read());
+    await waitFor(() => expect(screen.queryByRole("note")).toBeNull());
+  });
+
+  it("leaves the edit mode, without calling it an error, when reading it again fails", async () => {
+    const { user, showMessage } = renderEditor(oneOff, screenOf, () =>
+      Promise.reject(new Error("offline")),
+    );
+
+    await edit(user);
+    await rename(user, "Otro nombre");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => expect(screen.queryByRole("note")).toBeNull());
+    expect(showMessage).toHaveBeenCalledOnce();
+    expect(showMessage.mock.calls[0]?.[0]).toMatch(/Evento actualizado/);
+  });
+});
+
+describe("EventEditor, following a link with changes", () => {
+  it("asks first, and goes there only when the person throws the changes away", async () => {
+    const { user } = renderEditor(oneOff, screenOf);
+
+    await edit(user);
+    await rename(user, "Otro nombre");
+    await user.click(screen.getByRole("link", { name: "Otra pantalla" }));
+
+    expect(
+      screen.getByRole("dialog", { name: "¿Descartar los cambios?" }),
+    ).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(router.push).not.toHaveBeenCalled();
+
+    // The dialog that was just closed may still hide the screen for a moment.
+    await user.click(
+      await screen.findByRole("link", { name: "Otra pantalla" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Descartar" }));
+    expect(router.push).toHaveBeenCalledExactlyOnceWith(
+      "/portal/otra-pantalla",
+    );
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
+  it("lets the link go when nothing changed, or when it opens another tab", async () => {
+    const { user } = renderEditor(oneOff, screenOf);
+    // The page itself does not leave in a test: only the question matters.
+    const stay = (click: Event) => click.preventDefault();
+    document.addEventListener("click", stay);
+
+    await edit(user);
+    await user.click(screen.getByRole("link", { name: "Otra pantalla" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await rename(user, "Otro nombre");
+    await user.click(
+      screen.getByRole("link", { name: "Otra pantalla en otra pestaña" }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    document.removeEventListener("click", stay);
+  });
+});
+
+describe("EventEditor, the focus", () => {
+  it("goes to the place or the speakers by their id when the form cannot give it", async () => {
+    const { user } = renderEditor(oneOff, screenOf);
+
+    await user.click(screen.getByRole("button", { name: "Agregar ponentes" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Ponentes" })).toHaveFocus(),
+    );
   });
 });
 

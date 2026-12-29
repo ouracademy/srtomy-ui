@@ -11,11 +11,11 @@ import {
 // without importing EventForm, which imports them.
 const fields = z.object({
   name: z.string().trim().min(1, { message: "Por favor ingrese el título" }),
-  date: z.date(),
+  date: z.date({ error: "Escribe una fecha válida" }),
   // The day the event ends: the same as `date` unless it lasts several days.
-  endDate: z.date(),
-  startTime: z.date(),
-  endTime: z.date(),
+  endDate: z.date({ error: "Escribe una fecha válida" }),
+  startTime: z.date({ error: "Escribe una hora válida" }),
+  endTime: z.date({ error: "Escribe una hora válida" }),
   address: z.string().optional(),
   description: z.string().optional(),
   recurrence: recurrenceSchema,

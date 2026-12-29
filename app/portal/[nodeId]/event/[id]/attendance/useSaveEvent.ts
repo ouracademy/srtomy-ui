@@ -13,8 +13,8 @@ type SaveEventContext = Readonly<{
   initial: EventDetailFormData;
   // The event belongs to a series.
   repeats: boolean;
-  // The event was saved: read it again.
-  saved: () => void;
+  // The event was saved: read it again. The save is done when this is.
+  saved: () => void | Promise<void>;
 }>;
 
 // What the API answers, in a sentence for the snackbar.
@@ -45,8 +45,9 @@ export const useSaveEvent = ({
   const alert = useContext(SnackbarContext);
 
   return async (values: EventDetailFormData, option: EditOption) => {
+    let result: EditEventResponse;
     try {
-      const result = await putEventsById(
+      result = await putEventsById(
         eventId,
         toEditRequest({
           nodeId,
@@ -57,8 +58,6 @@ export const useSaveEvent = ({
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       );
-      alert.showMessage(savedMessage(result));
-      saved();
     } catch (error) {
       alert.showMessage(
         apiErrorMessage(
@@ -66,6 +65,9 @@ export const useSaveEvent = ({
           "No se pudo guardar el evento. Intenta de nuevo.",
         ),
       );
+      return;
     }
+    alert.showMessage(savedMessage(result));
+    await saved();
   };
 };
