@@ -1,200 +1,84 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
-import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { EventDescriptionCard } from "./EventDescriptionCard";
-import {
-  EVENT,
-  NODE,
-  oneOff,
-  putEventsById,
-  resetCardTests,
-  saveForAllEvents,
-  series,
-} from "./eventCard.test-utils";
+import { oneOff, renderInForm } from "./eventEditor.test-utils";
 
-vi.mock("@/app/(api)/generated", () => ({
-  putEventsById: (...args: unknown[]) => putEventsById(...args),
-}));
+// The test utilities bring the edit mode, which saves through the API.
+vi.mock("@/app/(api)/generated", () => ({}));
 
-resetCardTests();
+afterEach(cleanup);
 
 const TEXT = "Tres días de enseñanza sobre Romanos.";
 
-const show = (event: EventResponse, canEdit = true) => {
-  const showMessage = vi.fn();
-  const onChanged = vi.fn();
-  render(
-    <SnackbarContext.Provider value={{ message: "", showMessage }}>
-      <EventDescriptionCard
-        nodeId={NODE}
-        eventId={EVENT}
-        event={event}
-        canEdit={canEdit}
-        onChanged={onChanged}
-      />
-    </SnackbarContext.Provider>,
-  );
-  return { showMessage, onChanged, user: userEvent.setup() };
-};
-
-const box = () => screen.getByRole("textbox", { name: "Descripción" });
-
-const startEditing = async (user: ReturnType<typeof userEvent.setup>) => {
-  await user.click(
-    screen.getByRole("button", { name: "Editar la descripción" }),
-  );
-};
-
-const write = async (
-  user: ReturnType<typeof userEvent.setup>,
-  text: string,
+const show = (
+  event: EventResponse,
+  { canEdit = true, editing = false } = {},
 ) => {
-  await user.clear(box());
-  await user.type(box(), text);
+  const onEdit = vi.fn();
+  const form = renderInForm(
+    <EventDescriptionCard
+      event={event}
+      canEdit={canEdit}
+      editing={editing}
+      onEdit={onEdit}
+    />,
+    event,
+  );
+  return { ...form, onEdit };
 };
 
 describe("EventDescriptionCard", () => {
-  it("names the description with its own title", () => {
+  it("names the description with its own title, and only reads it", () => {
     show({ ...oneOff, description: TEXT });
 
-    const section = screen.getByRole("region", { name: "Descripción" });
-    expect(
-      screen.getByRole("heading", { name: "Descripción" }),
-    ).toBeInTheDocument();
-    expect(section).toHaveTextContent(TEXT);
+    const card = screen.getByRole("region", { name: "Descripción" });
+    expect(card).toHaveTextContent(TEXT);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("only reads it for whoever cannot change the event", () => {
-    show({ ...oneOff, description: TEXT }, false);
+  it("keeps the line breaks of the text", () => {
+    show({ ...oneOff, description: "Primera línea\nSegunda línea" });
 
-    expect(
-      screen.getByRole("region", { name: "Descripción" }),
-    ).toHaveTextContent(TEXT);
-    expect(
-      screen.queryByRole("button", { name: "Editar la descripción" }),
-    ).toBeNull();
+    expect(screen.getByText(/Primera línea/)).toHaveStyle({
+      whiteSpace: "pre-line",
+    });
   });
 
-  it("shows nothing to whoever cannot change an event without a description", () => {
-    show(oneOff, false);
+  it("shows nothing to who cannot edit when there is no description", () => {
+    show({ ...oneOff, description: "  " }, { canEdit: false });
 
     expect(screen.queryByRole("region", { name: "Descripción" })).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: "Agregar descripción" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("changes the text from the pencil, and reads the event again once saved", async () => {
-    const { user, onChanged, showMessage } = show({
-      ...oneOff,
-      description: TEXT,
-    });
-
-    await startEditing(user);
-    expect(box()).toHaveValue(TEXT);
-    await write(user, "Nuevo texto");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
-    expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
-      description: "Nuevo texto",
-      name: "Retiro",
-      option: "THIS_EVENT",
-    });
-    expect(showMessage).toHaveBeenCalledWith("Evento actualizado.");
-    expect(screen.queryByRole("textbox", { name: "Descripción" })).toBeNull();
-  });
-
-  it("goes back to reading without saving when the person cancels", async () => {
-    const { user, onChanged } = show({ ...oneOff, description: TEXT });
-
-    await startEditing(user);
-    await write(user, "Algo que no se guarda");
-    await user.click(screen.getByRole("button", { name: "Cancelar" }));
-
-    expect(putEventsById).not.toHaveBeenCalled();
-    expect(onChanged).not.toHaveBeenCalled();
-    expect(
-      screen.getByRole("region", { name: "Descripción" }),
-    ).toHaveTextContent(TEXT);
-  });
-
-  it("does not save when the text did not change", async () => {
-    const { user, onChanged } = show({ ...oneOff, description: TEXT });
-
-    await startEditing(user);
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    await waitFor(() =>
-      expect(screen.queryByRole("textbox", { name: "Descripción" })).toBeNull(),
-    );
-    expect(putEventsById).not.toHaveBeenCalled();
-    expect(onChanged).not.toHaveBeenCalled();
-  });
-
-  it("offers to add a description when there is none, and saves it", async () => {
-    const { user, onChanged } = show(oneOff);
+  it("offers to add one when there is none, and that starts the edit on it", async () => {
+    const { user, onEdit } = show({ ...oneOff, description: undefined });
 
     await user.click(
       screen.getByRole("button", { name: "Agregar descripción" }),
     );
-    await user.type(box(), "Primera descripción");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-    await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
-    expect(putEventsById.mock.calls[0]?.[1].description).toBe(
-      "Primera descripción",
+    expect(onEdit).toHaveBeenCalledWith("description");
+  });
+
+  it("is a field of the form while the screen is edited, which starts with the text", () => {
+    show({ ...oneOff, description: TEXT }, { editing: true });
+
+    expect(screen.getByRole("textbox", { name: "Descripción" })).toHaveValue(
+      TEXT,
     );
   });
 
-  it("asks which events of a series the change reaches", async () => {
-    const { user, onChanged } = show({ ...series, description: TEXT });
+  it("writes in the form while the screen is edited, without saving", async () => {
+    const { user, values } = show(oneOff, { editing: true });
 
-    await startEditing(user);
-    expect(
-      screen.getByText("Se repite: al guardar eliges a cuáles eventos aplica."),
-    ).toBeInTheDocument();
-    await write(user, "Para toda la serie");
-    await saveForAllEvents(user);
-
-    await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
-    expect(putEventsById.mock.calls[0]?.[1]).toMatchObject({
-      description: "Para toda la serie",
-      option: "ALL_EVENTS",
-    });
-  });
-
-  it("explains why it could not save and stays open to try again", async () => {
-    putEventsById.mockRejectedValue(new Error("boom"));
-    const { user, showMessage, onChanged } = show({
-      ...oneOff,
-      description: TEXT,
-    });
-
-    await startEditing(user);
-    await write(user, "Otro texto");
-    await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-    await waitFor(() =>
-      expect(showMessage).toHaveBeenCalledWith(
-        "No se pudo guardar el evento. Intenta de nuevo.",
-      ),
-    );
-    expect(onChanged).not.toHaveBeenCalled();
-    expect(box()).toHaveValue("Otro texto");
-  });
-});
-
-describe("EventDescriptionCard required fields", () => {
-  it("has none: the description may be empty", async () => {
-    const { user } = show({ ...oneOff, description: TEXT });
-    await startEditing(user);
-
-    expect(
+    await user.type(
       screen.getByRole("textbox", { name: "Descripción" }),
-    ).not.toBeRequired();
-    expect(screen.queryByText(/son obligatorios/)).not.toBeInTheDocument();
+      "Para jóvenes",
+    );
+
+    expect(values().description).toBe("Para jóvenes");
   });
 });

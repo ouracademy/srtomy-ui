@@ -30,6 +30,23 @@ describe("eventFormSchema", () => {
     expect(messages(values())).toEqual([]);
   });
 
+  it("says in Spanish which date or time could not be read", () => {
+    const invalid = new Date(Number.NaN);
+
+    expect(messages(values({ date: invalid }))).toEqual([
+      "Escribe una fecha válida",
+    ]);
+    expect(messages(values({ endDate: invalid }))).toEqual([
+      "Escribe una fecha válida",
+    ]);
+    expect(messages(values({ startTime: invalid }))).toEqual([
+      "Escribe una hora válida",
+    ]);
+    expect(messages(values({ endTime: invalid }))).toEqual([
+      "Escribe una hora válida",
+    ]);
+  });
+
   it("asks for the title when it is blank", () => {
     expect(messages(values({ name: "   " }))).toContain(
       "Por favor ingrese el título",

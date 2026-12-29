@@ -23,7 +23,7 @@ import {
 } from "@mui/material";
 import { isSameDay } from "date-fns";
 import { useContext, useState } from "react";
-import { savedMessage } from "./EditableEventForm";
+import { savedMessage } from "./useSaveEvent";
 import { moveSubEvent } from "./moveSubEvent";
 import { ProgramCalendar } from "./ProgramCalendar";
 import { ProgramList } from "./ProgramList";

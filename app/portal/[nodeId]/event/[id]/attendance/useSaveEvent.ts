@@ -1,9 +1,9 @@
 import { useContext } from "react";
 import { putEventsById } from "@/app/(api)/generated";
+import type { EditEventResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import type { EventDetailFormData } from "@/app/portal/[nodeId]/event/EventForm";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
-import { savedMessage } from "./EditableEventForm";
 import { toEditRequest, type EditOption } from "./eventChange";
 
 type SaveEventContext = Readonly<{
@@ -13,9 +13,25 @@ type SaveEventContext = Readonly<{
   initial: EventDetailFormData;
   // The event belongs to a series.
   repeats: boolean;
-  // The event was saved: read it again.
-  saved: () => void;
+  // The event was saved: read it again. The save is done when this is.
+  saved: () => void | Promise<void>;
 }>;
+
+// What the API answers, in a sentence for the snackbar.
+export const savedMessage = (result: EditEventResponse): string => {
+  const parts = ["Evento actualizado."];
+  if (result.notifiedPeople) {
+    parts.push(
+      `Se avisó por correo a ${result.notifiedPeople} ${result.notifiedPeople === 1 ? "persona" : "personas"}.`,
+    );
+  }
+  if (result.keptEvents) {
+    parts.push(
+      `${result.keptEvents} ${result.keptEvents === 1 ? "evento" : "eventos"} con inscritos, asistencia o ya pasados no cambiaron.`,
+    );
+  }
+  return parts.join(" ");
+};
 
 // Saves an event with PUT /events/{id} and tells how it went in the snackbar:
 // what the API changed, or why it could not. Resolves when it is done.
@@ -29,8 +45,9 @@ export const useSaveEvent = ({
   const alert = useContext(SnackbarContext);
 
   return async (values: EventDetailFormData, option: EditOption) => {
+    let result: EditEventResponse;
     try {
-      const result = await putEventsById(
+      result = await putEventsById(
         eventId,
         toEditRequest({
           nodeId,
@@ -41,8 +58,6 @@ export const useSaveEvent = ({
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       );
-      alert.showMessage(savedMessage(result));
-      saved();
     } catch (error) {
       alert.showMessage(
         apiErrorMessage(
@@ -50,6 +65,9 @@ export const useSaveEvent = ({
           "No se pudo guardar el evento. Intenta de nuevo.",
         ),
       );
+      return;
     }
+    alert.showMessage(savedMessage(result));
+    await saved();
   };
 };
