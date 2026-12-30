@@ -20,6 +20,9 @@ const billingOn = (plan: "FREE" | "COMPLETE") => ({
   status: plan === "FREE" ? "FREE" : "ACTIVE",
   people: 34,
   locations: 1,
+  // Completo has no maximum, so the API leaves these out.
+  maxPeople: plan === "FREE" ? 50 : undefined,
+  maxLocations: plan === "FREE" ? 1 : undefined,
   currency: "PEN",
   plans: plans.map((each) => ({
     ...each,
