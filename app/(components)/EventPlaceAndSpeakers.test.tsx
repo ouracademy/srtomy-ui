@@ -118,6 +118,13 @@ describe("EventSpeakersField", () => {
     ]);
   });
 
+  it("has no title of its own, but is still named for screen readers", () => {
+    render(<Harness values={empty} submit={vi.fn()} speakers />);
+
+    expect(screen.getByRole("combobox", { name: "Ponentes" })).toBeVisible();
+    expect(screen.queryByText("Ponentes")).toBeNull();
+  });
+
   it("shows a speaker that is not among the people listed, with their initials", () => {
     render(
       <Harness
