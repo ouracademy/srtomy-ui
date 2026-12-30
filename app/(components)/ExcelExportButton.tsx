@@ -12,6 +12,8 @@ type ExcelExportButtonProps = Readonly<{
   fileName: () => string;
   // Reads the screen's data and builds the .xlsx with it.
   file: () => Promise<Uint8Array>;
+  // Whether something else already tells the person why it failed.
+  isExplained?: (error: unknown) => boolean;
 }>;
 
 // «Exportar a Excel»: a download icon with its name in a tooltip. Builds the
@@ -20,6 +22,7 @@ type ExcelExportButtonProps = Readonly<{
 export const ExcelExportButton = ({
   fileName,
   file,
+  isExplained,
 }: ExcelExportButtonProps) => {
   const alert = useContext(SnackbarContext);
   // A key of its own: the mutation only gives `isMutating`, it caches nothing.
@@ -30,8 +33,9 @@ export const ExcelExportButton = ({
   const exportFile = async () => {
     try {
       await trigger();
-    } catch {
-      alert.showMessage("No se pudo exportar. Intente de nuevo.");
+    } catch (error) {
+      if (!isExplained?.(error))
+        alert.showMessage("No se pudo exportar. Intente de nuevo.");
     }
   };
 

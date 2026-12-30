@@ -132,6 +132,8 @@ describe("getAccessToken", () => {
 });
 
 describe("apiClient and the limits of the plan", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it("announces a 402 of the API and still rejects the request", async () => {
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_AUTH0_DOMAIN", "tenant.example.com");
@@ -156,6 +158,5 @@ describe("apiClient and the limits of the plan", () => {
     remove();
 
     expect(heard).toEqual([{ detail: "El plan Gratis incluye 50 personas." }]);
-    vi.unstubAllEnvs();
   });
 });
