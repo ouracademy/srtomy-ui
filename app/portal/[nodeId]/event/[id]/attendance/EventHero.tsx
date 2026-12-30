@@ -179,7 +179,7 @@ export const EventHero = ({
           flexWrap: "wrap",
         }}
       >
-        <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+        <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
           {access && (
             <Chip
               label={access}
