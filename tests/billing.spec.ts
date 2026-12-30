@@ -1,4 +1,9 @@
-import { mockChurchBilling, planCard, plans } from "./billing.test-utils";
+import {
+  capture,
+  mockChurchBilling,
+  planCard,
+  plans,
+} from "./billing.test-utils";
 import { CHURCH_ID, NODE_ID, USER_NAME } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
@@ -32,12 +37,6 @@ const freeChurch = {
 
 const mockFreeChurch = async ({ page }: { page: Page }) =>
   mockChurchBilling(page, freeChurch);
-
-const capture = async (page: Page, what: string) =>
-  test.info().attach(`captura: ${what}`, {
-    body: await page.screenshot(),
-    contentType: "image/png",
-  });
 
 // What the API leaves out of a plan that has no such price.
 const withoutPrices: Record<string, object> = {
