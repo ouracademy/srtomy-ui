@@ -1,8 +1,14 @@
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
+import { remindersPerMonth } from "@/app/(components)/remindersPerMonth";
 
 // What a plan counts, by its plural, with the word for one of them.
-const SINGULAR = { personas: "persona", sedes: "sede" } as const;
+const SINGULAR = {
+  personas: "persona",
+  sedes: "sede",
+  mensajes: "mensaje",
+  recordatorios: "recordatorio",
+} as const;
 
 export type Unit = keyof typeof SINGULAR;
 
@@ -29,6 +35,14 @@ export const formatUsage = (
   what: Unit,
 ): string =>
   max == null ? "Sin límite" : `${used} de ${max} ${unitOf(max, what)}`;
+
+// The WhatsApp reminders line of a plan card. 0 is a plan without them; a
+// number the API does not send is not said.
+export const formatReminders = (count: number | undefined) => {
+  if (count == null) return undefined;
+  if (count === 0) return "Sin recordatorios";
+  return remindersPerMonth(count);
+};
 
 // How full the bar of a limit is, always from 0 to 100. The maximum can be 0
 // (when the trial ends in the same month the API can answer 30 used of 0): full
