@@ -19,6 +19,7 @@ const trial = {
     status: "TRIAL",
     daysLeft: 12,
     plans: [{ plan: "COMPLETE", name: "Completo" }],
+    features: [{ feature: "EXCEL_EXPORT", name: "Excel", included: true }],
   },
 };
 const notice = "Estás probando el plan Completo: te quedan 12 días.";
@@ -71,6 +72,7 @@ describe("Plan y pagos page", () => {
       screen.queryByRole("heading", { name: "Plan y pagos" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText(notice)).not.toBeInTheDocument();
+    expect(screen.queryByText("Tu iglesia puede usar")).not.toBeInTheDocument();
   });
 
   it("shows a loading state", async () => {
