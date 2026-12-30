@@ -19,6 +19,7 @@ import { PageHeader } from "@/app/(components)/PageHeader";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
 import { ChurchWhatsAppCard } from "./ChurchWhatsAppCard";
 import { MyWhatsAppCard } from "./MyWhatsAppCard";
 import type { RouteProps } from "@/app/(components)/routeParams";
@@ -36,6 +37,11 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
   const alert = React.useContext(SnackbarContext);
   const { can } = usePermissions(nodeId);
   const canConnect = can("org.update");
+  const isShownByPlanDialog = useIsShownByPlanDialog();
+  const showError = (error: unknown, fallback: string) => {
+    if (!isShownByPlanDialog(error))
+      alert.showMessage(apiErrorMessage(error, fallback));
+  };
   // The registration page sends the pastor back here with ?conexion=completada
   // or ?conexion=fallida.
   const returned = useSearchParams().get("conexion");
@@ -109,9 +115,7 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
               );
               if (created.url) globalThis.location.assign(created.url);
             } catch (error) {
-              alert.showMessage(
-                apiErrorMessage(error, "No se pudo crear el enlace"),
-              );
+              showError(error, "No se pudo crear el enlace");
             }
           }}
           onSetAgentPaused={async (paused) => {
@@ -122,18 +126,14 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
                 paused ? "Asistente en pausa" : "Asistente reanudado",
               );
             } catch (error) {
-              alert.showMessage(
-                apiErrorMessage(error, "No se pudo cambiar el asistente"),
-              );
+              showError(error, "No se pudo cambiar el asistente");
             }
           }}
           onSubmitTemplates={async () => {
             try {
               return await postOrganizationsByIdWhatsappTemplates(nodeId);
             } catch (error) {
-              alert.showMessage(
-                apiErrorMessage(error, "No se pudieron enviar las plantillas"),
-              );
+              showError(error, "No se pudieron enviar las plantillas");
               return undefined;
             }
           }}
@@ -143,9 +143,7 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
               await refreshConnection();
               alert.showMessage("WhatsApp desconectado");
             } catch (error) {
-              alert.showMessage(
-                apiErrorMessage(error, "No se pudo desconectar"),
-              );
+              showError(error, "No se pudo desconectar");
             }
           }}
         />
@@ -157,9 +155,7 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
           try {
             return await postOrganizationsByIdWhatsappLinkCode(nodeId);
           } catch (error) {
-            alert.showMessage(
-              apiErrorMessage(error, "No se pudo obtener el código"),
-            );
+            showError(error, "No se pudo obtener el código");
             return undefined;
           }
         }}
@@ -169,7 +165,7 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
             await refreshLink();
             alert.showMessage("WhatsApp desvinculado");
           } catch (error) {
-            alert.showMessage(apiErrorMessage(error, "No se pudo desvincular"));
+            showError(error, "No se pudo desvincular");
           }
         }}
       />

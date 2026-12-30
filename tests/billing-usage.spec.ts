@@ -1,0 +1,90 @@
+import { mockChurchBilling, planCard, plans } from "./billing.test-utils";
+import { CHURCH_ID } from "./e2e-env";
+import { test, expect } from "./fixtures";
+import type { Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+// The flag release_plans_and_payments is on in the e2e server
+// (playwright.config.ts).
+
+const reminders: Record<string, number> = {
+  FREE: 0,
+  BASIC: 50,
+  COMPLETE: 400,
+};
+
+// A church on the free plan, as srtomy-api answers it.
+const billing = {
+  churchId: CHURCH_ID,
+  plan: "FREE",
+  status: "FREE",
+  people: 34,
+  locations: 1,
+  maxPeople: 50,
+  maxLocations: 1,
+  aiMessages: 3,
+  maxAiMessages: 20,
+  whatsappReminders: 0,
+  maxWhatsappReminders: 0,
+  currency: "PEN",
+  plans: plans.map((plan) => ({
+    ...plan,
+    whatsappReminders: reminders[plan.plan],
+  })),
+};
+
+const usage = (page: Page) => page.getByLabel("Tu plan actual");
+
+const expectNoViolations = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page })
+    .include("main")
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(violations).toEqual([]);
+};
+
+test.describe(
+  "Iglesia › Plan y pagos",
+  { tag: "@story", annotation: { type: "issue", description: "#337" } },
+  () => {
+    test("la iglesia ve lo que usó este mes de sus mensajes y recordatorios, y cuántos recordatorios trae cada plan @captura", async ({
+      page,
+    }) => {
+      await mockChurchBilling(page, billing);
+      // Tall enough for the picture to reach the cards of the plans.
+      await page.setViewportSize({ width: 1280, height: 1000 });
+      await page.goto(`/portal/${CHURCH_ID}/billing`);
+
+      await expect(usage(page)).toContainText("3 de 20 mensajes");
+      await expect(usage(page)).toContainText("0 de 0 recordatorios");
+      await expect(planCard(page, "Gratis")).toContainText("Sin recordatorios");
+      await expect(planCard(page, "Básico")).toContainText(
+        "50 recordatorios por WhatsApp al mes",
+      );
+      await expect(planCard(page, "Completo")).toContainText(
+        "400 recordatorios por WhatsApp al mes",
+      );
+      await expectNoViolations(page);
+    });
+
+    test("al acabar la prueba, en el celular se ven las dos cuotas del mes @captura", async ({
+      page,
+    }) => {
+      await mockChurchBilling(page, {
+        ...billing,
+        aiMessages: 20,
+        whatsappReminders: 30,
+      });
+      await page.setViewportSize({ width: 360, height: 900 });
+      await page.goto(`/portal/${CHURCH_ID}/billing`);
+
+      for (const name of [
+        "Mensajes del asistente este mes",
+        "Recordatorios por WhatsApp este mes",
+      ]) {
+        await expect(page.getByRole("progressbar", { name })).toBeVisible();
+      }
+      await expectNoViolations(page);
+    });
+  },
+);
