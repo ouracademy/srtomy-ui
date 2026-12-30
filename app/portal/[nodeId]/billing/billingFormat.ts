@@ -1,5 +1,6 @@
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
+import { remindersPerMonth } from "@/app/(components)/remindersPerMonth";
 
 // What a plan counts, by its plural, with the word for one of them.
 const SINGULAR = {
@@ -40,7 +41,7 @@ export const formatUsage = (
 export const formatReminders = (count: number | undefined) => {
   if (count == null) return undefined;
   if (count === 0) return "Sin recordatorios";
-  return `${count} ${unitOf(count, "recordatorios")} por WhatsApp al mes`;
+  return remindersPerMonth(count);
 };
 
 // How full the bar of a limit is, always from 0 to 100. The maximum can be 0

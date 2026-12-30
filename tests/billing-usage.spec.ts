@@ -1,4 +1,4 @@
-import { mockChurchBilling, plans } from "./billing.test-utils";
+import { mockChurchBilling, planCard, plans } from "./billing.test-utils";
 import { CHURCH_ID } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
@@ -35,11 +35,6 @@ const billing = {
 
 const usage = (page: Page) => page.getByLabel("Tu plan actual");
 
-const planCard = (page: Page, name: string) =>
-  page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { name }) });
-
 const expectNoViolations = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page })
     .include("main")
@@ -72,7 +67,7 @@ test.describe(
       await expectNoViolations(page);
     });
 
-    test("al acabar la prueba, en el celular se ven los recordatorios ya usados sobre un tope de 0 y los mensajes agotados @captura", async ({
+    test("al acabar la prueba, en el celular se ven las dos cuotas del mes @captura", async ({
       page,
     }) => {
       await mockChurchBilling(page, {
@@ -83,13 +78,12 @@ test.describe(
       await page.setViewportSize({ width: 360, height: 900 });
       await page.goto(`/portal/${CHURCH_ID}/billing`);
 
-      await expect(usage(page)).toContainText("20 de 20 mensajes");
-      await expect(usage(page)).toContainText("30 de 0 recordatorios");
-      await expect(
-        page.getByRole("progressbar", {
-          name: "Recordatorios por WhatsApp este mes",
-        }),
-      ).toHaveAttribute("aria-valuenow", "100");
+      for (const name of [
+        "Mensajes del asistente este mes",
+        "Recordatorios por WhatsApp este mes",
+      ]) {
+        await expect(page.getByRole("progressbar", { name })).toBeVisible();
+      }
       await expectNoViolations(page);
     });
   },

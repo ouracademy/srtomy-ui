@@ -1,4 +1,5 @@
 import CheckIcon from "@mui/icons-material/Check";
+import RemoveIcon from "@mui/icons-material/Remove";
 import {
   Box,
   Card,
@@ -42,7 +43,8 @@ const usageStat = (
           aria-label={label}
           variant="determinate"
           value={usagePercent(used, max)}
-          color={used >= max ? "warning" : "primary"}
+          // 0 used of 0 is a plan without it, nothing to warn about.
+          color={used > 0 && used >= max ? "warning" : "primary"}
           sx={{ mt: 1, height: 8, borderRadius: 4 }}
         />
       )}
@@ -168,14 +170,18 @@ const PlanCard = ({
         }}
       >
         {[
-          formatLimit(plan.maxPeople ?? undefined, "personas"),
-          formatLimit(plan.maxLocations ?? undefined, "sedes"),
-          formatReminders(plan.whatsappReminders ?? undefined),
+          { text: formatLimit(plan.maxPeople ?? undefined, "personas") },
+          { text: formatLimit(plan.maxLocations ?? undefined, "sedes") },
+          {
+            text: formatReminders(plan.whatsappReminders ?? undefined),
+            // A dash, not a tick: it must not read as a benefit.
+            Icon: plan.whatsappReminders === 0 ? RemoveIcon : undefined,
+          },
         ]
-          .filter((line) => line !== undefined)
-          .map((limit) => (
-            <Box component="li" key={limit} sx={{ display: "flex", gap: 1.25 }}>
-              <CheckIcon
+          .filter(({ text }) => text !== undefined)
+          .map(({ text, Icon = CheckIcon }) => (
+            <Box component="li" key={text} sx={{ display: "flex", gap: 1.25 }}>
+              <Icon
                 aria-hidden="true"
                 fontSize="small"
                 sx={{
@@ -183,7 +189,7 @@ const PlanCard = ({
                   color: current ? "secondary.main" : "inherit",
                 }}
               />
-              {limit}
+              {text}
             </Box>
           ))}
       </Box>
