@@ -202,13 +202,15 @@ jobs:
       - name: dependencias de producción
         run: pnpm audit --prod
 
-  # The slowest level of the test pyramid (the `testing` skill) runs last, and only once the
-  # static checks, the unit and component tests and the build passed: a failure there stops the run
-  # before the browser starts. Inside, smoke, then stories, then journeys, each step only if the one
+  # The slowest level of the test pyramid (the `testing` skill) waits only for the checks that take
+  # about a minute, the static ones and the build: a failure there stops the run before the browser
+  # starts. It does not wait for the unit tests, which take five minutes, give it nothing and are
+  # almost always green; they are a required check of their own, so a red one still stops the merge.
+  # Inside, smoke, then stories, then journeys, each step only if the one
   # before passed.
   e2e:
     name: e2e (smoke, story, journey)
-    needs: [verify, test, build]
+    needs: [verify, build]
     # Forks get no secrets, so e2e runs only for pushes and PRs from this repo.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     environment: dev
