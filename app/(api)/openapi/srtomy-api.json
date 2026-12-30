@@ -6845,7 +6845,7 @@
             "format": "int32",
             "description": "WhatsApp reminders a month; 0 when the plan has none"
           },
-          "features": {
+          "includedFeatures": {
             "type": "array",
             "description": "the paid features the plan includes: EXCEL_EXPORT or CHURCH_FEATURES",
             "items": {

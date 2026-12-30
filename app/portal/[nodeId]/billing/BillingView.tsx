@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import type {
   BillingResponse,
+  FeatureResponse,
   PlanResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { formatPrice } from "@/app/(components)/formatPrice";
@@ -21,6 +22,7 @@ import {
   usagePercent,
   type Unit,
 } from "./billingFormat";
+import { PlanFeatureLines, UsableFeatures } from "./PlanFeatures";
 import { TrialNotice } from "./TrialNotice";
 
 // What the church uses of one thing its plan counts, with a bar when there is a
@@ -96,9 +98,15 @@ const PlanPrice = ({
 
 const PlanCard = ({
   plan,
+  features,
   currency,
   current,
-}: Readonly<{ plan: PlanResponse; currency: string; current: boolean }>) => {
+}: Readonly<{
+  plan: PlanResponse;
+  features: readonly FeatureResponse[];
+  currency: string;
+  current: boolean;
+}>) => {
   // The plan the church is on is the dark card.
   return (
     <Card
@@ -149,6 +157,11 @@ const PlanCard = ({
             {limit}
           </Box>
         ))}
+        <PlanFeatureLines
+          features={features}
+          included={plan.includedFeatures}
+          current={current}
+        />
       </Box>
     </Card>
   );
@@ -156,8 +169,8 @@ const PlanCard = ({
 
 // «Plan y pagos» of a church, read only: the plan it is on (and, during the
 // trial, how long it has left), what it uses against the limits of that plan,
-// and the three plans to compare. Every number and price is what srtomy-api
-// answered.
+// the paid features it may use, and the three plans to compare. Every number,
+// price and feature is what srtomy-api answered.
 export const BillingView = ({
   billing,
 }: Readonly<{ billing: BillingResponse }>) => {
@@ -166,6 +179,8 @@ export const BillingView = ({
   const plans = billing.plans ?? [];
   const current = plans.find((plan) => plan.plan === billing.plan);
   const currency = billing.currency ?? "PEN";
+  // A feature the API gives no name to cannot be written, here or on a plan.
+  const features = (billing.features ?? []).filter(({ name }) => name);
 
   return (
     <Box>
@@ -203,6 +218,7 @@ export const BillingView = ({
             ]}
           />
         </Box>
+        <UsableFeatures features={features} />
         <Typography component="h2" variant="h6" sx={{ fontSize: 22 }}>
           Los planes
         </Typography>
@@ -217,6 +233,7 @@ export const BillingView = ({
             <PlanCard
               key={plan.plan}
               plan={plan}
+              features={features}
               currency={currency}
               current={plan.plan === billing.plan}
             />
