@@ -38,3 +38,8 @@ export const mockChurchBilling = async (page: Page, billing: object) => {
     route.fulfill({ json: billing }),
   );
 };
+
+export const planCard = (page: Page, name: string) =>
+  page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { name }) });

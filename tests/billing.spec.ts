@@ -1,4 +1,4 @@
-import { mockChurchBilling, plans } from "./billing.test-utils";
+import { mockChurchBilling, planCard, plans } from "./billing.test-utils";
 import { CHURCH_ID, NODE_ID, USER_NAME } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
@@ -38,11 +38,6 @@ const capture = async (page: Page, what: string) =>
     body: await page.screenshot(),
     contentType: "image/png",
   });
-
-const planCard = (page: Page, name: string) =>
-  page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { name }) });
 
 // What the API leaves out of a plan that has no such price.
 const withoutPrices: Record<string, object> = {

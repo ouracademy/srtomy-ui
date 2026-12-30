@@ -1,3 +1,4 @@
+import { LinearProgress } from "@mui/material";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
@@ -208,6 +209,13 @@ describe("BillingView, what the church used this month", () => {
   const reminders = "Recordatorios por WhatsApp este mes";
 
   const bar = (name: string) => screen.getByRole("progressbar", { name });
+  // The color of a bar as it is painted, to compare it with a bar asked to warn.
+  const paint = (element: HTMLElement) =>
+    getComputedStyle(element).backgroundColor;
+  const warningPaint = () => {
+    render(<LinearProgress aria-label="aviso" color="warning" />);
+    return paint(bar("aviso"));
+  };
   const withUsage = (over: Partial<BillingResponse>) =>
     render(
       <BillingView
@@ -235,26 +243,25 @@ describe("BillingView, what the church used this month", () => {
         `${messages}${used}${used} de 20 mensajes`,
       );
       expect(bar(messages)).toHaveAttribute("aria-valuenow", filled);
-      expect(
-        bar(messages).classList.contains("MuiLinearProgress-colorWarning"),
-      ).toBe(warns);
+      expect(paint(bar(messages)) === warningPaint()).toBe(warns);
     },
   );
 
   it.each([
-    { used: 0, max: 0, filled: "0" },
-    { used: 30, max: 0, filled: "100" },
-    { used: 20, max: 50, filled: "40" },
-    { used: 200, max: 150, filled: "100" },
+    { used: 0, max: 0, filled: "0", warns: false },
+    { used: 30, max: 0, filled: "100", warns: true },
+    { used: 20, max: 50, filled: "40", warns: false },
+    { used: 200, max: 150, filled: "100", warns: true },
   ])(
     "shows $used reminders of $max as they are, with a valid bar",
-    ({ used, max, filled }) => {
+    ({ used, max, filled, warns }) => {
       withUsage({ whatsappReminders: used, maxWhatsappReminders: max });
 
       expect(
         screen.getByText(`${used} de ${max} recordatorios`),
       ).toBeInTheDocument();
       expect(bar(reminders)).toHaveAttribute("aria-valuenow", filled);
+      expect(paint(bar(reminders)) === warningPaint()).toBe(warns);
       expect(screen.getByLabelText("Tu plan actual")).not.toHaveTextContent(
         /NaN|Infinity/,
       );
@@ -265,7 +272,7 @@ describe("BillingView, what the church used this month", () => {
     withUsage({ aiMessages: 200, maxAiMessages: 150 });
 
     expect(screen.getByText("200 de 150 mensajes")).toBeInTheDocument();
-    expect(bar(messages)).toHaveClass("MuiLinearProgress-colorWarning");
+    expect(paint(bar(messages))).toBe(warningPaint());
   });
 
   it("says nothing of a quota the API sends no limit for, never «Sin límite»", () => {
@@ -291,6 +298,16 @@ describe("BillingView, what the church used this month", () => {
       expect(card("Básico").getByText(line)).toBeInTheDocument();
     },
   );
+
+  it("marks with a dash, not a tick, the plan without reminders", () => {
+    withUsage({
+      plans: [{ plan: "FREE", name: "Gratis", whatsappReminders: 0 }],
+    });
+
+    const line = within(card("Gratis").getByText("Sin recordatorios"));
+    expect(line.getByTestId("RemoveIcon")).toBeInTheDocument();
+    expect(line.queryByTestId("CheckIcon")).not.toBeInTheDocument();
+  });
 
   it.each([undefined, null as unknown as undefined])(
     "writes no reminders line for a plan the API says nothing about (%s)",
