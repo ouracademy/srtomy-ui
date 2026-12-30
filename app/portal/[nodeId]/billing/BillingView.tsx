@@ -1,4 +1,5 @@
 import CheckIcon from "@mui/icons-material/Check";
+import RemoveIcon from "@mui/icons-material/Remove";
 import {
   Box,
   Card,
@@ -17,6 +18,7 @@ import { PageHeader } from "@/app/(components)/PageHeader";
 import { StatStrip, type Stat } from "@/app/(components)/StatStrip";
 import {
   formatLimit,
+  formatReminders,
   formatUsage,
   usagePercent,
   type Unit,
@@ -41,13 +43,44 @@ const usageStat = (
           aria-label={label}
           variant="determinate"
           value={usagePercent(used, max)}
-          color={used >= max ? "warning" : "primary"}
+          // 0 used of 0 is a plan without it, nothing to warn about.
+          color={used > 0 && used >= max ? "warning" : "primary"}
           sx={{ mt: 1, height: 8, borderRadius: 4 }}
         />
       )}
     </>
   ),
 });
+
+// The two quotas that start from zero every month. One the API sends no limit
+// for is left out: these have no «Sin límite», a plan without them has 0.
+const monthlyStats = ({
+  aiMessages,
+  maxAiMessages,
+  whatsappReminders,
+  maxWhatsappReminders,
+}: BillingResponse): Stat[] => [
+  ...(maxAiMessages == null
+    ? []
+    : [
+        usageStat(
+          "Mensajes del asistente este mes",
+          "mensajes",
+          aiMessages ?? 0,
+          maxAiMessages,
+        ),
+      ]),
+  ...(maxWhatsappReminders == null
+    ? []
+    : [
+        usageStat(
+          "Recordatorios por WhatsApp este mes",
+          "recordatorios",
+          whatsappReminders ?? 0,
+          maxWhatsappReminders,
+        ),
+      ]),
+];
 
 // Only a monthly price of 0 is free: a plan without price (null in the API)
 // shows none, never «Gratis» nor «S/ 0».
@@ -137,18 +170,28 @@ const PlanCard = ({
         }}
       >
         {[
-          formatLimit(plan.maxPeople ?? undefined, "personas"),
-          formatLimit(plan.maxLocations ?? undefined, "sedes"),
-        ].map((limit) => (
-          <Box component="li" key={limit} sx={{ display: "flex", gap: 1.25 }}>
-            <CheckIcon
-              aria-hidden="true"
-              fontSize="small"
-              sx={{ mt: "2px", color: current ? "secondary.main" : "inherit" }}
-            />
-            {limit}
-          </Box>
-        ))}
+          { text: formatLimit(plan.maxPeople ?? undefined, "personas") },
+          { text: formatLimit(plan.maxLocations ?? undefined, "sedes") },
+          {
+            text: formatReminders(plan.whatsappReminders ?? undefined),
+            // A dash, not a tick: it must not read as a benefit.
+            Icon: plan.whatsappReminders === 0 ? RemoveIcon : undefined,
+          },
+        ]
+          .filter(({ text }) => text !== undefined)
+          .map(({ text, Icon = CheckIcon }) => (
+            <Box component="li" key={text} sx={{ display: "flex", gap: 1.25 }}>
+              <Icon
+                aria-hidden="true"
+                fontSize="small"
+                sx={{
+                  mt: "2px",
+                  color: current ? "secondary.main" : "inherit",
+                }}
+              />
+              {text}
+            </Box>
+          ))}
       </Box>
     </Card>
   );
@@ -166,6 +209,7 @@ export const BillingView = ({
   const plans = billing.plans ?? [];
   const current = plans.find((plan) => plan.plan === billing.plan);
   const currency = billing.currency ?? "PEN";
+  const monthly = monthlyStats(billing);
 
   return (
     <Box>
@@ -181,7 +225,13 @@ export const BillingView = ({
             endsOn={billing.endsOn}
           />
         )}
-        <Box component="section" aria-labelledby="current-plan">
+        <Stack
+          component="section"
+          spacing={2}
+          // The hidden heading adds no space of its own.
+          useFlexGap
+          aria-labelledby="current-plan"
+        >
           <Box component="h2" id="current-plan" sx={visuallyHidden}>
             Tu plan actual
           </Box>
@@ -202,7 +252,8 @@ export const BillingView = ({
               ),
             ]}
           />
-        </Box>
+          {monthly.length > 0 && <StatStrip stats={monthly} />}
+        </Stack>
         <Typography component="h2" variant="h6" sx={{ fontSize: 22 }}>
           Los planes
         </Typography>
