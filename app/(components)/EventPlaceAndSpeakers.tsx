@@ -119,7 +119,6 @@ export const EventSpeakersField = ({ nodeId }: FieldProps) => {
 
   return (
     <>
-      <FieldLabel htmlFor="event-speakers">Ponentes</FieldLabel>
       <AutocompleteElement
         multiple
         autocompleteProps={{
