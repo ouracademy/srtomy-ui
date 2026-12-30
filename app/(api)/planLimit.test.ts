@@ -2,14 +2,16 @@ import { AxiosError, AxiosHeaders } from "axios";
 import { describe, expect, it, vi } from "vitest";
 import { notifyPlanLimit, onPlanLimit, planLimitOf } from "./planLimit";
 
-const failure = (status: number, data?: unknown) =>
-  new AxiosError("fail", "ERR", undefined, undefined, {
+const failure = (status: number, data?: unknown, url?: string) => {
+  const config = { headers: new AxiosHeaders(), url };
+  return new AxiosError("fail", "ERR", config, undefined, {
     status,
     statusText: "",
     headers: {},
-    config: { headers: new AxiosHeaders() },
+    config,
     data,
   });
+};
 
 describe("planLimitOf", () => {
   it("reads the detail of a 402 the API sends for a limit of the plan", () => {
@@ -29,6 +31,16 @@ describe("planLimitOf", () => {
     expect(planLimitOf(failure(402, { detail: "No" }))).toEqual({
       detail: "No",
     });
+  });
+
+  it.each([
+    ["/v1/me/invitations/i1/accept", true],
+    ["/v1/invitations/token/accept", true],
+    ["/v1/people", undefined],
+  ])("tells whether %s was accepting an invitation", (url, fromInvitation) => {
+    expect(planLimitOf(failure(402, {}, url))?.fromInvitation).toBe(
+      fromInvitation,
+    );
   });
 
   it("never stays mute: a 402 with no detail gets a generic sentence", () => {

@@ -4,6 +4,7 @@ import {
   postOrganizationsByIdPositions,
   postPeople,
 } from "@/app/(api)/generated";
+import type { PositionResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { resolvePositionIds } from "../positionSelection";
 import { useRouter } from "next/navigation";
 import {
@@ -25,6 +26,9 @@ export default function CreatePerson(props: Readonly<RouteProps<"nodeId">>) {
   const isShownByPlanDialog = useIsShownByPlanDialog();
   const params = React.use(props.params);
   const { nodeId } = params;
+  // Positions this form already created, by name, so that saving again after a
+  // failure reuses them: the API refuses a repeated name.
+  const createdBefore = React.useRef(new Map<string, PositionResponse>());
 
   return (
     <PersonForm
@@ -37,14 +41,22 @@ export default function CreatePerson(props: Readonly<RouteProps<"nodeId">>) {
         positions: [],
       }}
       submit={async (data) => {
-        const positionIds = await resolvePositionIds(data.positions, (name) =>
-          postOrganizationsByIdPositions(nodeId, { name }),
+        const positionIds = await resolvePositionIds(
+          data.positions,
+          async (name) => {
+            const key = name.toLocaleLowerCase("es");
+            const position =
+              createdBefore.current.get(key) ??
+              (await postOrganizationsByIdPositions(nodeId, { name }));
+            createdBefore.current.set(key, position);
+            return position;
+          },
         );
         const personId = await postPeople(
           toPersonPayload(data, nodeId, positionIds),
         ).catch((error: unknown) => {
-          if (isShownByPlanDialog(error)) return undefined;
-          throw error;
+          if (!isShownByPlanDialog(error)) throw error;
+          return undefined;
         });
         if (personId === undefined) return;
         alert.showMessage("Guardado exitosamente");

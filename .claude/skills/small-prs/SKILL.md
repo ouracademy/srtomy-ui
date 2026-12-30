@@ -13,6 +13,7 @@ Un PR lo revisa una persona. Si no lo puede leer de una sentada, no lo revisa de
 
 - **Una función usable por PR.** Cada PR entrega algo que un usuario puede usar o que quien revisa puede probar de punta a punta: la pantalla, el botón, la lógica, el acceso a datos y sus pruebas, juntos. Puede ir detrás de un flag apagado; sigue siendo usable con el flag encendido. Nunca un PR por capa técnica (solo el escritor del archivo, solo el botón, solo la pantalla): ninguna de esas partes se puede probar, mostrar en capturas ni unir sola.
 - **Un tema por PR.** El PR se explica en una frase: «exporta las personas de un nodo a Excel», «parte el CI en etapas». Si la descripción necesita «y además», son dos PRs.
+- **Excepción: un grupo de tickets chicos.** La fábrica junta en un PR varios tickets `size:S` independientes de un mismo repo. La descripción empieza con la lista de sus tickets, y cada uno va en sus propios commits, para poder sacarlo sin los demás.
 - **Unas 300 líneas cambiadas son una referencia, no un límite** (agregadas + borradas), sin contar lo que nadie revisa línea por línea: lockfiles, código generado, la especificación OpenAPI copiada (`openapi/*.json`), snapshots. Míralo con el script de este skill:
 
   ```sh

@@ -2,6 +2,7 @@ import type {
   CatalogPlanResponse,
   PlansResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { remindersPerMonth } from "@/app/(components)/remindersPerMonth";
 import { planInterest, type Plan } from "./content";
 
 // The landing's plans come from srtomy-api (`GET /public/plans`, its plan
@@ -38,7 +39,7 @@ const card = (
     `${plan.aiMessages ?? 0} mensajes al mes del asistente de IA`,
     plan.whatsappReminders == null
       ? undefined
-      : `${plan.whatsappReminders} recordatorios por WhatsApp al mes`,
+      : remindersPerMonth(plan.whatsappReminders),
     ...(plan.features ?? []),
     plan.ownNumberMonthlyPrice == null
       ? undefined
