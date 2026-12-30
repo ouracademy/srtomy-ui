@@ -5,6 +5,7 @@ import type {
   FeatureResponse,
   PlanResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { IconLine } from "./IconLine";
 
 // One paid feature, in or out: an icon to scan and the words that say it, so it
 // never depends on the color. `current` is the dark card of the church's plan.
@@ -13,16 +14,13 @@ const FeatureLine = ({
   included,
   current = false,
 }: Readonly<{ name?: string; included: boolean; current?: boolean }>) => {
-  const Icon = included ? CheckIcon : CloseIcon;
   const mutedColor = current ? "night.soft" : "text.secondary";
   const iconColor = current ? "secondary.main" : "inherit";
   return (
-    <Box component="li" sx={{ display: "flex", gap: 1.25 }}>
-      <Icon
-        aria-hidden="true"
-        fontSize="small"
-        sx={{ mt: "2px", color: included ? iconColor : mutedColor }}
-      />
+    <IconLine
+      icon={included ? CheckIcon : CloseIcon}
+      color={included ? iconColor : mutedColor}
+    >
       <Box>
         <Box component="span" sx={{ display: "block" }}>
           {name}
@@ -35,7 +33,7 @@ const FeatureLine = ({
           {included ? "Incluida" : "No incluida"}
         </Typography>
       </Box>
-    </Box>
+    </IconLine>
   );
 };
 
@@ -43,18 +41,19 @@ const FeatureLine = ({
 // includes it. A key of the plan that is not among `features` is left out.
 export const PlanFeatureLines = ({
   features,
-  included = [],
+  includedFeatures,
   current,
 }: Readonly<{
   features: readonly FeatureResponse[];
-  included: PlanResponse["includedFeatures"];
+  includedFeatures: PlanResponse["includedFeatures"];
   current: boolean;
 }>) =>
   features.map(({ feature, name }) => (
     <FeatureLine
       key={feature}
       name={name}
-      included={feature != null && included.includes(feature)}
+      // `??` and not a default value: it also covers a null from the API.
+      included={feature != null && (includedFeatures ?? []).includes(feature)}
       current={current}
     />
   ));

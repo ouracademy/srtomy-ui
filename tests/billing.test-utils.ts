@@ -1,4 +1,5 @@
 import { CHURCH_ID } from "./e2e-env";
+import { test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 // What the specs of «Plan y pagos» share: the three plans and the church that
@@ -38,3 +39,18 @@ export const mockChurchBilling = async (page: Page, billing: object) => {
     route.fulfill({ json: billing }),
   );
 };
+
+export const planCard = (page: Page, name: string) =>
+  page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { name }) });
+
+export const capture = async (
+  page: Page,
+  what: string,
+  { fullPage = false } = {},
+) =>
+  test.info().attach(`captura: ${what}`, {
+    body: await page.screenshot({ fullPage }),
+    contentType: "image/png",
+  });

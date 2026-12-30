@@ -1,7 +1,8 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { BillingView } from "./BillingView";
+import { card } from "./planCard.test-utils";
 
 afterEach(cleanup);
 
@@ -40,13 +41,6 @@ const free: BillingResponse = {
   maxLocations: 1,
   currency: "PEN",
   plans,
-};
-
-// The card of a plan, found by its name: the order is the one of the API.
-const card = (name: string) => {
-  const article = screen.getByRole("heading", { name }).closest("article");
-  if (!article) throw new Error(`No card for the plan ${name}`);
-  return within(article);
 };
 
 describe("BillingView", () => {
