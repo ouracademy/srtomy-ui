@@ -5,6 +5,7 @@ import {
   itHidesTheExportWithoutPermission,
   trackDownloads,
 } from "@/app/(components)/trackDownloads.test-utils";
+import { itLeavesAPlanLimitToItsDialog } from "@/app/portal/exportPlanLimit.test-utils";
 import { PeopleExportButton } from "./PeopleExportButton";
 
 const api = vi.hoisted(() => ({
@@ -73,4 +74,9 @@ describe("PeopleExportButton", () => {
     ]);
     vi.useRealTimers();
   });
+
+  itLeavesAPlanLimitToItsDialog(
+    <PeopleExportButton nodeId="n1" searchText="" memberState={undefined} />,
+    api.getPeople,
+  );
 });
