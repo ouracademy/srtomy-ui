@@ -6,6 +6,7 @@ import { allPages, exportFileName } from "@/app/(components)/excelExport";
 import { xlsxFile } from "@/app/(components)/xlsx";
 import type { MemberState } from "@/app/(components)/memberState";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
 import { peopleRows } from "./peopleExport";
 
 type PeopleExportButtonProps = Readonly<{
@@ -22,11 +23,13 @@ export const PeopleExportButton = ({
   memberState,
 }: PeopleExportButtonProps) => {
   const { can } = usePermissions(nodeId);
+  const isShownByPlanDialog = useIsShownByPlanDialog();
   const { data: node } = useGetOrganizationsById(nodeId);
   if (!can("members.read")) return null;
 
   return (
     <ExcelExportButton
+      isExplained={isShownByPlanDialog}
       fileName={() => exportFileName("personas", node?.name ?? "", new Date())}
       file={async () => {
         const people = await allPages((page, size) =>

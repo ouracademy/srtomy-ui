@@ -1,4 +1,5 @@
 import CheckIcon from "@mui/icons-material/Check";
+import RemoveIcon from "@mui/icons-material/Remove";
 import {
   Box,
   Card,
@@ -9,6 +10,7 @@ import {
 } from "@mui/material";
 import type {
   BillingResponse,
+  FeatureResponse,
   PlanResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { formatPrice } from "@/app/(components)/formatPrice";
@@ -17,10 +19,13 @@ import { PageHeader } from "@/app/(components)/PageHeader";
 import { StatStrip, type Stat } from "@/app/(components)/StatStrip";
 import {
   formatLimit,
+  formatReminders,
   formatUsage,
   usagePercent,
   type Unit,
 } from "./billingFormat";
+import { IconLine } from "./IconLine";
+import { PlanFeatureLines, UsableFeatures } from "./PlanFeatures";
 import { TrialNotice } from "./TrialNotice";
 
 // What the church uses of one thing its plan counts, with a bar when there is a
@@ -41,13 +46,44 @@ const usageStat = (
           aria-label={label}
           variant="determinate"
           value={usagePercent(used, max)}
-          color={used >= max ? "warning" : "primary"}
+          // 0 used of 0 is a plan without it, nothing to warn about.
+          color={used > 0 && used >= max ? "warning" : "primary"}
           sx={{ mt: 1, height: 8, borderRadius: 4 }}
         />
       )}
     </>
   ),
 });
+
+// The two quotas that start from zero every month. One the API sends no limit
+// for is left out: these have no «Sin límite», a plan without them has 0.
+const monthlyStats = ({
+  aiMessages,
+  maxAiMessages,
+  whatsappReminders,
+  maxWhatsappReminders,
+}: BillingResponse): Stat[] => [
+  ...(maxAiMessages == null
+    ? []
+    : [
+        usageStat(
+          "Mensajes del asistente este mes",
+          "mensajes",
+          aiMessages ?? 0,
+          maxAiMessages,
+        ),
+      ]),
+  ...(maxWhatsappReminders == null
+    ? []
+    : [
+        usageStat(
+          "Recordatorios por WhatsApp este mes",
+          "recordatorios",
+          whatsappReminders ?? 0,
+          maxWhatsappReminders,
+        ),
+      ]),
+];
 
 // Only a monthly price of 0 is free: a plan without price (null in the API)
 // shows none, never «Gratis» nor «S/ 0».
@@ -96,9 +132,15 @@ const PlanPrice = ({
 
 const PlanCard = ({
   plan,
+  features,
   currency,
   current,
-}: Readonly<{ plan: PlanResponse; currency: string; current: boolean }>) => {
+}: Readonly<{
+  plan: PlanResponse;
+  features: readonly FeatureResponse[];
+  currency: string;
+  current: boolean;
+}>) => {
   // The plan the church is on is the dark card.
   return (
     <Card
@@ -137,18 +179,29 @@ const PlanCard = ({
         }}
       >
         {[
-          formatLimit(plan.maxPeople ?? undefined, "personas"),
-          formatLimit(plan.maxLocations ?? undefined, "sedes"),
-        ].map((limit) => (
-          <Box component="li" key={limit} sx={{ display: "flex", gap: 1.25 }}>
-            <CheckIcon
-              aria-hidden="true"
-              fontSize="small"
-              sx={{ mt: "2px", color: current ? "secondary.main" : "inherit" }}
-            />
-            {limit}
-          </Box>
-        ))}
+          { text: formatLimit(plan.maxPeople ?? undefined, "personas") },
+          { text: formatLimit(plan.maxLocations ?? undefined, "sedes") },
+          {
+            text: formatReminders(plan.whatsappReminders ?? undefined),
+            // A dash, not a tick: it must not read as a benefit.
+            Icon: plan.whatsappReminders === 0 ? RemoveIcon : undefined,
+          },
+        ]
+          .filter(({ text }) => text !== undefined)
+          .map(({ text, Icon = CheckIcon }) => (
+            <IconLine
+              key={text}
+              icon={Icon}
+              color={current ? "secondary.main" : "inherit"}
+            >
+              {text}
+            </IconLine>
+          ))}
+        <PlanFeatureLines
+          features={features}
+          includedFeatures={plan.includedFeatures}
+          current={current}
+        />
       </Box>
     </Card>
   );
@@ -156,8 +209,8 @@ const PlanCard = ({
 
 // «Plan y pagos» of a church, read only: the plan it is on (and, during the
 // trial, how long it has left), what it uses against the limits of that plan,
-// and the three plans to compare. Every number and price is what srtomy-api
-// answered.
+// the paid features it may use, and the three plans to compare. Every number,
+// price and feature is what srtomy-api answered.
 export const BillingView = ({
   billing,
 }: Readonly<{ billing: BillingResponse }>) => {
@@ -166,6 +219,9 @@ export const BillingView = ({
   const plans = billing.plans ?? [];
   const current = plans.find((plan) => plan.plan === billing.plan);
   const currency = billing.currency ?? "PEN";
+  // A feature the API gives no name to cannot be written, here or on a plan.
+  const features = (billing.features ?? []).filter(({ name }) => name);
+  const monthly = monthlyStats(billing);
 
   return (
     <Box>
@@ -181,7 +237,13 @@ export const BillingView = ({
             endsOn={billing.endsOn}
           />
         )}
-        <Box component="section" aria-labelledby="current-plan">
+        <Stack
+          component="section"
+          spacing={2}
+          // The hidden heading adds no space of its own.
+          useFlexGap
+          aria-labelledby="current-plan"
+        >
           <Box component="h2" id="current-plan" sx={visuallyHidden}>
             Tu plan actual
           </Box>
@@ -202,7 +264,9 @@ export const BillingView = ({
               ),
             ]}
           />
-        </Box>
+          {monthly.length > 0 && <StatStrip stats={monthly} />}
+        </Stack>
+        <UsableFeatures features={features} />
         <Typography component="h2" variant="h6" sx={{ fontSize: 22 }}>
           Los planes
         </Typography>
@@ -217,6 +281,7 @@ export const BillingView = ({
             <PlanCard
               key={plan.plan}
               plan={plan}
+              features={features}
               currency={currency}
               current={plan.plan === billing.plan}
             />

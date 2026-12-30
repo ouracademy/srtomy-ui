@@ -25,12 +25,16 @@ afterEach(() => {
 
 const showMessage = vi.fn();
 
-const renderButton = (file: () => Promise<Uint8Array>) =>
+const renderButton = (
+  file: () => Promise<Uint8Array>,
+  isExplained?: (error: unknown) => boolean,
+) =>
   render(
     <SnackbarContext.Provider value={{ message: "", showMessage }}>
       <ExcelExportButton
         fileName={() => "personas-central-2026-12-14.xlsx"}
         file={file}
+        isExplained={isExplained}
       />
     </SnackbarContext.Provider>,
   );
@@ -80,6 +84,21 @@ describe("ExcelExportButton", () => {
     await waitFor(() => expect(button).toBeEnabled());
     expect(file).toHaveBeenCalledTimes(1);
     expect(saved).toHaveLength(1);
+  });
+
+  it("stays quiet for an error that is already explained", async () => {
+    const failure = new Error("402");
+    const isExplained = vi.fn(() => true);
+    showMessage.mockClear();
+    renderButton(() => Promise.reject(failure), isExplained);
+    const button = screen.getByRole("button", { name: "Exportar a Excel" });
+
+    await userEvent.click(button);
+
+    await waitFor(() => expect(isExplained).toHaveBeenCalledWith(failure));
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(showMessage).not.toHaveBeenCalled();
+    expect(saved).toEqual([]);
   });
 
   it("says so when the data cannot be read, and saves nothing", async () => {

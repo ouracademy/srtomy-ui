@@ -5,6 +5,7 @@ import {
   itHidesTheExportWithoutPermission,
   trackDownloads,
 } from "@/app/(components)/trackDownloads.test-utils";
+import { itLeavesAPlanLimitToItsDialog } from "@/app/portal/exportPlanLimit.test-utils";
 import { AttendanceExportButton } from "./AttendanceExportButton";
 
 const api = vi.hoisted(() => ({
@@ -101,4 +102,9 @@ describe("AttendanceExportButton", () => {
     ]);
     vi.useRealTimers();
   });
+
+  itLeavesAPlanLimitToItsDialog(
+    <AttendanceExportButton nodeId="n1" eventId="e1" title="Culto" search="" />,
+    api.getPeople,
+  );
 });

@@ -33,7 +33,7 @@ export const planThatSolves = (
   const feature = code.slice("feature.".length).toUpperCase();
   return higher.find((plan) => {
     // Plain strings: the code may name a feature the spec does not list yet.
-    const included: readonly string[] = plan.features ?? [];
+    const included: readonly string[] = plan.includedFeatures ?? [];
     return included.includes(feature);
   });
 };
