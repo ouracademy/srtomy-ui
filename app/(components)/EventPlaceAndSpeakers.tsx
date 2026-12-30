@@ -148,6 +148,9 @@ export const EventSpeakersField = ({ nodeId }: FieldProps) => {
           variant: "filled",
           hiddenLabel: true,
           sx: filledTextFieldSx,
+          // The field has no visible title (the card already has one), but
+          // keeps its name for screen readers.
+          slotProps: { htmlInput: { "aria-label": "Ponentes" } },
         }}
         name="speakers"
         options={options}
