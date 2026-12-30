@@ -1,4 +1,9 @@
-import { mockChurchBilling, plans } from "./billing.test-utils";
+import {
+  capture,
+  mockChurchBilling,
+  planCard,
+  plans,
+} from "./billing.test-utils";
 import { CHURCH_ID } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
@@ -42,15 +47,10 @@ const billingOn = (plan: "FREE" | "COMPLETE") => ({
 const usable = (page: Page) =>
   page.getByRole("region", { name: "Tu iglesia puede usar" });
 
-const completeCard = (page: Page) =>
-  page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { name: "Completo" }) });
-
 const openBilling = async (page: Page, plan: "FREE" | "COMPLETE") => {
   await mockChurchBilling(page, billingOn(plan));
   await page.goto(`/portal/${CHURCH_ID}/billing`);
-  await expect(completeCard(page).getByRole("listitem")).toContainText([
+  await expect(planCard(page, "Completo").getByRole("listitem")).toContainText([
     "Personas sin límite",
     "Sedes sin límite",
     "Exportar a ExcelIncluida",
@@ -63,13 +63,6 @@ const openBilling = async (page: Page, plan: "FREE" | "COMPLETE") => {
     .analyze();
   expect(violations).toEqual([]);
 };
-
-// The whole screen: the cards are below the fold.
-const capture = async (page: Page, what: string) =>
-  test.info().attach(`captura: ${what}`, {
-    body: await page.screenshot({ fullPage: true }),
-    contentType: "image/png",
-  });
 
 test.describe(
   "Iglesia › Plan y pagos",
@@ -85,7 +78,10 @@ test.describe(
         "Funciones de iglesiaNo incluida",
         "Número propio de WhatsAppNo incluida",
       ]);
-      await capture(page, "Plan y pagos en Gratis con las funciones");
+      // The whole screen: the cards are below the fold.
+      await capture(page, "Plan y pagos en Gratis con las funciones", {
+        fullPage: true,
+      });
     });
 
     test("la iglesia en Completo ve las funciones que puede usar y que el número propio va aparte @captura", async ({
@@ -98,7 +94,10 @@ test.describe(
         "Funciones de iglesiaIncluida",
         "Número propio de WhatsAppNo incluida",
       ]);
-      await capture(page, "Plan y pagos en Completo con las funciones");
+      // The whole screen: the cards are below the fold.
+      await capture(page, "Plan y pagos en Completo con las funciones", {
+        fullPage: true,
+      });
     });
   },
 );

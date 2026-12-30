@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { BillingView } from "./BillingView";
+import { card } from "./planCard.test-utils";
 
 afterEach(cleanup);
 
@@ -30,15 +31,11 @@ const billing: BillingResponse = {
 const usable = () =>
   within(screen.getByRole("region", { name: "Tu iglesia puede usar" }));
 
-const card = (name: string) => {
-  const article = screen.getByRole("heading", { name }).closest("article");
-  if (!article) throw new Error(`No card for the plan ${name}`);
-  return within(article);
-};
-
 // The line of a feature, with the words that say whether it is in.
 const line = (where: ReturnType<typeof within>, name: string) => {
-  const item = where.getByText(name).closest("li");
+  const item = where
+    .getAllByRole("listitem")
+    .find((each: HTMLElement) => within(each).queryByText(name));
   if (!item) throw new Error(`No line for ${name}`);
   return item;
 };
@@ -96,16 +93,17 @@ describe("the paid features on «Plan y pagos»", () => {
     expectLines(card("Completo"), { "Exportar listas": "Incluida" });
   });
 
-  it("hides the icon from screen readers and leaves them the text", () => {
+  it("says it in words and keeps the icon from screen readers", () => {
     render(<BillingView billing={billing} />);
 
-    const item = line(usable(), "Número propio");
-    const icon = item.querySelector("svg");
-    expect(icon).toHaveAttribute("aria-hidden", "true");
-    expect(item).toHaveTextContent("Número propioNo incluida");
+    expectLines(usable(), { "Número propio": "No incluida" });
+    // The icon has no role nor text: its test id is the only way to it.
+    expect(
+      within(line(usable(), "Número propio")).getByTestId("CloseIcon"),
+    ).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("omits a key of a plan that the API gives no name to", () => {
+  it("writes no line for a feature that the API gives no name to", () => {
     render(
       <BillingView
         billing={{
@@ -115,8 +113,9 @@ describe("the paid features on «Plan y pagos»", () => {
       />,
     );
 
-    expect(screen.queryByText("Cosas de iglesia")).not.toBeInTheDocument();
-    expect(screen.queryByText(/CHURCH_FEATURES|OWN_NUMBER/)).toBeNull();
+    expect(usable().getAllByRole("listitem")).toHaveLength(1);
+    // The two limits of the plan and the one feature with a name.
+    expect(card("Completo").getAllByRole("listitem")).toHaveLength(3);
     expectLines(card("Completo"), { "Exportar listas": "Incluida" });
   });
 
@@ -131,16 +130,23 @@ describe("the paid features on «Plan y pagos»", () => {
     },
   );
 
-  it("marks every feature as not included on a plan that sends no list", () => {
-    render(
-      <BillingView
-        billing={{ ...billing, plans: [{ plan: "BASIC", name: "Básico" }] }}
-      />,
-    );
+  // The API sends null for what a plan does not have.
+  it.each([undefined, null as unknown as undefined])(
+    "marks every feature as not included on a plan that sends no list (%s)",
+    (includedFeatures) => {
+      render(
+        <BillingView
+          billing={{
+            ...billing,
+            plans: [{ plan: "BASIC", name: "Básico", includedFeatures }],
+          }}
+        />,
+      );
 
-    expectLines(card("Básico"), {
-      "Exportar listas": "No incluida",
-      "Cosas de iglesia": "No incluida",
-    });
-  });
+      expectLines(card("Básico"), {
+        "Exportar listas": "No incluida",
+        "Cosas de iglesia": "No incluida",
+      });
+    },
+  );
 });

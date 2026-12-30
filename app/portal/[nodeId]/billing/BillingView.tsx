@@ -22,6 +22,7 @@ import {
   usagePercent,
   type Unit,
 } from "./billingFormat";
+import { IconLine } from "./IconLine";
 import { PlanFeatureLines, UsableFeatures } from "./PlanFeatures";
 import { TrialNotice } from "./TrialNotice";
 
@@ -148,18 +149,17 @@ const PlanCard = ({
           formatLimit(plan.maxPeople ?? undefined, "personas"),
           formatLimit(plan.maxLocations ?? undefined, "sedes"),
         ].map((limit) => (
-          <Box component="li" key={limit} sx={{ display: "flex", gap: 1.25 }}>
-            <CheckIcon
-              aria-hidden="true"
-              fontSize="small"
-              sx={{ mt: "2px", color: current ? "secondary.main" : "inherit" }}
-            />
+          <IconLine
+            key={limit}
+            icon={CheckIcon}
+            color={current ? "secondary.main" : "inherit"}
+          >
             {limit}
-          </Box>
+          </IconLine>
         ))}
         <PlanFeatureLines
           features={features}
-          included={plan.includedFeatures}
+          includedFeatures={plan.includedFeatures}
           current={current}
         />
       </Box>
