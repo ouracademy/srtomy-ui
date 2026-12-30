@@ -3,9 +3,13 @@
 import { Button, Dialog, DialogTitle } from "@mui/material";
 import { useParams } from "next/navigation";
 import React from "react";
+import { useGetMeOrganizations } from "@/app/(api)/generated";
 import { onPlanLimit, type PlanLimit } from "@/app/(api)/planLimit";
+import { withIds } from "@/app/(components)/organizationTree";
+import { churchToBill, isChurchOutOfReach } from "./churchToBill";
 import { useFlag } from "./flags/FlagsProvider";
 import { PlanLimitContent } from "./PlanLimitContent";
+import { planLimitTitle } from "./planLimitTitle";
 import { useLastFocused } from "./useLastFocused";
 
 const CLASS_NAME = "PlanLimitDialog";
@@ -24,6 +28,10 @@ export const PlanLimitDialog = () => {
     open: boolean;
   }>({ open: false });
   const restoreFocus = useLastFocused(on && !open, CLASS_NAME);
+  // The plan is the church's, also when the person is on a location or a group.
+  const { data: organizations } = useGetMeOrganizations({
+    swr: { enabled: on && Boolean(limit), onError: () => undefined },
+  });
 
   React.useEffect(
     () =>
@@ -39,6 +47,7 @@ export const PlanLimitDialog = () => {
   );
 
   if (!on || !limit) return null;
+  const nodes = withIds(organizations);
   const close = () => setState({ limit, open: false });
 
   return (
@@ -53,10 +62,13 @@ export const PlanLimitDialog = () => {
       disableRestoreFocus
       slotProps={{ transition: { onExited: restoreFocus } }}
     >
-      <DialogTitle id={titleId}>Llegaste al tope de tu plan</DialogTitle>
+      <DialogTitle id={titleId}>{planLimitTitle(limit.code)}</DialogTitle>
       <PlanLimitContent
         limit={limit}
-        nodeId={nodeId}
+        churchId={
+          limit.fromInvitation ? undefined : churchToBill(nodes, nodeId)
+        }
+        churchOutOfReach={isChurchOutOfReach(nodes, nodeId)}
         reasonId={reasonId}
         onSeePlans={close}
         dismiss={<Button onClick={close}>Ahora no</Button>}

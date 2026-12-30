@@ -17,7 +17,7 @@ Este skill es **el** estándar de pruebas de la casa: la única fuente de los ni
 
 ### La regla y su porqué
 
-Cada prueba va en el nivel más bajo de la pirámide que detecta la falla, y su nombre o su etiqueta dice ese nivel, para que el CI corra primero lo rápido y los checks lo comprueben. Un e2e es un criterio de aceptación de un issue (`@story`) o un recorrido por varias funciones (`@journey`); una validación, un mensaje de error o un estado de carga nunca es e2e. **La corrección de un bug trae una prueba que falla sin ella.**
+Cada prueba va en el nivel más bajo de la pirámide que detecta la falla, y su nombre o su etiqueta dice ese nivel, para que el CI la corra en su etapa y los checks lo comprueben. Un e2e es un criterio de aceptación de un issue (`@story`) o un recorrido por varias funciones (`@journey`); una validación, un mensaje de error o un estado de carga nunca es e2e. **La corrección de un bug trae una prueba que falla sin ella.**
 
 Por qué: el producto guarda datos personales y la asistencia de los miembros de una iglesia, así que una regresión cuesta cara; una prueba más arriba de lo necesario es lenta y frágil, y fallar primero en las rápidas ahorra minutos y apunta a dónde está el error.
 

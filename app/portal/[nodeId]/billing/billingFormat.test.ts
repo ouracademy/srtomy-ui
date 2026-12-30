@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   formatLimit,
+  formatReminders,
   formatUsage,
   pluralize,
   trialText,
@@ -28,6 +29,23 @@ describe("formatUsage", () => {
     expect(formatUsage(1, undefined, "personas")).toBe("Sin límite");
     expect(formatUsage(0, undefined, "personas")).toBe("Sin límite");
   });
+});
+
+describe("formatReminders", () => {
+  it.each([
+    [0, "Sin recordatorios"],
+    [1, "1 recordatorio por WhatsApp al mes"],
+    [73, "73 recordatorios por WhatsApp al mes"],
+  ])("writes the line of a plan with %s", (count, line) => {
+    expect(formatReminders(count)).toBe(line);
+  });
+
+  it.each([undefined, null as unknown as undefined])(
+    "says nothing when the API sends no number (%s)",
+    (count) => {
+      expect(formatReminders(count)).toBeUndefined();
+    },
+  );
 });
 
 describe("pluralize", () => {

@@ -3,6 +3,8 @@
 <!-- Qué problema resuelve este PR, en una o dos frases. -->
 <!-- Ticket: escribe `Closes owner/repo#<n>` si este PR lo termina, o `Part of owner/repo#<n>` si no.
      Nunca pongas close, fix o resolve antes de un número en otro caso, ni para negarlo: GitHub cierra el issue. -->
+<!-- Varios tickets chicos en un PR: en lugar de esa línea, una sección `## Tickets de este PR` que dice cuántos avanza a la vez,
+     con una línea por ticket: `- Part of owner/repo#<n>: <qué entrega>`. -->
 
 ## Cómo se probó
 
