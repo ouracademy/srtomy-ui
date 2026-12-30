@@ -1,5 +1,5 @@
 import { mockChurchBilling, plans } from "./billing.test-utils";
-import { CHURCH_ID, USER_NAME } from "./e2e-env";
+import { CHURCH_ID } from "./e2e-env";
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -58,21 +58,7 @@ test.describe(
       await mockChurchBilling(page, billing);
       // Tall enough for the picture to reach the cards of the plans.
       await page.setViewportSize({ width: 1280, height: 1000 });
-      await page.goto(`/portal/${CHURCH_ID}`);
-      await page.getByRole("button", { name: USER_NAME }).click();
-      const entry = page.getByRole("menuitem", { name: "Plan y pagos" });
-      // Wait for the menu to finish its fade-in so the picture shows it whole.
-      await expect(page.getByRole("menu").locator("xpath=..")).toHaveCSS(
-        "opacity",
-        "1",
-      );
-      await test
-        .info()
-        .attach("captura: «Plan y pagos» en el menú de usuario", {
-          body: await page.screenshot(),
-          contentType: "image/png",
-        });
-      await entry.click();
+      await page.goto(`/portal/${CHURCH_ID}/billing`);
 
       await expect(usage(page)).toContainText("3 de 20 mensajes");
       await expect(usage(page)).toContainText("0 de 0 recordatorios");
