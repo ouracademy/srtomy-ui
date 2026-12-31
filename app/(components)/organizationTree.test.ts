@@ -5,6 +5,8 @@ import {
   flatten,
   isChurch,
   pathTo,
+  hasSeveralLocations,
+  soleLocationOf,
   withIds,
   type OrganizationNode,
 } from "./organizationTree";
@@ -120,5 +122,34 @@ describe("isChurch", () => {
       true,
       false,
     ]);
+  });
+});
+
+const churchWith = (locationCount?: number): OrganizationNode[] => [
+  { id: "c", type: "CHURCH", locationCount },
+  { id: "l", type: "LOCATION", parentId: "c" },
+  { id: "g", type: "GROUP", parentId: "l" },
+];
+
+describe("soleLocationOf", () => {
+  it.each(["c", "l", "g"])("is found from %s", (id) => {
+    expect(soleLocationOf(churchWith(1), id)?.location.id).toBe("l");
+  });
+
+  it.each([2, undefined])(
+    "takes the API's word over the listed locations (%s)",
+    (count) => {
+      expect(soleLocationOf(churchWith(count), "l")).toBeUndefined();
+    },
+  );
+});
+
+describe("hasSeveralLocations", () => {
+  it.each([
+    [2, true],
+    [1, false],
+    [undefined, false],
+  ])("with a count of %s answers %s", (count, several) => {
+    expect(hasSeveralLocations(churchWith(count), "c")).toBe(several);
   });
 });

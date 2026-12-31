@@ -7,7 +7,12 @@ import type { PortalMenuItem } from "../PortalMenu";
 const permissions = vi.hoisted(() => ({ held: [] as string[] }));
 
 const node = vi.hoisted(() => ({ type: "LOCATION" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/portal/s",
+  useRouter: () => ({ replace: vi.fn() }),
+}));
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   useGetOrganizationsById: () => ({
     data: { id: "s", name: "Sede Centro", type: node.type },
   }),

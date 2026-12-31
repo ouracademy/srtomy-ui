@@ -37,6 +37,8 @@ import { DeletePersonDialog } from "./DeletePersonDialog";
 import { MemberStateTag } from "./MemberStateTag";
 import { addableNodes } from "./addableNodes";
 import { membershipBody } from "./membership";
+import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 import { placeIconFor } from "@/app/(components)/placeIcon";
 
 type Props = Readonly<{
@@ -60,6 +62,13 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
     id: string;
     name: string;
   } | null>(null);
+  // At a church with a single location the person is of the location: the
+  // church is not one more place.
+  const sole = useSoleLocation().soleOf(nodeId);
+  const { can } = usePermissions(sole?.location.id);
+  const places = (memberships ?? []).filter(
+    (membership) => membership.organizationId !== sole?.church.id,
+  );
 
   if (!memberships) return <Loading />;
 
@@ -83,11 +92,10 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
     }
   };
 
-  const options = addableNodes(
-    withIds(mine),
-    nodeId,
-    memberships.map((membership) => membership.organizationId ?? ""),
-  );
+  const options = addableNodes(withIds(mine), nodeId, [
+    ...memberships.map((membership) => membership.organizationId ?? ""),
+    ...(sole ? [sole.church.id] : []),
+  ]);
 
   return (
     <FormSection
@@ -95,9 +103,11 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
       description="El estado es de cada lugar: puede ser asistente de un grupo y miembro de la iglesia."
     >
       <ListCard label="Lugares de la persona">
-        {memberships.map((membership) => {
+        {places.map((membership) => {
           const id = membership.organizationId ?? "";
           const here = id === nodeId;
+          // Leaving the only location is leaving the church.
+          const removable = id !== sole?.location.id || can("members.delete");
           const Icon = placeIconFor(
             membership.organizationName,
             membership.organizationType,
@@ -166,13 +176,15 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
                         </MenuItem>
                       ))}
                     </Select>
-                    <Button
-                      color="error"
-                      aria-label={`Quitar de ${membership.organizationName}`}
-                      onClick={() => setRemoving(membership)}
-                    >
-                      Quitar
-                    </Button>
+                    {removable && (
+                      <Button
+                        color="error"
+                        aria-label={`Quitar de ${membership.organizationName}`}
+                        onClick={() => setRemoving(membership)}
+                      >
+                        Quitar
+                      </Button>
+                    )}
                   </>
                 )}
               </Box>

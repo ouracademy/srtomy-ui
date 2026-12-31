@@ -13,6 +13,7 @@ import {
   DialogContent,
   DialogTitle,
   List,
+  ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
@@ -21,16 +22,17 @@ import {
 import type { SvgIconComponent } from "@mui/icons-material";
 import NextLink from "next/link";
 import * as React from "react";
+import useSWR from "swr";
 import { usePermissions } from "../(hooks)/usePermissions";
+import { getMePermissions } from "@/app/(api)/generated";
 import {
-  buildForest,
   churchOf,
-  flatten,
-  nodeTypeLabels,
   type OrganizationNode,
 } from "@/app/(components)/organizationTree";
 import { DialogCloseButton } from "@/app/(components)/DialogCloseButton";
 import { SearchField } from "@/app/(components)/SearchField";
+import { pickerRows } from "./pickerRows";
+import { useSoleLocation } from "./useSoleLocation";
 
 const typeIcons: Record<string, SvgIconComponent> = {
   CHURCH: ChurchOutlinedIcon,
@@ -51,6 +53,25 @@ type OrganizationPickerProps = Readonly<{
   currentId?: string;
 }>;
 
+// Who reads the members of an only location finds its groups inside it («Grupos
+// y ministerios»). Anyone else has only this list to reach theirs.
+const useHidesGroups = (locationIds: string[]) => {
+  const { data, error } = useSWR(
+    locationIds.length > 0
+      ? (["sole-location-permissions", ...locationIds] as const)
+      : null,
+    ([, ...ids]) =>
+      Promise.all(ids.map((id) => getMePermissions({ organizationId: id }))),
+  );
+  return (locationId: string) => {
+    if (error) return false;
+    // Nothing is listed until it is known who asks.
+    return (
+      data?.[locationIds.indexOf(locationId)]?.includes("members.read") ?? true
+    );
+  };
+};
+
 // Like GCP's resource picker: every church the user belongs to, with its
 // locations, ministries and groups nested. Ancestors the user can only see as a
 // breadcrumb are listed but cannot be opened.
@@ -64,9 +85,16 @@ export const OrganizationPicker = ({
   const church = currentId ? churchOf(nodes, currentId) : undefined;
   const { can } = usePermissions(church?.id);
 
+  const { soleOf, atSole, isSplit } = useSoleLocation();
+  const soleLocations = open
+    ? nodes.filter((node) => atSole(node.id)).map((node) => node.id)
+    : [];
+  const hidesGroups = useHidesGroups(soleLocations);
+  const sole = currentId ? soleOf(currentId) : undefined;
+
   const term = search.trim().toLocaleLowerCase("es");
-  const rows = flatten(buildForest(nodes)).filter(
-    (node) => !term || (node.name ?? "").toLocaleLowerCase("es").includes(term),
+  const rows = pickerRows(nodes, { soleOf, isSplit, hidesGroups }).filter(
+    (row) => !term || row.text.toLocaleLowerCase("es").includes(term),
   );
 
   return (
@@ -81,31 +109,39 @@ export const OrganizationPicker = ({
           onChange={setSearch}
         />
         <List aria-label="Iglesias, sedes y grupos">
-          {rows.map((node) => (
-            <ListItemButton
+          {rows.map(({ node, label, detail, depth, apart }, index) => (
+            // A link may not be a direct child of a list, nor may a divider:
+            // the row set apart draws its own line.
+            <ListItem
               key={node.id}
-              component={NextLink}
-              href={`/portal/${node.id}`}
-              onClick={onClose}
-              disabled={!node.accessible}
-              selected={node.id === currentId}
-              aria-current={node.id === currentId ? "true" : undefined}
-              sx={{
-                gap: 1.5,
-                minHeight: 52,
-                borderRadius: "10px",
-                pl: 1.5 + (term ? 0 : node.depth * 3),
-              }}
+              disablePadding
+              sx={
+                apart && index > 0
+                  ? { mt: 1, pt: 1, borderTop: 1, borderColor: "divider" }
+                  : undefined
+              }
             >
-              <ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
-                <TypeIcon type={node.type} />
-              </ListItemIcon>
-              <ListItemText
-                primary={node.name}
-                secondary={nodeTypeLabels[node.type ?? ""]}
-              />
-              {node.id === currentId && <CheckIcon fontSize="small" />}
-            </ListItemButton>
+              <ListItemButton
+                component={NextLink}
+                href={`/portal/${node.id}`}
+                onClick={onClose}
+                disabled={!node.accessible}
+                selected={node.id === currentId}
+                aria-current={node.id === currentId ? "true" : undefined}
+                sx={{
+                  gap: 1.5,
+                  minHeight: 52,
+                  borderRadius: "10px",
+                  pl: 1.5 + (term ? 0 : depth * 3),
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
+                  <TypeIcon type={node.type} />
+                </ListItemIcon>
+                <ListItemText primary={label} secondary={detail} />
+                {node.id === currentId && <CheckIcon fontSize="small" />}
+              </ListItemButton>
+            </ListItem>
           ))}
           {rows.length === 0 && (
             <Typography
@@ -123,11 +159,11 @@ export const OrganizationPicker = ({
         {church && can("org.create_child") && (
           <Button
             component={NextLink}
-            href={`/portal/${church.id}/location/new`}
+            href={`/portal/${sole?.location.id ?? church.id}/location/new`}
             onClick={onClose}
             startIcon={<AddIcon />}
           >
-            Agregar sede en {church.name}
+            {sole ? "Agregar otra sede" : `Agregar sede en ${church.name}`}
           </Button>
         )}
         {/* <Button

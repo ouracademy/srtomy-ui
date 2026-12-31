@@ -20,6 +20,7 @@ import { ResourceError } from "@/app/(components)/ResourceError";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
 import { useIsShownByPlanDialog } from "@/app/portal/useIsShownByPlanDialog";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 import { ChurchWhatsAppCard } from "./ChurchWhatsAppCard";
 import { MyWhatsAppCard } from "./MyWhatsAppCard";
 import type { RouteProps } from "@/app/(components)/routeParams";
@@ -37,6 +38,12 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
   const alert = React.useContext(SnackbarContext);
   const { can } = usePermissions(nodeId);
   const canConnect = can("org.update");
+  // The only location of a church is where its number is managed, by who can
+  // edit the church.
+  const sole = useSoleLocation().soleOf(nodeId);
+  const { can: canInChurch } = usePermissions(sole?.church.id);
+  const managesChurch =
+    sole?.location.id === nodeId && canInChurch("org.update");
   const isShownByPlanDialog = useIsShownByPlanDialog();
   const showError = (error: unknown, fallback: string) => {
     if (!isShownByPlanDialog(error))
@@ -105,7 +112,9 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
 
       {canConnect && connection && (
         <ChurchWhatsAppCard
-          connection={connection}
+          connection={
+            managesChurch ? { ...connection, inherited: false } : connection
+          }
           onConnect={async () => {
             try {
               // Always Coexistence: the church keeps its phone and the app.

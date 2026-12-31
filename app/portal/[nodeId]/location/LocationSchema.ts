@@ -19,6 +19,12 @@ import {
 // here: they belong to the church and have their own section.
 export const organizationSchema = z.object({
   name: z.string().trim().min(1, { message: "Por favor ingrese el nombre" }),
+  // The name of the church, edited from the data of its only location.
+  churchName: z
+    .string()
+    .trim()
+    .min(1, { message: "Por favor ingrese el nombre de la iglesia" })
+    .optional(),
   address: z.string(),
   phoneNumber: z.string(),
   socialLinks: socialLinksSchema,

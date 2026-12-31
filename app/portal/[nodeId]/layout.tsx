@@ -10,6 +10,7 @@ import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import * as React from "react";
 import MenuDrawer from "../MenuDrawer";
+import { useRedirectToSoleLocation } from "./useRedirectToSoleLocation";
 import type { PortalMenuItem } from "../PortalMenu";
 import { useGetOrganizationsById } from "@/app/(api)/generated";
 import { usePermissions, type Permission } from "@/app/(hooks)/usePermissions";
@@ -114,6 +115,9 @@ export default function NodeLayout(
 
   const { data: node } = useGetOrganizationsById(nodeId);
   const { can } = usePermissions(nodeId);
+  const leaving = useRedirectToSoleLocation(nodeId);
+  // Nothing is painted before knowing whether this node is the one to show.
+  if (leaving) return null;
 
   const items = menuItems(nodeId, node?.type).filter(
     (item) => !item.needs || item.needs.some(can),

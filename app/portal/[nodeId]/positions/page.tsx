@@ -33,6 +33,7 @@ import { AccessList, OwnersPanel } from "./AccessManager";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { PositionsManager } from "./PositionsManager";
 import type { RouteProps } from "@/app/(components)/routeParams";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 
 type TabName = "positions" | "access" | "owners" | "invitations";
 
@@ -64,6 +65,7 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   const church = churchOf(withIds(nodes), nodeId);
   const { can: canInChurch } = usePermissions(church?.id);
   const { can } = usePermissions(nodeId);
+  const atSole = useSoleLocation().atSole(nodeId);
   const canReadAccess = can("iam.read");
   const canInvite = can("invitations.send");
   const { data: node } = useGetOrganizationsById(nodeId);
@@ -140,9 +142,20 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   };
 
   const isChurch = node?.type === "CHURCH";
+  // Owners are the church's. From its only location they are read from that
+  // node's access, which includes them, and written on the church.
+  const hasOwners = isChurch || (atSole && canInChurch("iam.read"));
+  const ownersOf = atSole ? (church?.id ?? nodeId) : nodeId;
+  // There, the API also asks to be an Owner to add or remove one.
+  const canManageOwners = atSole
+    ? canInChurch("iam.manage") &&
+      (access ?? []).some(
+        (entry) => entry.source === "DIRECT" && entry.userId === me?.id,
+      )
+    : can("iam.manage");
   const current: TabName =
     (tab === "access" && !canReadAccess) ||
-    (tab === "owners" && !isChurch) ||
+    (tab === "owners" && !hasOwners) ||
     (tab === "invitations" && !canInvite)
       ? "positions"
       : tab;
@@ -152,7 +165,7 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   ];
   if (canReadAccess) {
     tabs.push({ value: "access", label: "Personas con acceso" });
-    if (isChurch) tabs.push({ value: "owners", label: "Propietarios" });
+    if (hasOwners) tabs.push({ value: "owners", label: "Propietarios" });
   }
   if (canInvite) tabs.push({ value: "invitations", label: "Invitaciones" });
 
@@ -223,17 +236,17 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
           <OwnersPanel
             entries={access ?? []}
             currentUserId={me?.id}
-            canManage={can("iam.manage")}
+            canManage={canManageOwners}
             onAddOwner={(email) =>
               run(
-                () => postOrganizationsByIdOwners(nodeId, { email }),
+                () => postOrganizationsByIdOwners(ownersOf, { email }),
                 "Propietario agregado",
               )
             }
             onRemoveOwner={(bindingId) =>
               run(
                 () =>
-                  deleteOrganizationsByIdOwnersByBindingId(nodeId, bindingId),
+                  deleteOrganizationsByIdOwnersByBindingId(ownersOf, bindingId),
                 "Propietario quitado",
               )
             }

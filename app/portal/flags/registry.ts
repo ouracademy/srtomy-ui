@@ -41,4 +41,13 @@ export const flagRegistry: readonly FlagDefinition[] = [
     expires: "2027-04-30",
     cleanupTicket: "ouracademy/srtomy-ui#318",
   },
+  {
+    // A church with a single location is shown as that location.
+    key: "release_single_location",
+    type: "release",
+    defaultValue: false,
+    ticket: "ouracademy/srtomy-ui#308",
+    expires: "2027-04-30",
+    cleanupTicket: "ouracademy/srtomy-ui#319",
+  },
 ];

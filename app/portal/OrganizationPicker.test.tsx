@@ -5,6 +5,12 @@ import { OrganizationPicker } from "./OrganizationPicker";
 import type { OrganizationNode } from "@/app/(components)/organizationTree";
 
 const can = vi.fn();
+// The flag release_single_location is off here; singleLocation.test.tsx turns
+// it on.
+vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
+  getMePermissions: vi.fn(),
+}));
 vi.mock("../(hooks)/usePermissions", () => ({
   usePermissions: () => ({ can, isLoading: false }),
 }));

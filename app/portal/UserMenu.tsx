@@ -21,7 +21,8 @@ import { initialsOf } from "./[nodeId]/person/PersonHeader";
 type UserMenuProps = Readonly<{
   // The node whose profile «Perfil» opens; none outside a node (Mi espacio).
   nodeId?: string;
-  // The plan belongs to the church: its id on a church's node, nothing elsewhere.
+  // The node «Plan y pagos» opens (the plan is the church's): a church, or its
+  // only location; nothing elsewhere.
   billingChurchId?: string;
 }>;
 

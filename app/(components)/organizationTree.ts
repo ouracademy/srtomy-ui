@@ -38,6 +38,34 @@ export const churchOf = (
 export const isChurch = (nodes: OrganizationNode[], id: string): boolean =>
   nodes.find((node) => node.id === id)?.type === "CHURCH";
 
+export type SoleLocation = {
+  church: OrganizationNode;
+  location: OrganizationNode;
+};
+
+/**
+ * The church of `id` and its only location, when the API says the church has
+ * just one. The locations in `nodes` are never counted: the user may see one of
+ * several.
+ */
+export const soleLocationOf = (
+  nodes: OrganizationNode[],
+  id: string,
+): SoleLocation | undefined => {
+  const church = churchOf(nodes, id);
+  if (church?.locationCount !== 1) return undefined;
+  const location = nodes.find(
+    (node) => node.parentId === church.id && node.type === "LOCATION",
+  );
+  return location && { church, location };
+};
+
+/** Whether the API says the church of `id` has two locations or more. */
+export const hasSeveralLocations = (
+  nodes: OrganizationNode[],
+  id: string,
+): boolean => (churchOf(nodes, id)?.locationCount ?? 0) > 1;
+
 /** One tree per church, children sorted by name, with their depth. */
 export const buildForest = (
   nodes: OrganizationNode[],

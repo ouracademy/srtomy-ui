@@ -26,6 +26,7 @@ type LocationFormProps = {
   initialValues: OrganizationDetailForm;
   submit: (data: OrganizationDetailForm) => Promise<void>;
   saveLabel?: string;
+  nameLabel?: string;
   // Without permission to edit, the data is shown but cannot be saved.
   canSave?: boolean;
   // Address of the public page, to show and copy.
@@ -39,6 +40,7 @@ export const LocationForm = ({
   submit,
   initialValues,
   saveLabel = "Guardar cambios",
+  nameLabel = "Nombre",
   canSave = true,
   slug,
   onCopy,
@@ -82,7 +84,17 @@ export const LocationForm = ({
           <Box sx={{ gridColumn: "1 / -1" }}>
             <LocationImage />
           </Box>
-          <TextFieldElement name="name" label="Nombre" required fullWidth />
+          {initialValues.churchName !== undefined && (
+            <Box sx={{ gridColumn: "1 / -1" }}>
+              <TextFieldElement
+                name="churchName"
+                label="Nombre de la iglesia"
+                required
+                fullWidth
+              />
+            </Box>
+          )}
+          <TextFieldElement name="name" label={nameLabel} required fullWidth />
           <TelFieldElement name="phoneNumber" />
           <Box sx={{ gridColumn: "1 / -1" }}>
             <TextFieldElement name="address" label="Dirección" fullWidth />
