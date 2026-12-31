@@ -97,5 +97,30 @@ test.describe(
         page.getByRole("heading", { name: "Sede Norte", level: 1 }),
       ).toBeVisible();
     });
+
+    // Only a browser lays text out, so a component test cannot see this.
+    test("en un teléfono angosto, una sede con texto sin espacios se lee entera", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await servePage(page, "iglesia", {
+        locations: [
+          {
+            name: "SedeCentroDeLaCiudadDeNuestraIglesia",
+            slug: "centro",
+            address: "https://maps.example.com/place/sede-centro-av-los-olivos",
+          },
+        ],
+      });
+
+      await page.goto("/g/iglesia");
+
+      // The list hides what overflows it.
+      const list = page.getByRole("list", { name: "Sedes" });
+      await expect(list).toBeVisible();
+      expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
+        0,
+      );
+    });
   },
 );

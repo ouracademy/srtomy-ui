@@ -92,7 +92,10 @@ export const ListRow = ({
   const content = (
     <>
       {leading}
-      <Box component="span" sx={{ minWidth: 0, flex: 1 }}>
+      <Box
+        component="span"
+        sx={{ minWidth: 0, flex: 1, overflowWrap: "anywhere" }}
+      >
         <Typography component="span" sx={{ display: "block", fontWeight: 600 }}>
           {primary}
         </Typography>
