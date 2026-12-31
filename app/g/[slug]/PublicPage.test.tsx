@@ -112,3 +112,44 @@ describe("PublicPage of a church", () => {
     expect(screen.queryByRole("heading", { name: "Organigrama" })).toBeNull();
   });
 });
+
+describe("PublicPage of a church with several locations", () => {
+  it("lists them with their address, schedule and link", () => {
+    render(
+      <PublicPage
+        page={{
+          ...church,
+          locations: [
+            {
+              name: "Sede Sur",
+              slug: "sur-slug",
+              address: "Av. 2",
+              schedule: "Domingos 9 am",
+            },
+            { name: "Sede Este", slug: "este-slug", schedule: "Sábados" },
+            { name: "Sede Oeste", slug: "oeste-slug", address: "" },
+          ],
+        }}
+      />,
+    );
+
+    const list = screen.getByRole("list", { name: "Sedes" });
+    expect(
+      within(list)
+        .getByRole("link", { name: /Sede Sur/ })
+        .getAttribute("href"),
+    ).toBe("/g/sur-slug");
+    expect(within(list).getByText("Av. 2 · Domingos 9 am")).toBeTruthy();
+    expect(within(list).getByText("Sábados")).toBeTruthy();
+    expect(within(list).getByRole("link", { name: "Sede Oeste" })).toBeTruthy();
+  });
+
+  it.each([
+    ["without them", undefined],
+    ["when none is public", []],
+  ])("has no section %s", (_case, locations) => {
+    render(<PublicPage page={{ ...church, locations }} />);
+
+    expect(screen.queryByRole("heading", { name: "Sedes" })).toBeNull();
+  });
+});
