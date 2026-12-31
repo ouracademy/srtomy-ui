@@ -50,7 +50,7 @@ test.describe(
       await expect(page.getByRole("heading", { name: "Sedes" })).toHaveCount(0);
     });
 
-    test("con dos sedes la página de la iglesia las lista con su enlace @captura", async ({
+    test("con dos sedes la iglesia las lista y cada una abre su página @captura", async ({
       page,
     }) => {
       await servePage(page, "iglesia", {
