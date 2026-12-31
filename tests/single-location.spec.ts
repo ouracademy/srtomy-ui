@@ -102,7 +102,8 @@ async function mockChurch(page: Page, locations: 1 | 2) {
 
 const capture = async (page: Page, what: string) =>
   test.info().attach(`captura: ${what}`, {
-    body: await page.screenshot(),
+    // Without the fade of a menu, which would photograph it half drawn.
+    body: await page.screenshot({ animations: "disabled" }),
     contentType: "image/png",
   });
 
@@ -180,7 +181,10 @@ test.describe(
       async ({ page }) => {
         await mockChurch(page, 2);
 
-        await page.goto(`/portal/${CHURCH_ID}`);
+        await page.goto(`/portal/${CHURCH_ID}/location`);
+        await expect(page.getByLabel(/^Nombre/)).toHaveValue(
+          "Iglesia Vida Nueva",
+        );
         await switcher(page).click();
 
         const rows = places(page).getByRole("link");
@@ -196,7 +200,7 @@ test.describe(
             .filter({ hasText: "Iglesia" })
             .last(),
         ).toHaveCSS("border-top-style", "solid");
-        await expect(page).toHaveURL(`/portal/${CHURCH_ID}`);
+        await expect(page).toHaveURL(`/portal/${CHURCH_ID}/location`);
         await noSeriousViolations(page);
       },
     );
