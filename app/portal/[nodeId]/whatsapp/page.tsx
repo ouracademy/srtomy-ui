@@ -41,9 +41,10 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
   // The only location of a church is where its number is managed, by who can
   // edit the church.
   const sole = useSoleLocation().soleOf(nodeId);
-  const { can: canInChurch } = usePermissions(sole?.church.id);
-  const managesChurch =
-    sole?.location.id === nodeId && canInChurch("org.update");
+  const { can: canInChurch, isLoading: loadingChurchPermissions } =
+    usePermissions(sole?.church.id);
+  const atSole = sole?.location.id === nodeId;
+  const managesChurch = atSole && canInChurch("org.update");
   const isShownByPlanDialog = useIsShownByPlanDialog();
   const showError = (error: unknown, fallback: string) => {
     if (!isShownByPlanDialog(error))
@@ -81,7 +82,12 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
     mutate: refreshLink,
   } = useGetOrganizationsByIdWhatsappLink(nodeId);
 
-  if (loadingLink || (canConnect && loadingConnection)) return <Loading />;
+  if (
+    loadingLink ||
+    (canConnect && (loadingConnection || loadingChurchPermissions))
+  ) {
+    return <Loading />;
+  }
   if (!link) return <ResourceError error={linkError} />;
   if (canConnect && !connection)
     return <ResourceError error={connectionError} />;
@@ -115,6 +121,7 @@ export default function WhatsAppPage(props: RouteProps<"nodeId">) {
           connection={
             managesChurch ? { ...connection, inherited: false } : connection
           }
+          managedByChurch={atSole && !managesChurch}
           onConnect={async () => {
             try {
               // Always Coexistence: the church keeps its phone and the app.

@@ -73,12 +73,12 @@ const ChurchOrLocationDetails = ({
   const churchName = useChurchName(node.id);
 
   if (churchName.isLoading) return <Loading />;
-  if (churchName.failed) return <ResourceError error={churchName.error} />;
 
   return (
     <LocationForm
       title={`Datos de la ${nodeTypeLabels[node.type ?? ""]?.toLowerCase() ?? "organización"}`}
       nameLabel={churchName.single ? "Nombre de la sede" : undefined}
+      onRetryChurchName={churchName.failed ? churchName.retry : undefined}
       initialValues={{
         ...toOrganizationForm(node),
         churchName: churchName.value,

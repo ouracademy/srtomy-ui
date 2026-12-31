@@ -38,13 +38,17 @@ const row = (node: OrganizationTreeNode, depth = node.depth): PickerRow => ({
 /**
  * The rows of the picker, in order. A church with a single location is only its
  * location, with the church's name under it. With two or more, the church is
- * «Iglesia», below its locations.
+ * «Iglesia», below its locations, which also name it when there are several
+ * churches.
  */
 export const pickerRows = (
   nodes: OrganizationNode[],
   { soleOf, isSplit, hidesGroups }: Rules,
-): PickerRow[] =>
-  buildForest(nodes).flatMap((root) => {
+): PickerRow[] => {
+  const forest = buildForest(nodes);
+  const severalChurches =
+    forest.filter((root) => root.type === "CHURCH").length > 1;
+  return forest.flatMap((root) => {
     const sole = soleOf(root.id);
     const location = root.children.find(
       (child) => child.id === sole?.location.id,
@@ -71,10 +75,18 @@ export const pickerRows = (
         apart: true,
         text: `Iglesia ${root.name}`,
       };
-      return [
-        ...flatten(root.children).map((node) => row(node, node.depth - 1)),
-        church,
-      ];
+      const under = flatten(root.children).map((node) => {
+        const plain = row(node, node.depth - 1);
+        return severalChurches && node.type === "LOCATION"
+          ? {
+              ...plain,
+              detail: root.name ?? "",
+              text: `${node.name} ${root.name}`,
+            }
+          : plain;
+      });
+      return [...under, church];
     }
     return flatten([root]).map((node) => row(node));
   });
+};

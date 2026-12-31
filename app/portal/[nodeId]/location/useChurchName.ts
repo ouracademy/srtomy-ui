@@ -27,9 +27,10 @@ export const useChurchName = (nodeId: string | undefined) => {
 
   return {
     single: Boolean(single),
-    isLoading: isPending || loadingPermissions || loadingChurch,
+    // Asking again after a failure does not hide the screen.
+    isLoading: isPending || loadingPermissions || (loadingChurch && !error),
     failed: edits && !church,
-    error,
+    retry: () => mutate(),
     /** The name to edit, or undefined when this screen does not edit it. */
     value: edits ? church?.name : undefined,
     save: async (name: string | undefined) => {

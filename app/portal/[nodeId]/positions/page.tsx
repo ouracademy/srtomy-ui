@@ -27,7 +27,8 @@ import { PageHeader } from "@/app/(components)/PageHeader";
 import { ResourceError } from "@/app/(components)/ResourceError";
 import { SegmentedFilter } from "@/app/(components)/SegmentedFilter";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
-import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { usePermissions, type Permission } from "@/app/(hooks)/usePermissions";
+import type { AccessEntryResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { churchOf, withIds } from "@/app/(components)/organizationTree";
 import { AccessList, OwnersPanel } from "./AccessManager";
 import { InvitationsPanel } from "./InvitationsPanel";
@@ -36,6 +37,41 @@ import type { RouteProps } from "@/app/(components)/routeParams";
 import { useSoleLocation } from "@/app/portal/useSoleLocation";
 
 type TabName = "positions" | "access" | "owners" | "invitations";
+
+// Owners are the church's. From its only location they are read from that
+// node's access, which includes them, and written on the church.
+const ownersHere = ({
+  nodeId,
+  churchId = nodeId,
+  isChurch,
+  atSole,
+  can,
+  canInChurch,
+  access,
+  userId,
+}: Readonly<{
+  nodeId: string;
+  churchId?: string;
+  isChurch: boolean;
+  atSole: boolean;
+  can: (permission: Permission) => boolean;
+  canInChurch: (permission: Permission) => boolean;
+  access: AccessEntryResponse[];
+  userId?: string;
+}>) => {
+  if (!atSole) {
+    return { shown: isChurch, of: nodeId, canManage: can("iam.manage") };
+  }
+  // There, the API also asks to be an Owner to add or remove one.
+  const isOwner = access.some(
+    (entry) => entry.source === "DIRECT" && entry.userId === userId,
+  );
+  return {
+    shown: canInChurch("iam.read"),
+    of: churchId,
+    canManage: canInChurch("iam.manage") && isOwner,
+  };
+};
 
 // Positions belong to the church, so every node of a church shows the same
 // list. The screen has everything about who can do what: the positions and
@@ -142,20 +178,19 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   };
 
   const isChurch = node?.type === "CHURCH";
-  // Owners are the church's. From its only location they are read from that
-  // node's access, which includes them, and written on the church.
-  const hasOwners = isChurch || (atSole && canInChurch("iam.read"));
-  const ownersOf = atSole ? (church?.id ?? nodeId) : nodeId;
-  // There, the API also asks to be an Owner to add or remove one.
-  const canManageOwners = atSole
-    ? canInChurch("iam.manage") &&
-      (access ?? []).some(
-        (entry) => entry.source === "DIRECT" && entry.userId === me?.id,
-      )
-    : can("iam.manage");
+  const owners = ownersHere({
+    nodeId,
+    churchId: church?.id,
+    isChurch,
+    atSole,
+    can,
+    canInChurch,
+    access: access ?? [],
+    userId: me?.id,
+  });
   const current: TabName =
     (tab === "access" && !canReadAccess) ||
-    (tab === "owners" && !hasOwners) ||
+    (tab === "owners" && !owners.shown) ||
     (tab === "invitations" && !canInvite)
       ? "positions"
       : tab;
@@ -165,7 +200,7 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
   ];
   if (canReadAccess) {
     tabs.push({ value: "access", label: "Personas con acceso" });
-    if (hasOwners) tabs.push({ value: "owners", label: "Propietarios" });
+    if (owners.shown) tabs.push({ value: "owners", label: "Propietarios" });
   }
   if (canInvite) tabs.push({ value: "invitations", label: "Invitaciones" });
 
@@ -236,17 +271,20 @@ export default function PositionsPage(props: Readonly<RouteProps<"nodeId">>) {
           <OwnersPanel
             entries={access ?? []}
             currentUserId={me?.id}
-            canManage={canManageOwners}
+            canManage={owners.canManage}
             onAddOwner={(email) =>
               run(
-                () => postOrganizationsByIdOwners(ownersOf, { email }),
+                () => postOrganizationsByIdOwners(owners.of, { email }),
                 "Propietario agregado",
               )
             }
             onRemoveOwner={(bindingId) =>
               run(
                 () =>
-                  deleteOrganizationsByIdOwnersByBindingId(ownersOf, bindingId),
+                  deleteOrganizationsByIdOwnersByBindingId(
+                    owners.of,
+                    bindingId,
+                  ),
                 "Propietario quitado",
               )
             }

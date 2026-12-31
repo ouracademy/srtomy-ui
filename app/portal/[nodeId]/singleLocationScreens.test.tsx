@@ -37,6 +37,9 @@ const api = vi.hoisted(() => ({
   held: {} as Record<string, string[]>,
   access: [] as object[],
   memberships: [] as object[],
+  churchFails: false,
+  whatsapp: {} as object,
+  remove: vi.fn(),
   put: vi.fn(),
   post: vi.fn(),
   addOwner: vi.fn(),
@@ -44,7 +47,8 @@ const api = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 
-vi.mock("@/app/(api)/generated", () => {
+vi.mock("@/app/(api)/generated", async () => {
+  const React = await import("react");
   const read = (data: unknown) => ({
     data,
     error: undefined,
@@ -65,8 +69,21 @@ vi.mock("@/app/(api)/generated", () => {
     useGetMe: () => read({ id: "me" }),
     useGetMePermissions: ({ organizationId }: { organizationId: string }) =>
       read(api.held[organizationId] ?? []),
-    useGetOrganizationsById: (id: string) =>
-      read(id === "church" ? church : location),
+    // The church can fail to load until it is asked for again.
+    useGetOrganizationsById: (id: string) => {
+      const [, asked] = React.useState(0);
+      if (id !== "church") return read(location);
+      if (!api.churchFails) return read(church);
+      return {
+        ...read(undefined),
+        error: new Error("no"),
+        mutate: async () => {
+          api.churchFails = false;
+          asked((times) => times + 1);
+        },
+      };
+    },
+    deletePeopleById: (...args: unknown[]) => api.remove(...args),
     putOrganizationsById: (...args: unknown[]) => api.put(...args),
     putOrganizationsLocationsChildsById: vi.fn(),
     postOrganizationsLocations: (...args: unknown[]) => api.post(...args),
@@ -80,8 +97,7 @@ vi.mock("@/app/(api)/generated", () => {
     postOrganizationsByIdOwners: (...args: unknown[]) => api.addOwner(...args),
     deleteOrganizationsByIdOwnersByBindingId: (...args: unknown[]) =>
       api.removeOwner(...args),
-    useGetOrganizationsByIdWhatsapp: () =>
-      read({ status: "NOT_CONNECTED", inherited: true }),
+    useGetOrganizationsByIdWhatsapp: () => read(api.whatsapp),
     useGetOrganizationsByIdWhatsappLink: () => read({ linked: false }),
   };
 });
@@ -99,6 +115,9 @@ beforeEach(() => {
   api.held = locationAdmin;
   api.access = [];
   api.memberships = [];
+  api.churchFails = false;
+  api.whatsapp = { status: "NOT_CONNECTED", inherited: true };
+  api.remove.mockReset().mockResolvedValue(undefined);
   api.put.mockReset().mockResolvedValue({});
   api.post.mockReset().mockResolvedValue({ id: "new" });
   api.addOwner.mockReset().mockResolvedValue(undefined);
@@ -223,6 +242,48 @@ describe("«Pertenece a» at a church with a single location", () => {
   });
 });
 
+describe("removing from «Pertenece a»", () => {
+  const remove = async (place: string, type: string, on = true) => {
+    api.held = churchAdmin;
+    api.memberships = [
+      {
+        organizationId: place,
+        organizationName: "Ese lugar",
+        organizationType: type,
+      },
+    ];
+    await show(
+      <PersonMemberships
+        personId="p1"
+        personName="Ana"
+        nodeId={place === "location" ? "group" : "location"}
+      />,
+      on,
+    );
+    const user = userEvent.setup();
+    await user.click(button("Quitar de Ese lugar")!);
+    await user.click(button(type === "GROUP" || !on ? "Quitar" : "Eliminar")!);
+    await waitFor(() => expect(api.remove).toHaveBeenCalled());
+  };
+
+  it("leaves the page when the person left the church", async () => {
+    await remove("location", "LOCATION");
+
+    await waitFor(() =>
+      expect(api.push).toHaveBeenCalledWith("/portal/group/person"),
+    );
+  });
+
+  it.each([
+    ["from a group", "group", "GROUP", true],
+    ["from the location with the flag off", "location", "LOCATION", false],
+  ])("stays on the person %s", async (_case, place, type, on) => {
+    await remove(place, type, on);
+
+    expect(api.push).not.toHaveBeenCalled();
+  });
+});
+
 describe("Propietarios at the only location", () => {
   const owner = (userId: string) => ({
     bindingId: "b1",
@@ -329,6 +390,32 @@ describe("the data of the only location", () => {
     );
   });
 
+  it("keeps the location editable when the church cannot be read", async () => {
+    api.held = churchAdmin;
+    api.churchFails = true;
+    await show(<LocationPage params={at("location")} />);
+
+    expect(screen.getByLabelText(/^Nombre de la sede/)).toBeInTheDocument();
+    expect(churchName()).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "No se pudo cargar el nombre de la iglesia",
+    );
+    await userEvent.setup().click(button("Guardar cambios")!);
+
+    await waitFor(() => expect(api.put).toHaveBeenCalledOnce());
+    expect(api.put).toHaveBeenCalledWith("location", expect.anything());
+  });
+
+  it("asks for the church again with «Reintentar» and shows its name", async () => {
+    api.held = churchAdmin;
+    api.churchFails = true;
+    await show(<LocationPage params={at("location")} />);
+
+    await userEvent.setup().click(button("Reintentar")!);
+
+    await waitFor(() => expect(churchName()).toHaveValue("Iglesia Vida Nueva"));
+  });
+
   it.each([
     ["without org.update on the church", locationAdmin, 1, true],
     ["with two locations", churchAdmin, 2, true],
@@ -372,6 +459,28 @@ describe("the church's WhatsApp at the only location", () => {
 
     expect(connect()).toBeInTheDocument();
   });
+
+  it.each([
+    ["connected", "CONNECTED"],
+    ["not connected", "NOT_CONNECTED"],
+    ["cut off", "DISCONNECTED"],
+  ])(
+    "tells who administers only the location who manages it when %s",
+    async (_case, status) => {
+      api.whatsapp = {
+        status,
+        inherited: true,
+        disconnectReason: "NUMBER_DELETED",
+      };
+      await show(<WhatsAppPage params={at("location")} />);
+
+      expect(
+        screen.getByText(/lo gestiona quien administra la iglesia/i),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/entra a la iglesia/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Conéct/i)).not.toBeInTheDocument();
+    },
+  );
 
   it.each([
     ["to who administers only the location", locationAdmin, true],

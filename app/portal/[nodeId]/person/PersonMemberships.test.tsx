@@ -16,6 +16,9 @@ const api = vi.hoisted(() => ({
   mutate: vi.fn(),
   deletePeopleById: vi.fn(),
 }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/app/(api)/generated", () => ({
   useGetMePermissions: () => ({ data: [] }),
   useGetPeopleByIdMemberships: () => ({

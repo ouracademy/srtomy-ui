@@ -1,6 +1,7 @@
 "use client";
 
-import { Box } from "@mui/material";
+import { Alert, Box, Button } from "@mui/material";
+import React from "react";
 import {
   FormContainer,
   TextFieldElement,
@@ -27,6 +28,8 @@ type LocationFormProps = {
   submit: (data: OrganizationDetailForm) => Promise<void>;
   saveLabel?: string;
   nameLabel?: string;
+  // Set when the church's name could not be read: asks for it again.
+  onRetryChurchName?: () => void;
   // Without permission to edit, the data is shown but cannot be saved.
   canSave?: boolean;
   // Address of the public page, to show and copy.
@@ -41,6 +44,7 @@ export const LocationForm = ({
   initialValues,
   saveLabel = "Guardar cambios",
   nameLabel = "Nombre",
+  onRetryChurchName,
   canSave = true,
   slug,
   onCopy,
@@ -49,6 +53,16 @@ export const LocationForm = ({
     defaultValues: initialValues,
     resolver: zodResolver(organizationSchema),
   });
+  // The church's name may arrive after the form, when it is asked for again.
+  const { churchName } = initialValues;
+  React.useEffect(() => {
+    if (
+      churchName !== undefined &&
+      formContext.getValues("churchName") === undefined
+    ) {
+      formContext.setValue("churchName", churchName);
+    }
+  }, [churchName, formContext]);
 
   return (
     <FormContainer formContext={formContext} onSuccess={submit}>
@@ -84,6 +98,19 @@ export const LocationForm = ({
           <Box sx={{ gridColumn: "1 / -1" }}>
             <LocationImage />
           </Box>
+          {onRetryChurchName && (
+            <Alert
+              severity="error"
+              sx={{ gridColumn: "1 / -1" }}
+              action={
+                <Button color="inherit" onClick={onRetryChurchName}>
+                  Reintentar
+                </Button>
+              }
+            >
+              No se pudo cargar el nombre de la iglesia.
+            </Alert>
+          )}
           {initialValues.churchName !== undefined && (
             <Box sx={{ gridColumn: "1 / -1" }}>
               <TextFieldElement

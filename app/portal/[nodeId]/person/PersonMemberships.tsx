@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import React from "react";
 import {
   Autocomplete,
@@ -52,6 +53,7 @@ type Props = Readonly<{
 // the youth group while a member of the church), editable one by one.
 export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
   const alert = React.useContext(SnackbarContext);
+  const router = useRouter();
   const { data: memberships, mutate } = useGetPeopleByIdMemberships(personId);
   const { data: mine } = useGetMeOrganizations();
   const [savingId, setSavingId] = React.useState<string>();
@@ -224,7 +226,15 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
         nodeId={removing?.organizationId ?? ""}
         nodeType={removing?.organizationType as OrganizationResponseType}
         close={() => setRemoving(null)}
-        onDeleted={() => mutate()}
+        onDeleted={() => {
+          // Removed from the only location, the person left the church: there
+          // is nobody to show here any more.
+          if (removing?.organizationId === sole?.location.id && sole) {
+            router.push(`/portal/${nodeId}/person`);
+          } else {
+            mutate();
+          }
+        }}
       />
     </FormSection>
   );

@@ -75,6 +75,36 @@ describe("pickerRows with two locations", () => {
   });
 });
 
+describe("pickerRows with several churches", () => {
+  const other: OrganizationNode[] = [
+    { id: "b", name: "Iglesia Betel", type: "CHURCH", locationCount: 2 },
+    { id: "bp", name: "Sede Principal", type: "LOCATION", parentId: "b" },
+  ];
+
+  it("names the church under each location of a church with two", () => {
+    const nodes = [...soleChurchNodes(2), ...other];
+
+    expect(rows(nodes, { readsMembers: true })).toEqual([
+      ["Sede Principal", "Iglesia Betel", 0],
+      ["Iglesia", "Iglesia Betel", 0],
+      ["Sede Principal", "Iglesia Vida Nueva", 0],
+      group,
+      ["Iglesia", "Iglesia Vida Nueva", 0],
+    ]);
+  });
+
+  it("finds a location by the name of its church", () => {
+    const nodes = [...soleChurchNodes(2), ...other];
+    const found = pickerRows(nodes, {
+      soleOf: () => undefined,
+      isSplit: () => true,
+      hidesGroups: () => false,
+    }).filter((row) => row.text.includes("Betel"));
+
+    expect(found.map((row) => row.node.id)).toEqual(["bp", "b"]);
+  });
+});
+
 describe("pickerRows as before", () => {
   it.each([1, 2])("with the flag off and %s locations", (count) => {
     expect(rows(soleChurchNodes(count), { on: false })).toEqual(asToday);
