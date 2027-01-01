@@ -25,24 +25,23 @@ export const DiscountDialog = ({
   onCancel: () => void;
 }>) => {
   if (!confirmation) return null;
-  const { choice, checkout } = confirmation;
+  const { checkout } = confirmation;
   const named = (code: string) =>
     billing.plans?.find(({ plan }) => plan === code)?.name;
-  const chosen = billing.plans?.find(({ plan }) => plan === choice.plan);
-  const price =
-    choice.months === 12 ? chosen?.yearlyPrice : chosen?.monthlyPrice;
   const currency = checkout.currency ?? billing.currency ?? "PEN";
+  const discount = checkout.discount ?? 0;
   // Only a cheaper paid plan gives a discount, and that is Básico.
   const unused = named("BASIC");
   const rows: [string, string][] = [];
-  if (price != null) rows.push(["Precio", formatPrice(price, currency)]);
-  rows.push([
-    unused
-      ? `Descuento por los días de ${unused} sin usar`
-      : "Descuento por los días sin usar",
-    `− ${formatPrice(checkout.discount ?? 0, currency)}`,
-  ]);
+  const label = unused
+    ? `Descuento por los días de ${unused} sin usar`
+    : "Descuento por los días sin usar";
+  rows.push([label, `− ${formatPrice(discount, currency)}`]);
+  // The price is the total plus the discount, both from the checkout, so the
+  // three always add up.
   if (checkout.amount != null) {
+    const price = Math.round((checkout.amount + discount) * 100) / 100;
+    rows.unshift(["Precio", formatPrice(price, currency)]);
     rows.push(["Total a pagar", formatPrice(checkout.amount, currency)]);
   }
 

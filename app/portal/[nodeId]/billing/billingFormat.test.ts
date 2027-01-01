@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  formatDay,
   formatLimit,
   formatReminders,
   formatUsage,
+  paidText,
   pluralize,
   trialText,
   usagePercent,
@@ -136,5 +138,32 @@ describe("trialText", () => {
     [1, "Hoy es el último día de tu prueba."],
   ])("names no plan when there is no name, with %s days", (daysLeft, text) => {
     expect(trialText(undefined, daysLeft, "2027-01-05")).toBe(text);
+  });
+});
+
+describe("the dates of a payment", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ["a month away", "2027-01-28", "28 de enero"],
+    ["a year away", "2027-12-31", "31 de diciembre de 2027"],
+  ])("says the year only of a day %s", (_, date, text) => {
+    vi.useFakeTimers({ now: new Date("2027-01-01T15:00:00Z") });
+
+    expect(formatDay(date)).toBe(text);
+  });
+
+  it("reads today in Lima, not on the device", () => {
+    // 1 March in UTC, still 28 February in Lima.
+    vi.useFakeTimers({ now: new Date("2027-03-01T03:00:00Z") });
+
+    expect(
+      paidText(
+        { periodStart: "2027-03-01", periodEnd: "2027-03-31" },
+        "Básico",
+      ),
+    ).toContain("Básico empieza el 1 de marzo");
   });
 });

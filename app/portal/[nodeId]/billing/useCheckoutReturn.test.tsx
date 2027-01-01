@@ -1,7 +1,11 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { churchBilling, renderBillingPage } from "./page.test-utils";
+import {
+  churchBilling,
+  portalOnError,
+  renderBillingPage,
+} from "./page.test-utils";
 
 const api = vi.hoisted(() => ({
   read: {} as unknown,
@@ -83,7 +87,7 @@ describe("Plan y pagos, back from the checkout", () => {
     [
       "that starts later",
       { periodStart: "2999-03-01", periodEnd: "2999-03-31" },
-      "Tu pago se confirmó. Básico empieza el 1 de marzo y vale hasta el 31 de marzo.",
+      "Tu pago se confirmó. Básico empieza el 1 de marzo de 2999 y vale hasta el 31 de marzo de 2999.",
     ],
     [
       "without period",
@@ -105,6 +109,8 @@ describe("Plan y pagos, back from the checkout", () => {
     await comeBack("completado");
     expect(status()).toHaveTextContent("Estamos confirmando tu pago.");
     expect(sessionStorage.getItem(key)).toBe("inv-1");
+    // Kept while it is not settled: a reload asks again.
+    expect(globalThis.location.search).toBe("?pago=completado");
 
     await userEvent.click(
       screen.getByRole("button", { name: "Revisar de nuevo" }),
@@ -112,6 +118,7 @@ describe("Plan y pagos, back from the checkout", () => {
 
     expect(await screen.findByText(confirmed)).toBeInTheDocument();
     expect(api.sync).toHaveBeenCalledTimes(2);
+    expect(globalThis.location.search).toBe("");
   });
 
   it.each([
@@ -173,7 +180,10 @@ describe("Plan y pagos, back from the checkout", () => {
 
       expect(status()).toHaveTextContent("No pudimos revisar tu pago.");
       expect(status()).not.toHaveTextContent(/confirmó|cobró/);
+      // The notice says it: no toast of the portal on top.
+      expect(portalOnError).not.toHaveBeenCalled();
       expect(screen.getByRole("heading", { name: "Básico" })).toBeVisible();
+      expect(globalThis.location.search).toBe("?pago=completado");
 
       await userEvent.click(
         screen.getByRole("button", { name: "Revisar de nuevo" }),

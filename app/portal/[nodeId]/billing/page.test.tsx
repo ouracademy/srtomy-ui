@@ -37,6 +37,7 @@ afterEach(() => {
 
 const trial = {
   data: {
+    churchId: "c1",
     plan: "COMPLETE",
     status: "TRIAL",
     daysLeft: 12,

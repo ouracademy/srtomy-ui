@@ -203,6 +203,15 @@ describe("BillingView, what can be paid", () => {
       },
       "28 de enero",
     ],
+    [
+      "the end of a renewal of Completo that waits",
+      {
+        paidUntil: "2027-02-28",
+        nextPlan: "COMPLETE",
+        nextPlanStartsOn: "2027-01-29",
+      },
+      "28 de febrero",
+    ],
   ] as const)("says when Básico can be paid: %s", (_, over, day) => {
     view({ plan: "COMPLETE", ...paid, ...over });
 

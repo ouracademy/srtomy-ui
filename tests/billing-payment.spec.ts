@@ -122,6 +122,9 @@ test.describe(
       ).toBeVisible();
       await expectUsableAt(page, "main");
       await capture(page, "el aviso del pago confirmado y el plan activo");
+      // The notice is read on a phone too.
+      await page.setViewportSize({ width: 360, height: 800 });
+      await expectUsableAt(page, "main");
 
       await page.reload();
       await expect(page.getByLabel("Tu plan actual")).toContainText("Básico");
@@ -168,6 +171,10 @@ test.describe(
       await expect(dialog.locator("xpath=..")).toHaveCSS("opacity", "1");
       await expectUsableAt(page, '[role="dialog"]');
       await capture(page, "el diálogo del descuento en el celular");
+      // Closing it with the keyboard goes back to the button.
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(pay).toBeFocused();
     });
   },
 );

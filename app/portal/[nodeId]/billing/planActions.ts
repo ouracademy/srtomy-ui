@@ -15,17 +15,22 @@ export type PlanActions =
   | { kind: "blocked"; lastDay: string }
   | { kind: "pay"; options: ReadonlyArray<PayChoice & { label: string }> };
 
-// The last day of the plan in force. `paidUntil` also covers a plan already paid
-// and waiting (`nextPlan`), so then it is the day before that one starts.
-const lastDayInForce = (paidUntil: string, nextPlanStartsOn?: string) =>
-  nextPlanStartsOn
+// The last day of the plan in force. `paidUntil` also covers what is already
+// paid and waiting: when that is another plan, this one ends the day before it
+// starts.
+const lastDayInForce = (
+  paidUntil: string,
+  { plan, nextPlan, nextPlanStartsOn }: BillingResponse,
+) =>
+  nextPlanStartsOn && nextPlan !== plan
     ? format(subDays(parseISO(nextPlanStartsOn), 1), "yyyy-MM-dd")
     : paidUntil;
 
 export const planActions = (
-  { plan: current, status, paidUntil, nextPlanStartsOn }: BillingResponse,
+  billing: BillingResponse,
   { plan, monthlyPrice, yearlyPrice }: PlanResponse,
 ): PlanActions => {
+  const { plan: current, status, paidUntil } = billing;
   // A plan without price (null in the API) cannot be paid.
   if ((plan !== "BASIC" && plan !== "COMPLETE") || !monthlyPrice) {
     return { kind: "none" };
@@ -35,7 +40,7 @@ export const planActions = (
   if (paid && plan === "BASIC" && current === "COMPLETE") {
     return {
       kind: "blocked",
-      lastDay: lastDayInForce(paid, nextPlanStartsOn),
+      lastDay: lastDayInForce(paid, billing),
     };
   }
   const verb = paid && current === plan ? "Renovar" : "Pagar";

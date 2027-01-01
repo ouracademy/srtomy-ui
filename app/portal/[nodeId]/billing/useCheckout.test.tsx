@@ -12,6 +12,7 @@ import { card } from "./planCard.test-utils";
 const api = vi.hoisted(() => ({
   billing: {} as unknown,
   checkout: vi.fn(),
+  mutationOptions: [] as unknown[],
 }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
@@ -19,7 +20,13 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/(api)/generated", () => ({
   useGetOrganizationsByIdBilling: () => ({ data: api.billing }),
   useGetMePermissions: () => ({ data: ["billing.manage"] }),
-  usePostOrganizationsByIdBillingCheckout: () => ({ trigger: api.checkout }),
+  usePostOrganizationsByIdBillingCheckout: (
+    _: string,
+    options: { swr: { onError: () => void } },
+  ) => {
+    api.mutationOptions.push(options);
+    return { trigger: api.checkout };
+  },
 }));
 
 const assign = vi.fn();
@@ -122,19 +129,23 @@ describe("Plan y pagos, paying", () => {
 
       await userEvent.click(button("Básico", "Pagar un mes"));
       expect(screen.getByText(detail)).toBeInTheDocument();
+      // Its own message: the portal's global one stays quiet.
+      expect(api.mutationOptions.at(-1)).toMatchObject({
+        swr: { onError: expect.any(Function) },
+      });
       await userEvent.click(button("Básico", "Pagar un mes"));
 
       expect(assign).toHaveBeenCalledWith(url);
     },
   );
 
-  const upgrade = async () => {
+  const upgrade = async (amounts = { amount: 29.5, discount: 4.5 }) => {
     api.billing = churchBilling({
       plan: "BASIC",
       status: "ACTIVE",
       paidUntil: "2027-03-10",
     });
-    api.checkout.mockResolvedValue(answer({ amount: 29.5, discount: 4.5 }));
+    api.checkout.mockResolvedValue(answer(amounts));
     await renderBillingPage();
     await userEvent.click(button("Completo", "Pagar un mes"));
     return screen.getByRole("dialog", { name: "Tu pago tiene un descuento" });
@@ -170,6 +181,28 @@ describe("Plan y pagos, paying", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
       );
       expect(button("Completo", "Pagar un mes")).toBeEnabled();
+      // The keyboard goes on from the button it left.
+      await vi.waitFor(() =>
+        expect(button("Completo", "Pagar un mes")).toHaveFocus(),
+      );
     },
   );
+
+  it("adds up the price from the checkout, not from a plan read before", async () => {
+    const dialog = await upgrade({ amount: 30, discount: 9.1 });
+
+    expect(dialog).toHaveTextContent("PrecioS/ 39,10");
+  });
+
+  it("does not leave if the person already went to another screen", async () => {
+    const request = deferred<unknown>();
+    api.checkout.mockReturnValue(request.promise);
+    await renderBillingPage();
+    await userEvent.click(button("Básico", "Pagar un mes"));
+
+    cleanup();
+    await act(async () => request.resolve(answer()));
+
+    expect(assign).not.toHaveBeenCalled();
+  });
 });

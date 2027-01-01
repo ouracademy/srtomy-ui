@@ -1,6 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { StrictMode, Suspense } from "react";
 import { SWRConfig } from "swr";
+import { vi } from "vitest";
 import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { SnackbarProvider } from "@/app/(components)/SnackbarContext";
 import { FlagsProvider } from "@/app/portal/flags/FlagsProvider";
@@ -24,6 +25,10 @@ export const churchBilling = (
   ...over,
 });
 
+// The portal says «No se pudo cargar» on any failed SWR request that does not
+// handle its own error.
+export const portalOnError = vi.fn();
+
 // The page as the portal mounts it, with its own SWR cache.
 export const renderBillingPage = async ({
   on = true,
@@ -32,7 +37,7 @@ export const renderBillingPage = async ({
 } = {}) => {
   const params = Promise.resolve({ nodeId });
   const page = (
-    <SWRConfig value={{ provider: () => new Map() }}>
+    <SWRConfig value={{ provider: () => new Map(), onError: portalOnError }}>
       <SnackbarProvider>
         <FlagsProvider values={{ release_plans_and_payments: on }}>
           <Suspense fallback={null}>

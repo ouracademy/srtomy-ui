@@ -36,9 +36,10 @@ const noticeOf = (
   return { kind: "closed" };
 };
 
-// Coming back from the checkout: confirms the pending payments once, refreshes
-// the plan with the answer and takes `pago` out of the address, so a reload
-// does not repeat the notice.
+// Coming back from the checkout: confirms the pending payments once and
+// refreshes the plan with the answer. Once the payment is settled, `pago` leaves
+// the address so a reload does not repeat the notice; while it is pending or
+// could not be read, it stays so a reload asks again.
 export const useCheckoutReturn = ({
   churchId,
   canPay,
@@ -51,13 +52,6 @@ export const useCheckoutReturn = ({
   const pago = useSearchParams().get("pago");
   const [returned] = React.useState(() => asReturned(pago));
   const active = Boolean(returned && churchId && canPay);
-
-  React.useEffect(() => {
-    if (!active) return;
-    const url = new URL(globalThis.location.href);
-    url.searchParams.delete("pago");
-    globalThis.history.replaceState(null, "", url);
-  }, [active]);
 
   // SWR asks once, also when React mounts the screen twice.
   const { data, error, isValidating, mutate } = useSWR(
@@ -74,11 +68,21 @@ export const useCheckoutReturn = ({
       return noticeOf(invoice, returned as Returned);
     },
     {
+      // The notice says it failed: no toast of the portal on top.
+      onError: () => undefined,
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
       shouldRetryOnError: false,
     },
   );
+
+  const settled = !error && data !== undefined && data?.kind !== "pending";
+  React.useEffect(() => {
+    if (!settled) return;
+    const url = new URL(globalThis.location.href);
+    url.searchParams.delete("pago");
+    globalThis.history.replaceState(null, "", url);
+  }, [settled]);
 
   let notice: ReturnNotice | null = null;
   if (active) {
