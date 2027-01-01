@@ -139,6 +139,9 @@ jobs:
       # Every Playwright test has exactly one level: @smoke, @story or @journey.
       - name: niveles de las pruebas
         run: pnpm check:tests
+      # A flag that breaks the rules of app/portal/flags/registry.ts, or a release flag that expired.
+      - name: feature flags
+        run: pnpm check:flags
       - name: formato
         run: pnpm format:check
 
