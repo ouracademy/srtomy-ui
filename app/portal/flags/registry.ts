@@ -41,4 +41,11 @@ export const flagRegistry: readonly FlagDefinition[] = [
     expires: "2027-04-30",
     cleanupTicket: "ouracademy/srtomy-ui#318",
   },
+  {
+    key: "release_ci_probe",
+    type: "release",
+    defaultValue: false,
+    ticket: "ouracademy/srtomy-studio#226",
+    cleanupTicket: "ouracademy/srtomy-studio#226",
+  },
 ];
