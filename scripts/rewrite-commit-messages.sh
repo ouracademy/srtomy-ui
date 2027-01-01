@@ -24,7 +24,6 @@ Opciones:
 
 Ejemplos:
   scripts/rewrite-commit-messages.sh --dry-run "Co-Authored-By: Claude <noreply@anthropic.com>"
-  scripts/rewrite-commit-messages.sh "🤖 Generated with Claude Code at The Home Depot"
   scripts/rewrite-commit-messages.sh --replace "equipo de datos" "Juan Pérez"
 USAGE
 }
