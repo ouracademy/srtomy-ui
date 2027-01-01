@@ -1,6 +1,7 @@
 import { LinearProgress } from "@mui/material";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { BillingView } from "./BillingView";
 import { card } from "./planCard.test-utils";
@@ -145,10 +146,114 @@ describe("BillingView", () => {
     ).toHaveAttribute("aria-valuenow", filled);
   });
 
-  it("offers no payment button: this screen only reads", () => {
+  it("offers no payment button to who cannot pay", () => {
     render(<BillingView billing={free} />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+// ouracademy/srtomy-ui#348
+describe("BillingView, what can be paid", () => {
+  const payment = { paying: undefined, onPay: vi.fn() };
+  const view = (over: Partial<BillingResponse> = {}) =>
+    render(<BillingView billing={{ ...free, ...over }} payment={payment} />);
+  const buttonsOf = (plan: string) =>
+    card(plan)
+      .queryAllByRole("button")
+      .map((button) => button.textContent);
+
+  const pay = ["Pagar un mes", "Pagar un año"];
+  const renew = ["Renovar un mes", "Renovar un año"];
+  const paid = { status: "ACTIVE", paidUntil: "2027-01-28" } as const;
+
+  it.each([
+    ["on Gratis", {}, pay, pay],
+    ["on trial", { plan: "COMPLETE", status: "TRIAL" }, pay, pay],
+    [
+      "on trial with a plan already paid",
+      { plan: "COMPLETE", status: "TRIAL", paidUntil: "2027-02-28" },
+      pay,
+      pay,
+    ],
+    ["with Básico paid", { plan: "BASIC", ...paid }, renew, pay],
+    ["with Completo paid", { plan: "COMPLETE", ...paid }, [], renew],
+    [
+      "on a plan linked by hand",
+      { plan: "COMPLETE", status: "ACTIVE" },
+      pay,
+      pay,
+    ],
+  ] as const)("%s", (_, over, basic, complete) => {
+    view(over);
+
+    expect(buttonsOf("Gratis")).toEqual([]);
+    expect(buttonsOf("Básico")).toEqual(basic);
+    expect(buttonsOf("Completo")).toEqual(complete);
+  });
+
+  it.each([
+    ["the day it is paid until", {}, "28 de enero"],
+    [
+      "the last of Completo, not the one of a Básico already paid",
+      {
+        paidUntil: "2027-02-28",
+        nextPlan: "BASIC",
+        nextPlanStartsOn: "2027-01-29",
+      },
+      "28 de enero",
+    ],
+    [
+      "the end of a renewal of Completo that waits",
+      {
+        paidUntil: "2027-02-28",
+        nextPlan: "COMPLETE",
+        nextPlanStartsOn: "2027-01-29",
+      },
+      "28 de febrero",
+    ],
+  ] as const)("says when Básico can be paid: %s", (_, over, day) => {
+    view({ plan: "COMPLETE", ...paid, ...over });
+
+    expect(
+      card("Básico").getByText(
+        `Podrás pagar Básico cuando termine Completo, el ${day}`,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["without yearly price", { monthlyPrice: 45 }, ["Pagar un mes"]],
+    ["without price", { yearlyPrice: 450 }, []],
+  ])("offers what a plan %s has", (_, prices, buttons) => {
+    view({ plans: [{ plan: "BASIC", name: "Básico", ...prices }] });
+
+    expect(buttonsOf("Básico")).toEqual(buttons);
+  });
+
+  it("paints the spinner of the current plan so it shows on the dark card", () => {
+    render(
+      <BillingView
+        billing={{ ...free, plan: "BASIC", ...paid }}
+        payment={{ ...payment, paying: { plan: "BASIC", months: 1 } }}
+      />,
+    );
+
+    const spinner = card("Básico").getByRole("progressbar");
+    // Not the see-through black MUI draws on a blocked button.
+    expect(getComputedStyle(spinner.parentElement as Element).color).toBe(
+      "rgb(255, 255, 255)",
+    );
+  });
+
+  it("asks for the plan and the months of the button touched", async () => {
+    view();
+
+    await userEvent.click(
+      card("Básico").getByRole("button", { name: "Pagar un año" }),
+    );
+
+    expect(payment.onPay).toHaveBeenCalledWith({ plan: "BASIC", months: 12 });
   });
 });
 
@@ -188,6 +293,19 @@ describe("BillingView during the trial", () => {
     render(<BillingView billing={{ ...trial, plans: [] }} />);
 
     expect(screen.getByRole("status")).not.toHaveTextContent("COMPLETE");
+  });
+
+  it.each([
+    ["BASIC", "El plan Básico empieza el 6 de enero."],
+    [undefined, "Lo que pagaste empieza el 6 de enero."],
+  ] as const)("says which paid plan starts after it (%s)", (nextPlan, text) => {
+    render(
+      <BillingView
+        billing={{ ...trial, nextPlan, nextPlanStartsOn: "2027-01-06" }}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(text);
   });
 
   it.each(["FREE", "ACTIVE"] as const)("says nothing in %s", (status) => {

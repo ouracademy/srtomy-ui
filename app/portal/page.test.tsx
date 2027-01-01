@@ -2,6 +2,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { holdPaymentReturn } from "../paymentReturn";
 import PortalHome from "./page";
 
 const replace = vi.fn();
@@ -115,5 +116,28 @@ describe("portal landing", () => {
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/portal/loc1"));
     expect(replace).not.toHaveBeenCalled();
+  });
+});
+
+describe("PortalHome, signing in again on the way back from paying", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("goes on to the payment instead of Mi espacio", () => {
+    hooks.useGetMe.mockReturnValue(ok({}));
+    hooks.useGetMeInvitations.mockReturnValue(ok([]));
+    hooks.useGetMeSharedEvents.mockReturnValue(ok([]));
+    hooks.useGetMeOrganizations.mockReturnValue(
+      ok([{ id: "c1", name: "Iglesia", type: "CHURCH", accessible: true }]),
+    );
+    holdPaymentReturn("/portal/c1/billing?pago=completado");
+
+    render(<PortalHome />);
+
+    expect(replace).toHaveBeenCalledExactlyOnceWith(
+      "/portal/c1/billing?pago=completado",
+    );
   });
 });

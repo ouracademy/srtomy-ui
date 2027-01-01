@@ -24,6 +24,7 @@ import { SharedWithMe } from "./SharedWithMe";
 import { withIds } from "@/app/(components)/organizationTree";
 import { useAcceptInvitation } from "./useAcceptInvitation";
 import { suggestedNames } from "@/app/(components)/userNames";
+import { heldPaymentReturn, releasePaymentReturn } from "../paymentReturn";
 
 // Entry point of the portal. Someone who already belongs to a church lands on
 // "Mi espacio", from where they open any of their nodes; someone new creates
@@ -56,11 +57,18 @@ export default function PortalHome() {
   const goToMySpace =
     !wantsNewChurch && !created && nodes.some((node) => node.accessible);
 
-  React.useEffect(() => {
-    if (goToMySpace) router.replace("/portal/me");
-  }, [goToMySpace, router]);
+  // Signing in again on the way back from paying goes on to the payment, not to
+  // "Mi espacio".
+  const [paymentPath] = React.useState(heldPaymentReturn);
 
-  if (isLoading || goToMySpace) return <Loading />;
+  React.useEffect(() => {
+    if (paymentPath) {
+      releasePaymentReturn();
+      router.replace(paymentPath);
+    } else if (goToMySpace) router.replace("/portal/me");
+  }, [paymentPath, goToMySpace, router]);
+
+  if (isLoading || paymentPath || goToMySpace) return <Loading />;
   if (!data) return <ResourceError error={error ?? meError} />;
 
   const createChurch = async (

@@ -15,6 +15,28 @@ import {
 const base64url = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
+// What /oauth/token answers for a sign-in that sent `nonce`.
+export const idToken = (nonce: string) => {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64url({ alg: "RS256", typ: "JWT", kid: "e2e" });
+  const payload = base64url({
+    iss: `https://${AUTH0_DOMAIN}/`,
+    aud: AUTH0_CLIENT_ID,
+    sub: "auth0|e2e-user",
+    iat: now,
+    exp: now + 3600,
+    nonce,
+    name: USER_NAME,
+    email: "e2e@example.com",
+  });
+  return {
+    access_token: "e2e-access-token",
+    id_token: `${header}.${payload}.e2e-signature`,
+    expires_in: 86400,
+    token_type: "Bearer",
+  };
+};
+
 async function mockAuth0(page: import("@playwright/test").Page) {
   let nonce = "";
 
@@ -41,27 +63,10 @@ async function mockAuth0(page: import("@playwright/test").Page) {
     }
 
     if (url.pathname === "/oauth/token") {
-      const now = Math.floor(Date.now() / 1000);
-      const header = base64url({ alg: "RS256", typ: "JWT", kid: "e2e" });
-      const payload = base64url({
-        iss: `https://${AUTH0_DOMAIN}/`,
-        aud: AUTH0_CLIENT_ID,
-        sub: "auth0|e2e-user",
-        iat: now,
-        exp: now + 3600,
-        nonce,
-        name: USER_NAME,
-        email: "e2e@example.com",
-      });
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({
-          access_token: "e2e-access-token",
-          id_token: `${header}.${payload}.e2e-signature`,
-          expires_in: 86400,
-          token_type: "Bearer",
-        }),
+        body: JSON.stringify(idToken(nonce)),
       });
       return;
     }

@@ -1,4 +1,4 @@
-import { format, parseISO } from "date-fns";
+import { addMonths, format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { remindersPerMonth } from "@/app/(components)/remindersPerMonth";
 
@@ -54,11 +54,24 @@ export const usagePercent = (used: number, max: number): number => {
 
 // A date without time is read as local midnight, so it is the same day in any
 // time zone; `new Date` would read it as UTC and could show the day before.
-const lastDay = (endsOn: string) =>
-  format(parseISO(endsOn), "d 'de' MMMM", { locale: es });
+// The year is said when the day is nearly a year away or more (a year paid):
+// «28 de enero» alone would not tell which one.
+export const formatDay = (date: string) => {
+  const day = parseISO(date);
+  const far = day >= addMonths(new Date(), 11);
+  return format(day, far ? "d 'de' MMMM 'de' yyyy" : "d 'de' MMMM", {
+    locale: es,
+  });
+};
+
+// Today in Lima, yyyy-MM-dd: the calendar the API counts the days with.
+const todayInLima = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(
+    new Date(),
+  );
 
 // The days and the last day come counted by the API (with the calendar of
-// Lima): the portal does no date arithmetic. What it does not send is not said,
+// Lima): the portal does not count them. What it does not send is not said,
 // and a plan without a name is never called by its code.
 export const trialText = (
   planName: string | undefined,
@@ -75,6 +88,30 @@ export const trialText = (
     daysLeft == null
       ? ""
       : `: te ${pluralize(daysLeft, "queda", "quedan")} ${daysLeft} ${pluralize(daysLeft, "día", "días")}`;
-  const ends = endsOn ? ` Termina el ${lastDay(endsOn)}.` : "";
+  const ends = endsOn ? ` Termina el ${formatDay(endsOn)}.` : "";
   return `${trying}${left}.${ends}`;
+};
+
+// The plan already paid that begins when the trial ends.
+export const nextPlanText = (
+  planName: string | undefined,
+  startsOn: string,
+): string => {
+  const what = planName ? `El plan ${planName}` : "Lo que pagaste";
+  return `${what} empieza el ${formatDay(startsOn)}.`;
+};
+
+// What a confirmed payment bought. One without period (a change of plan took
+// its days) only says that it was confirmed. `today` is a date, yyyy-MM-dd.
+export const paidText = (
+  { periodStart, periodEnd }: { periodStart?: string; periodEnd?: string },
+  planName: string | undefined,
+  today = todayInLima(),
+): string => {
+  const confirmed = "Tu pago se confirmó.";
+  if (!planName || !periodEnd) return confirmed;
+  if (periodStart && periodStart > today) {
+    return `${confirmed} ${planName} empieza el ${formatDay(periodStart)} y vale hasta el ${formatDay(periodEnd)}.`;
+  }
+  return `${confirmed} Tienes ${planName} hasta el ${formatDay(periodEnd)}.`;
 };

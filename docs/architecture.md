@@ -151,7 +151,7 @@ Google Tag Manager, the only script that tracks visitors, loads only after the v
 
 1. `app/Providers.tsx` mounts `Auth0Provider` and `AuthTokenBridge`, which hands `client.ts` the function that gets the token.
 2. `app/portal/layout.tsx` wraps the portal in `PortalProviders`, which includes `RequireAuth`: without a session it redirects to Auth0 and **renders** neither the pages nor their requests until there is one.
-3. The frontend guard improves the experience; it is not security: **the API authorizes**.
+3. The frontend guard improves the experience; it is not security: **the API authorizes**. Signing in brings to `/portal`; only the result of a payment (`…/billing?pago=`) is kept across it (`app/paymentReturn.ts`).
 
 The user's churches are **not** in the token: `GET /me/organizations` returns the nodes they can reach (churches, locations, groups and ministries, with their `parentId`) and `organizationTree.ts` builds the tree and the breadcrumb of the top bar. After signing in, everyone lands on Mi espacio. A user with no church sees the create-a-church form at `/portal`.
 
