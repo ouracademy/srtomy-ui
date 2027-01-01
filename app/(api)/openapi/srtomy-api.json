@@ -2430,7 +2430,7 @@
           "directory"
         ],
         "summary": "Gets the public page of a church, location, group or ministry by its slug: what it publishes about itself (description, address, phone, schedule, links, team).",
-        "description": "Gets the public page of a church, location, group or ministry by its slug: what it publishes about itself (description, address, phone, schedule, links, team). 404 unless the node is public. No sign-in needed.",
+        "description": "Gets the public page of a church, location, group or ministry by its slug: what it publishes about itself (description, address, phone, schedule, links, team). 404 unless the node is public. No sign-in needed. While the single-location function is available, a church with one location has a single page, with the location's address, phone, schedule, links, team and visibility; the location's slug answers with `canonicalSlug`, the slug of that page. The page of a church with two or more locations lists the public ones in `locations`.",
         "operationId": "publicPage",
         "parameters": [
           {
@@ -5824,7 +5824,7 @@
       },
       "PublicPageResponse": {
         "type": "object",
-        "description": "The public page of a node, with only adults named; see `GetPublicPageResult`.",
+        "description": "The public page of a node, with only adults named; see `GetPublicPageResult`. `canonicalSlug` and `locations` are absent when they do not apply.",
         "properties": {
           "name": {
             "type": "string"
@@ -5873,6 +5873,15 @@
           },
           "orgChart": {
             "$ref": "#/components/schemas/OrgChartNode"
+          },
+          "canonicalSlug": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Location"
+            }
           }
         }
       },
@@ -7568,6 +7577,28 @@
             ]
           }
         }
+      },
+      "Location": {
+        "type": "object",
+        "description": "A public location of a church with two or more; `slug` links to its own page.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "schedule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "slug"
+        ]
       }
     }
   }

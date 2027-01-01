@@ -62,6 +62,22 @@ export const PublicPage = ({ page }: { page: PublicPageResponse }) => {
             ))}
           </Stack>
         )}
+        {page.locations && page.locations.length > 0 && (
+          <Section title="Sedes">
+            <ListCard label="Sedes">
+              {page.locations.map((location) => (
+                <ListRow
+                  key={location.slug}
+                  href={publicPagePath(location.slug)}
+                  primary={location.name}
+                  secondary={[location.address, location.schedule]
+                    .filter(Boolean)
+                    .join(" · ")}
+                />
+              ))}
+            </ListCard>
+          </Section>
+        )}
         {team.length > 0 && (
           <Section title="Equipo">
             <NameChips names={team} label="Equipo" />
