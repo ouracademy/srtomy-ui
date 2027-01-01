@@ -83,8 +83,10 @@ export const trialText = (
 export const nextPlanText = (
   planName: string | undefined,
   startsOn: string,
-): string =>
-  `${planName ? `El plan ${planName}` : "Lo que pagaste"} empieza el ${formatDay(startsOn)}.`;
+): string => {
+  const what = planName ? `El plan ${planName}` : "Lo que pagaste";
+  return `${what} empieza el ${formatDay(startsOn)}.`;
+};
 
 // What a confirmed payment bought. One without period (a change of plan took
 // its days) only says that it was confirmed. `today` is a date, yyyy-MM-dd.
