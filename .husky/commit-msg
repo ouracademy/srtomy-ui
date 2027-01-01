@@ -6,4 +6,7 @@ if [ "$major" -lt 22 ]; then
   exit 1
 fi
 
+# Drop the "Generated with Claude Code" footer, whatever follows it. Co-Authored-By stays.
+sed -E '/^[^[:alnum:]]*Generated with \[?Claude Code/d' "$1" >"$1.tmp" && mv "$1.tmp" "$1"
+
 pnpm exec commitlint --edit "$1"
