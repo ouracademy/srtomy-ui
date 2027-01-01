@@ -25,7 +25,9 @@ import {
   type Unit,
 } from "./billingFormat";
 import { IconLine } from "./IconLine";
+import { planActions } from "./planActions";
 import { PlanFeatureLines, UsableFeatures } from "./PlanFeatures";
+import { PlanPayment, type Payment } from "./PlanPayment";
 import { TrialNotice } from "./TrialNotice";
 
 // What the church uses of one thing its plan counts, with a bar when there is a
@@ -135,11 +137,14 @@ const PlanCard = ({
   features,
   currency,
   current,
+  children,
 }: Readonly<{
   plan: PlanResponse;
   features: readonly FeatureResponse[];
   currency: string;
   current: boolean;
+  // How to pay it, at the foot of the card.
+  children?: React.ReactNode;
 }>) => {
   // The plan the church is on is the dark card.
   return (
@@ -203,17 +208,27 @@ const PlanCard = ({
           current={current}
         />
       </Box>
+      {children}
     </Card>
   );
 };
 
-// «Plan y pagos» of a church, read only: the plan it is on (and, during the
+// «Plan y pagos» of a church: the plan it is on (and, during the
 // trial, how long it has left), what it uses against the limits of that plan,
 // the paid features it may use, and the three plans to compare. Every number,
-// price and feature is what srtomy-api answered.
+// price and feature is what srtomy-api answered. With `payment`, each paid plan
+// also offers to pay it: the view does not call the API.
 export const BillingView = ({
   billing,
-}: Readonly<{ billing: BillingResponse }>) => {
+  payment,
+  notice,
+}: Readonly<{
+  billing: BillingResponse;
+  // Only for whoever manages the payments of the church.
+  payment?: Payment;
+  // What the page has to say above everything.
+  notice?: React.ReactNode;
+}>) => {
   // Shown in the order of the API, which sends them from the cheapest to the
   // most expensive: the portal does not sort them.
   const plans = billing.plans ?? [];
@@ -230,11 +245,22 @@ export const BillingView = ({
         subtitle="El plan es de toda la iglesia."
       />
       <Stack spacing={3}>
+        {notice}
         {billing.status === "TRIAL" && (
           <TrialNotice
             planName={current?.name}
             daysLeft={billing.daysLeft}
             endsOn={billing.endsOn}
+            next={
+              billing.nextPlanStartsOn
+                ? {
+                    planName: plans.find(
+                      (plan) => plan.plan === billing.nextPlan,
+                    )?.name,
+                    startsOn: billing.nextPlanStartsOn,
+                  }
+                : undefined
+            }
           />
         )}
         <Stack
@@ -284,7 +310,19 @@ export const BillingView = ({
               features={features}
               currency={currency}
               current={plan.plan === billing.plan}
-            />
+            >
+              {payment && (
+                <PlanPayment
+                  actions={planActions(billing, plan)}
+                  planName={plan.name}
+                  completeName={
+                    plans.find((each) => each.plan === "COMPLETE")?.name
+                  }
+                  payment={payment}
+                  current={plan.plan === billing.plan}
+                />
+              )}
+            </PlanCard>
           ))}
         </Box>
       </Stack>

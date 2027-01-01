@@ -54,8 +54,8 @@ export const usagePercent = (used: number, max: number): number => {
 
 // A date without time is read as local midnight, so it is the same day in any
 // time zone; `new Date` would read it as UTC and could show the day before.
-const lastDay = (endsOn: string) =>
-  format(parseISO(endsOn), "d 'de' MMMM", { locale: es });
+export const formatDay = (date: string) =>
+  format(parseISO(date), "d 'de' MMMM", { locale: es });
 
 // The days and the last day come counted by the API (with the calendar of
 // Lima): the portal does no date arithmetic. What it does not send is not said,
@@ -75,6 +75,28 @@ export const trialText = (
     daysLeft == null
       ? ""
       : `: te ${pluralize(daysLeft, "queda", "quedan")} ${daysLeft} ${pluralize(daysLeft, "día", "días")}`;
-  const ends = endsOn ? ` Termina el ${lastDay(endsOn)}.` : "";
+  const ends = endsOn ? ` Termina el ${formatDay(endsOn)}.` : "";
   return `${trying}${left}.${ends}`;
+};
+
+// The plan already paid that begins when the trial ends.
+export const nextPlanText = (
+  planName: string | undefined,
+  startsOn: string,
+): string =>
+  `${planName ? `El plan ${planName}` : "Lo que pagaste"} empieza el ${formatDay(startsOn)}.`;
+
+// What a confirmed payment bought. One without period (a change of plan took
+// its days) only says that it was confirmed. `today` is a date, yyyy-MM-dd.
+export const paidText = (
+  { periodStart, periodEnd }: { periodStart?: string; periodEnd?: string },
+  planName: string | undefined,
+  today = format(new Date(), "yyyy-MM-dd"),
+): string => {
+  const confirmed = "Tu pago se confirmó.";
+  if (!planName || !periodEnd) return confirmed;
+  if (periodStart && periodStart > today) {
+    return `${confirmed} ${planName} empieza el ${formatDay(periodStart)} y vale hasta el ${formatDay(periodEnd)}.`;
+  }
+  return `${confirmed} Tienes ${planName} hasta el ${formatDay(periodEnd)}.`;
 };

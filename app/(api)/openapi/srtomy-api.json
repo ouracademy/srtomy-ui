@@ -3774,6 +3774,118 @@
           }
         }
       }
+    },
+    "/v1/organizations/{id}/billing/checkout": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Creates a payment and answers the link of the checkout. Needs `billing.manage`.",
+        "operationId": "checkout",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the node: a church, location, group or ministry. The plan is the church's.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/organizations/{id}/billing/sync": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Confirms the pending payments and answers the plan. Needs `billing.manage`.",
+        "operationId": "sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the node: a church, location, group or ministry. The plan is the church's.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/organizations/{id}/billing/invoices": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "The payments of the church, newest first. Needs `billing.manage`.",
+        "operationId": "listInvoices",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the node: a church, location, group or ministry. The plan is the church's.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6784,6 +6896,25 @@
             "items": {
               "$ref": "#/components/schemas/FeatureResponse"
             }
+          },
+          "paidUntil": {
+            "type": "string",
+            "format": "date",
+            "description": "last day the church has paid; null when nothing paid reaches today"
+          },
+          "nextPlan": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "COMPLETE"
+            ],
+            "description": "plan already paid that has not begun yet; null when there is none"
+          },
+          "nextPlanStartsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "first day of nextPlan; null when there is none"
           }
         }
       },
@@ -7566,6 +7697,117 @@
               "THIS_AND_THE_FOLLOWING_EVENTS",
               "ALL_EVENTS"
             ]
+          }
+        }
+      },
+      "CheckoutRequest": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "COMPLETE"
+            ],
+            "description": "the plan to pay: BASIC or COMPLETE"
+          },
+          "months": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 for one month or 12 for one year"
+          }
+        },
+        "required": [
+          "months",
+          "plan"
+        ]
+      },
+      "CheckoutResponse": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkoutUrl": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "description": "what will be charged: the price less the discount"
+          },
+          "discount": {
+            "type": "number",
+            "description": "0 when nothing"
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
+      "InvoiceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PAID",
+              "REJECTED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "BASIC",
+              "COMPLETE"
+            ]
+          },
+          "months": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "discount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date",
+            "description": "first day it covers; null unless paid, or when a change of plan took all its days"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "description": "last day it covers; null when periodStart is"
+          },
+          "replacedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkoutUrl": {
+            "type": "string"
           }
         }
       }
