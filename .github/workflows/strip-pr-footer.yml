@@ -1,0 +1,24 @@
+name: strip PR footer
+
+# pull_request_target so that PRs from forks can be edited too. It must never check out or run
+# the code of the PR, and the description reaches the shell only through an environment variable.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  strip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove the generated-with line from the description
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          printf '%s\n' "$BODY" > before.md
+          sed -E '/^[^[:alnum:]]*Generated with \[?Claude Code/d' before.md > after.md
+          cmp -s before.md after.md || gh api -X PATCH "$PR" -F body=@after.md --silent
