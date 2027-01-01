@@ -28,6 +28,9 @@ import {
 
 type ChurchWhatsAppCardProps = Readonly<{
   connection: WhatsAppConnectionResponse;
+  // At the only location of a church, for who cannot edit the church: its
+  // screen leads back here, so nothing sends them there or asks them to connect.
+  managedByChurch?: boolean;
   // Asks for the link and sends the pastor to Kapso to finish connecting.
   onConnect: () => Promise<void>;
   onDisconnect: () => Promise<void>;
@@ -57,6 +60,7 @@ const noteSx = { color: "text.secondary", mt: 0.5, maxWidth: "60ch" } as const;
 // or cut it. Whoever holds org.update on the church sees it; the API checks.
 export const ChurchWhatsAppCard = ({
   connection,
+  managedByChurch = false,
   onConnect,
   onDisconnect,
   onSetAgentPaused,
@@ -155,13 +159,23 @@ export const ChurchWhatsAppCard = ({
       {connected && connection.inherited && (
         <Box sx={rowSx}>
           <Typography>
-            Es el número de la iglesia: esta sede lo usa. Para desconectarlo o
-            enviar las plantillas, entra a la iglesia.
+            Es el número de la iglesia: esta sede lo usa.{" "}
+            {managedByChurch
+              ? "Lo gestiona quien administra la iglesia."
+              : "Para desconectarlo o enviar las plantillas, entra a la iglesia."}
           </Typography>
         </Box>
       )}
 
-      {!connected && (
+      {!connected && managedByChurch && (
+        <Typography sx={{ p: { xs: 2, sm: 2.5 }, color: "text.secondary" }}>
+          {status === "DISCONNECTED" &&
+            "El número quedó desconectado: el asistente no responde ni envía avisos. "}
+          El WhatsApp de la iglesia lo gestiona quien administra la iglesia.
+        </Typography>
+      )}
+
+      {!connected && !managedByChurch && (
         <Stack spacing={2} sx={{ p: { xs: 2, sm: 2.5 } }}>
           {lostNotice && <Alert severity="warning">{lostNotice}</Alert>}
 

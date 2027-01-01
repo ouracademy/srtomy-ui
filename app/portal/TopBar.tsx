@@ -12,6 +12,8 @@ import { UserMenu } from "./UserMenu";
 
 type TopBarProps = Readonly<{
   path: OrganizationNode[];
+  // What the phone's switcher names, which outside a node may not be `path`.
+  switcherPath?: OrganizationNode[];
   section?: string;
   onSwitch: () => void;
   nodeId?: string;
@@ -21,6 +23,7 @@ type TopBarProps = Readonly<{
 // The breadcrumb on a wide screen, the switcher on a phone; then the actions.
 export const TopBar = ({
   path,
+  switcherPath = path,
   section,
   onSwitch,
   nodeId,
@@ -52,7 +55,11 @@ export const TopBar = ({
       }}
     >
       <Box sx={{ flex: 1, minWidth: 0, display: { xs: "flex", md: "none" } }}>
-        <OrganizationSwitcher path={path} onClick={onSwitch} variant="bar" />
+        <OrganizationSwitcher
+          path={switcherPath}
+          onClick={onSwitch}
+          variant="bar"
+        />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0, display: { xs: "none", md: "block" } }}>
         {crumbs.length > 0 && (

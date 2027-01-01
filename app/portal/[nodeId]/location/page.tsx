@@ -15,9 +15,11 @@ import { ResourceError } from "@/app/(components)/ResourceError";
 import { copyLink } from "@/app/(components)/copyLink";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
 import { nodeTypeLabels } from "@/app/(components)/organizationTree";
 import { LocationForm } from "./LocationForm";
 import { toOrganizationForm, toOrganizationPayload } from "./LocationSchema";
+import { useChurchName } from "./useChurchName";
 import { GroupForm } from "./groups/GroupForm";
 import {
   toGroupInitialValues,
@@ -68,10 +70,19 @@ const ChurchOrLocationDetails = ({
 }) => {
   const alert = React.useContext(SnackbarContext);
   const { mutate } = useSWRConfig();
+  const churchName = useChurchName(node.id);
+
+  if (churchName.isLoading) return <Loading />;
+
   return (
     <LocationForm
       title={`Datos de la ${nodeTypeLabels[node.type ?? ""]?.toLowerCase() ?? "organización"}`}
-      initialValues={toOrganizationForm(node)}
+      nameLabel={churchName.single ? "Nombre de la sede" : undefined}
+      onRetryChurchName={churchName.failed ? churchName.retry : undefined}
+      initialValues={{
+        ...toOrganizationForm(node),
+        churchName: churchName.value,
+      }}
       canSave={canSave}
       slug={node.slug}
       onCopy={(url) => copyLink(url, alert.showMessage)}
@@ -80,10 +91,16 @@ const ChurchOrLocationDetails = ({
           node.id ?? "",
           toOrganizationPayload(values, { description: node.description }),
         );
+        let message = "Guardado exitosamente";
+        try {
+          await churchName.save(values.churchName);
+        } catch (error) {
+          message = `Se guardaron los datos de la sede, pero no el nombre de la iglesia. ${apiErrorMessage(error, "Intente nuevamente")}`;
+        }
         onSaved();
         // The breadcrumb and the picker show node names.
         await mutate(getGetMeOrganizationsKey());
-        alert.showMessage("Guardado exitosamente");
+        alert.showMessage(message);
       }}
     />
   );

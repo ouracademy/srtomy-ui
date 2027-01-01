@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   asked: [] as unknown[],
 }));
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   useGetPeople: (params: unknown) => {
     api.asked.push(params);
     const empty = api.error !== undefined || api.loading;

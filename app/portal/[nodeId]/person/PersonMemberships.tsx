@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import React from "react";
 import {
   Autocomplete,
@@ -37,6 +38,8 @@ import { DeletePersonDialog } from "./DeletePersonDialog";
 import { MemberStateTag } from "./MemberStateTag";
 import { addableNodes } from "./addableNodes";
 import { membershipBody } from "./membership";
+import { usePermissions } from "@/app/(hooks)/usePermissions";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 import { placeIconFor } from "@/app/(components)/placeIcon";
 
 type Props = Readonly<{
@@ -50,6 +53,7 @@ type Props = Readonly<{
 // the youth group while a member of the church), editable one by one.
 export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
   const alert = React.useContext(SnackbarContext);
+  const router = useRouter();
   const { data: memberships, mutate } = useGetPeopleByIdMemberships(personId);
   const { data: mine } = useGetMeOrganizations();
   const [savingId, setSavingId] = React.useState<string>();
@@ -60,6 +64,13 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
     id: string;
     name: string;
   } | null>(null);
+  // At a church with a single location the person is of the location: the
+  // church is not one more place.
+  const sole = useSoleLocation().soleOf(nodeId);
+  const { can } = usePermissions(sole?.location.id);
+  const places = (memberships ?? []).filter(
+    (membership) => membership.organizationId !== sole?.church.id,
+  );
 
   if (!memberships) return <Loading />;
 
@@ -83,11 +94,10 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
     }
   };
 
-  const options = addableNodes(
-    withIds(mine),
-    nodeId,
-    memberships.map((membership) => membership.organizationId ?? ""),
-  );
+  const options = addableNodes(withIds(mine), nodeId, [
+    ...memberships.map((membership) => membership.organizationId ?? ""),
+    ...(sole ? [sole.church.id] : []),
+  ]);
 
   return (
     <FormSection
@@ -95,9 +105,11 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
       description="El estado es de cada lugar: puede ser asistente de un grupo y miembro de la iglesia."
     >
       <ListCard label="Lugares de la persona">
-        {memberships.map((membership) => {
+        {places.map((membership) => {
           const id = membership.organizationId ?? "";
           const here = id === nodeId;
+          // Leaving the only location is leaving the church.
+          const removable = id !== sole?.location.id || can("members.delete");
           const Icon = placeIconFor(
             membership.organizationName,
             membership.organizationType,
@@ -166,13 +178,15 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
                         </MenuItem>
                       ))}
                     </Select>
-                    <Button
-                      color="error"
-                      aria-label={`Quitar de ${membership.organizationName}`}
-                      onClick={() => setRemoving(membership)}
-                    >
-                      Quitar
-                    </Button>
+                    {removable && (
+                      <Button
+                        color="error"
+                        aria-label={`Quitar de ${membership.organizationName}`}
+                        onClick={() => setRemoving(membership)}
+                      >
+                        Quitar
+                      </Button>
+                    )}
                   </>
                 )}
               </Box>
@@ -212,7 +226,15 @@ export const PersonMemberships = ({ personId, personName, nodeId }: Props) => {
         nodeId={removing?.organizationId ?? ""}
         nodeType={removing?.organizationType as OrganizationResponseType}
         close={() => setRemoving(null)}
-        onDeleted={() => mutate()}
+        onDeleted={() => {
+          // Removed from the only location, the person left the church: there
+          // is nobody to show here any more.
+          if (removing?.organizationId === sole?.location.id && sole) {
+            router.push(`/portal/${nodeId}/person`);
+          } else {
+            mutate();
+          }
+        }}
       />
     </FormSection>
   );

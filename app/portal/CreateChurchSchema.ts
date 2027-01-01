@@ -61,8 +61,10 @@ const noName = { firstName: "", lastName: "" };
 export const initialCreateChurchForm = (
   suggestions: PositionSuggestionResponse[],
   creatorName: { firstName: string; lastName: string } = noName,
+  locationName = emptyCreateChurchForm.location.name,
 ): CreateChurchForm => ({
   ...emptyCreateChurchForm,
+  location: { ...emptyCreateChurchForm.location, name: locationName },
   positions: startingPositions.map((name) => ({
     name,
     permissions: suggestions.find((s) => s.name === name)?.permissions ?? [],

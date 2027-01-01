@@ -15,6 +15,7 @@ const node = vi.hoisted(() => ({
 const permissions = vi.hoisted(() => ({ held: [] as string[] }));
 
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   useGetOrganizationsById: () => ({ ...node.current, mutate: vi.fn() }),
 }));
 vi.mock("@/app/(hooks)/usePermissions", () => ({

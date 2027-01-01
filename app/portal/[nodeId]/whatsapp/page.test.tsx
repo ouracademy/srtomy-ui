@@ -37,6 +37,7 @@ vi.mock("@/app/(hooks)/usePermissions", () => ({
 }));
 
 vi.mock("@/app/(api)/generated", () => ({
+  useGetMeOrganizations: () => ({ data: [] }),
   useGetOrganizationsByIdWhatsapp: (
     _id: string,
     options?: {

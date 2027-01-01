@@ -36,6 +36,7 @@ import {
   initialCreateChurchForm,
   type CreateChurchForm as CreateChurchValues,
 } from "./CreateChurchSchema";
+import { useFlag } from "./flags/FlagsProvider";
 
 // A church is always created with its first location, so the app never has a
 // church without a place where people meet.
@@ -72,8 +73,13 @@ const CreateChurchFields = ({
   creatorName?: { firstName: string; lastName: string };
   submit: (values: CreateChurchValues) => Promise<void>;
 }) => {
+  const singleLocationOn = useFlag("release_single_location");
   const formContext = useForm<CreateChurchValues>({
-    defaultValues: initialCreateChurchForm(suggestions, creatorName),
+    defaultValues: initialCreateChurchForm(
+      suggestions,
+      creatorName,
+      singleLocationOn ? "Sede Principal" : undefined,
+    ),
     resolver: zodResolver(createChurchSchema),
   });
   const positions = useWatch({

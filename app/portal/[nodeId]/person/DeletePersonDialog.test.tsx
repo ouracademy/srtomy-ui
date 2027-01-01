@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { DeletePersonDialog } from "./DeletePersonDialog";
 
-const api = vi.hoisted(() => ({ deletePeopleById: vi.fn() }));
+const api = vi.hoisted(() => ({
+  deletePeopleById: vi.fn(),
+  useGetMeOrganizations: () => ({ data: [] }),
+}));
 vi.mock("@/app/(api)/generated", () => api);
 
 const showMessage = vi.fn();

@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CreateChurchForm } from "./CreateChurchForm";
+import { FlagsProvider } from "./flags/FlagsProvider";
 
 const mocks = vi.hoisted(() => ({
   suggestions: undefined as unknown,
@@ -44,6 +45,22 @@ const fillBasics = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe("CreateChurchForm", () => {
+  it.each([
+    ["Sede Principal", true],
+    ["Sede principal", false],
+  ])("proposes «%s» as the location, flag on: %s", (name, on) => {
+    ready();
+    render(
+      <FlagsProvider values={{ release_single_location: on }}>
+        <CreateChurchForm submit={vi.fn()} />
+      </FlagsProvider>,
+    );
+
+    expect(
+      screen.getByRole("textbox", { name: /nombre de la sede/i }),
+    ).toHaveValue(name);
+  });
+
   it("waits for the suggestions and the permissions", () => {
     render(<CreateChurchForm submit={vi.fn()} />);
 

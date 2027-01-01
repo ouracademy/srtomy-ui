@@ -7,6 +7,7 @@ import type { OrganizationResponseType } from "@/app/(api)/generated/aPIOvejafie
 import { DialogDeleteConfirmation } from "@/app/(components)/DialogDeleteConfirmation";
 import { SnackbarContext } from "@/app/(components)/SnackbarContext";
 import { apiErrorMessage } from "@/app/(components)/apiErrorMessage";
+import { useSoleLocation } from "@/app/portal/useSoleLocation";
 
 export type PersonToDelete = { id: string; name: string };
 
@@ -14,7 +15,8 @@ type DeletePersonDialogProps = Readonly<{
   // The person to remove; null keeps the dialog closed.
   person: PersonToDelete | null;
   // The node the list belongs to: the person is removed from it. From the
-  // church itself they are removed from the church altogether.
+  // church itself, or from its only location, they are removed from the church
+  // altogether.
   nodeId: string;
   nodeType: OrganizationResponseType | undefined;
   close: () => void;
@@ -47,7 +49,8 @@ export const DeletePersonDialog = ({
   const alert = React.useContext(SnackbarContext);
   const [confirmingAccount, setConfirmingAccount] = React.useState(false);
   const name = person?.name ?? "";
-  const wholeChurch = nodeType === "CHURCH";
+  const { atSole } = useSoleLocation();
+  const wholeChurch = nodeType === "CHURCH" || atSole(nodeId);
   const where = nodeType ? nodeNames[nodeType] : "este lugar";
 
   const remove = async () => {
