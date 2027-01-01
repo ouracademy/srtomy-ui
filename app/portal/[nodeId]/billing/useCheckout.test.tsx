@@ -194,6 +194,22 @@ describe("Plan y pagos, paying", () => {
     expect(dialog).toHaveTextContent("PrecioS/ 39,10");
   });
 
+  it("leaves the focus where the person moved it while it failed", async () => {
+    const request = deferred<unknown>();
+    api.checkout.mockReturnValue(request.promise);
+    await renderBillingPage();
+    await userEvent.click(button("Básico", "Pagar un mes"));
+    const elsewhere = document.body.appendChild(
+      document.createElement("input"),
+    );
+    elsewhere.focus();
+
+    await act(async () => request.reject(apiError(503, "Sin pasarela")));
+
+    expect(elsewhere).toHaveFocus();
+    elsewhere.remove();
+  });
+
   it("does not leave if the person already went to another screen", async () => {
     const request = deferred<unknown>();
     api.checkout.mockReturnValue(request.promise);

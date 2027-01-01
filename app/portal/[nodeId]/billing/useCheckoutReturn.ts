@@ -9,6 +9,7 @@ import type {
   BillingResponse,
   InvoiceResponse,
 } from "@/app/(api)/generated/aPIOvejafiel.schemas";
+import { releasePaymentReturn } from "@/app/paymentReturn";
 import { forgetPendingPayment, readPendingPayment } from "./pendingPayment";
 
 export type ReturnNotice =
@@ -53,13 +54,19 @@ export const useCheckoutReturn = ({
   const [returned] = React.useState(() => asReturned(pago));
   const active = Boolean(returned && churchId && canPay);
 
+  // The portal got here: nothing left to bring the person to.
+  React.useEffect(releasePaymentReturn, []);
+  // The payment asked about, kept for when SWR reads again.
+  const asked = React.useRef<string>(undefined);
+
   // SWR asks once, also when React mounts the screen twice.
   const { data, error, isValidating, mutate } = useSWR(
     active ? ["billing-return", churchId, returned] : null,
     async () => {
       const church = churchId as string;
       onSynced(await postOrganizationsByIdBillingSync(church));
-      const id = readPendingPayment(church);
+      const id = asked.current ?? readPendingPayment(church);
+      asked.current = id;
       const invoices = id
         ? await getOrganizationsByIdBillingInvoices(church)
         : [];

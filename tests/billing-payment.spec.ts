@@ -4,8 +4,8 @@ import {
   planCard,
   plans,
 } from "./billing.test-utils";
-import { APP_ORIGIN, CHURCH_ID } from "./e2e-env";
-import { test, expect } from "./fixtures";
+import { APP_ORIGIN, AUTH0_DOMAIN, CHURCH_ID } from "./e2e-env";
+import { test, expect, idToken } from "./fixtures";
 import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -175,6 +175,51 @@ test.describe(
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(pay).toBeFocused();
+    });
+  },
+);
+
+// Without a session Auth0 signs the person in again and comes back to /portal,
+// from where the portal has to go on to the result of the payment.
+const signInAgain = async (page: Page) => {
+  await page.context().clearCookies();
+  let nonce = "";
+  await page.route(`**/${AUTH0_DOMAIN}/authorize**`, async (route) => {
+    const asked = new URL(route.request().url());
+    nonce = asked.searchParams.get("nonce") ?? "";
+    const back = new URL(asked.searchParams.get("redirect_uri") ?? "");
+    back.searchParams.set("code", "e2e-code");
+    back.searchParams.set("state", asked.searchParams.get("state") ?? "");
+    await route.fulfill({ status: 302, headers: { location: back.href } });
+  });
+  await page.route(`**/${AUTH0_DOMAIN}/oauth/token`, (route) =>
+    route.fulfill(json(idToken(nonce))),
+  );
+};
+
+test.describe(
+  "Iglesia › Plan y pagos",
+  { tag: "@story", annotation: { type: "issue", description: "#348" } },
+  () => {
+    test("quien tiene que iniciar sesión otra vez al volver de pagar ve el resultado del pago", async ({
+      page,
+    }) => {
+      await mockPayingChurch(page);
+      await signInAgain(page);
+      // The payment screen is slower to load than the list of churches.
+      await page.route(`**/portal/${CHURCH_ID}/billing**`, async (route) => {
+        if (route.request().headers().rsc) {
+          await new Promise((done) => setTimeout(done, 1500));
+        }
+        await route.fallback();
+      });
+
+      await page.goto(`/portal/${CHURCH_ID}/billing?pago=cancelado`);
+
+      await expect(
+        page.getByRole("status").filter({ hasText: "cobró" }),
+      ).toHaveText("No se cobró nada y tu plan no cambió.");
+      await expect(page).toHaveURL(`/portal/${CHURCH_ID}/billing`);
     });
   },
 );

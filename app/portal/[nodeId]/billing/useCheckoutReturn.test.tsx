@@ -54,11 +54,11 @@ afterEach(() => {
 // Back from the checkout, with the payment saved before leaving.
 const comeBack = async (
   pago: string,
-  { saved = "inv-1", strict = false } = {},
+  { saved = "inv-1", strict = false, revalidator = false } = {},
 ) => {
   if (saved) sessionStorage.setItem(key, saved);
   globalThis.history.replaceState(null, "", `/portal/c1/billing?pago=${pago}`);
-  await renderBillingPage({ strict });
+  await renderBillingPage({ strict, revalidator });
 };
 const status = () => screen.getByRole("status");
 
@@ -100,6 +100,16 @@ describe("Plan y pagos, back from the checkout", () => {
     await comeBack("completado");
 
     expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it("keeps the notice when every read is asked again", async () => {
+    api.invoices.mockResolvedValue([invoice("PAID")]);
+    await comeBack("completado", { revalidator: true });
+
+    await userEvent.click(screen.getByRole("button", { name: "Releer todo" }));
+
+    await vi.waitFor(() => expect(api.sync).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText(confirmed)).toBeInTheDocument();
   });
 
   it("says it is confirming a pending payment and can ask again", async () => {

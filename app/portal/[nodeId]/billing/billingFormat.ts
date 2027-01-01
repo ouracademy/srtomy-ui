@@ -71,7 +71,7 @@ const todayInLima = () =>
   );
 
 // The days and the last day come counted by the API (with the calendar of
-// Lima): the portal does no date arithmetic. What it does not send is not said,
+// Lima): the portal does not count them. What it does not send is not said,
 // and a plan without a name is never called by its code.
 export const trialText = (
   planName: string | undefined,

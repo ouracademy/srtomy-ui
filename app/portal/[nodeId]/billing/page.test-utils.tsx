@@ -1,6 +1,6 @@
 import { act, render } from "@testing-library/react";
 import { StrictMode, Suspense } from "react";
-import { SWRConfig } from "swr";
+import { SWRConfig, useSWRConfig } from "swr";
 import { vi } from "vitest";
 import type { BillingResponse } from "@/app/(api)/generated/aPIOvejafiel.schemas";
 import { SnackbarProvider } from "@/app/(components)/SnackbarContext";
@@ -29,15 +29,23 @@ export const churchBilling = (
 // handle its own error.
 export const portalOnError = vi.fn();
 
+// What the assistant does after a write: every SWR read is asked again.
+const RevalidateAll = () => {
+  const { mutate } = useSWRConfig();
+  return <button onClick={() => void mutate(() => true)}>Releer todo</button>;
+};
+
 // The page as the portal mounts it, with its own SWR cache.
 export const renderBillingPage = async ({
   on = true,
   nodeId = "c1",
   strict = false,
+  revalidator = false,
 } = {}) => {
   const params = Promise.resolve({ nodeId });
   const page = (
     <SWRConfig value={{ provider: () => new Map(), onError: portalOnError }}>
+      {revalidator && <RevalidateAll />}
       <SnackbarProvider>
         <FlagsProvider values={{ release_plans_and_payments: on }}>
           <Suspense fallback={null}>

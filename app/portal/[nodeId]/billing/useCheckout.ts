@@ -35,7 +35,8 @@ export const useCheckout = (churchId: string) => {
   const touched = React.useRef<HTMLElement>(null);
   React.useEffect(() => {
     if (paying) return;
-    touched.current?.focus();
+    // Not if the person already moved the focus somewhere else.
+    if (document.activeElement === document.body) touched.current?.focus();
     touched.current = null;
   }, [paying]);
 

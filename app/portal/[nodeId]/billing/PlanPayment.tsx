@@ -8,6 +8,17 @@ export type Payment = Readonly<{
   onPay: (choice: PayChoice) => void;
 }>;
 
+// MUI greys out a blocked button for a light background: on the dark card the
+// button and its spinner would not be seen.
+const onDarkCard = {
+  "&.Mui-disabled": {
+    bgcolor: "rgba(255, 255, 255, 0.14)",
+    borderColor: "rgba(255, 255, 255, 0.32)",
+  },
+  "&.Mui-disabled:not(.MuiButton-loading)": { color: "background.paper" },
+  "& .MuiButton-loadingIndicator": { color: "background.paper" },
+};
+
 // The buttons at the foot of the card of a plan.
 export const PlanPayment = ({
   actions,
@@ -44,6 +55,7 @@ export const PlanPayment = ({
           loading={paying?.plan === plan && paying.months === months}
           disabled={paying !== undefined}
           onClick={() => onPay({ plan, months })}
+          sx={current ? onDarkCard : undefined}
         >
           {label}
         </Button>

@@ -231,6 +231,21 @@ describe("BillingView, what can be paid", () => {
     expect(buttonsOf("Básico")).toEqual(buttons);
   });
 
+  it("paints the spinner of the current plan so it shows on the dark card", () => {
+    render(
+      <BillingView
+        billing={{ ...free, plan: "BASIC", ...paid }}
+        payment={{ ...payment, paying: { plan: "BASIC", months: 1 } }}
+      />,
+    );
+
+    const spinner = card("Básico").getByRole("progressbar");
+    // Not the see-through black MUI draws on a blocked button.
+    expect(getComputedStyle(spinner.parentElement as Element).color).toBe(
+      "rgb(255, 255, 255)",
+    );
+  });
+
   it("asks for the plan and the months of the button touched", async () => {
     view();
 
